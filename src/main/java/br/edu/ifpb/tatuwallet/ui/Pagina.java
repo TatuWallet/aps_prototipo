@@ -21,9 +21,9 @@ public enum Pagina {
     USUARIOS(
             "Usuários",
             "Gerencie quem usa o Tatu Wallet",
-            "/fxml/PlaceholderView.fxml",
+            "/fxml/UsuariosView.fxml",
             "UC-01 a UC-04",
-            "Cadastro e manutenção dos usuários. Esta funcionalidade será conectada aos casos de uso na próxima etapa.",
+            "Cadastro e manutenção dos usuários, com aviso de exclusão em cascata antes da remoção.",
             List.of("Cadastrar usuário", "Listar usuários", "Alterar usuário", "Remover usuário")
     ),
     CARTEIRAS(

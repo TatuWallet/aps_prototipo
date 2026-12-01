@@ -19,10 +19,10 @@
             <VBox spacing="8.0" HBox.hgrow="ALWAYS">
                 <Label styleClass="card-titulo-grande" text="Bem-vindo ao Tatu Wallet"/>
                 <Label styleClass="card-descricao"
-                       text="Esta é a interface gráfica do projeto. Os números exibidos abaixo são lidos diretamente do seu banco PostgreSQL — nada é simulado ou inventado."
+                       text="Sua carteira Ethereum pessoal. Acompanhe seus ativos, transações e cotações em um só lugar."
                        wrapText="true"/>
                 <Label styleClass="card-descricao"
-                       text="Ações de blockchain usam o nó local Anvil. A barra inferior mostra o status das conexões."
+                       text="Tenha uma visão clara da sua atividade e dos dados da sua carteira."
                        wrapText="true"/>
             </VBox>
             <ImageView fitHeight="110.0" preserveRatio="true" smooth="true" styleClass="banner-cartao">

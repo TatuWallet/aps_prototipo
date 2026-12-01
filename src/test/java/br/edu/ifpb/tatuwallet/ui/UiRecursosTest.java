@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Validação leve dos recursos da interface gráfica (Etapa 2).
+ * Validação leve dos recursos da interface gráfica (Etapas 2 e 3).
  *
  * <p>Garante que os FXMLs, CSS e imagens existem no classpath de recursos e que os
  * documentos XML são bem formados, sem depender do toolkit JavaFX.</p>
@@ -21,7 +21,8 @@ class UiRecursosTest {
     private static final List<String> FXMLS = List.of(
             "/fxml/AplicacaoView.fxml",
             "/fxml/DashboardView.fxml",
-            "/fxml/PlaceholderView.fxml"
+            "/fxml/PlaceholderView.fxml",
+            "/fxml/UsuariosView.fxml"
     );
 
     @Test

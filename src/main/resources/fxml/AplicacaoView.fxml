@@ -42,8 +42,8 @@
             <Region VBox.vgrow="ALWAYS"/>
 
             <VBox spacing="4.0" styleClass="sidebar-rodape">
-                <Label styleClass="rodape-titulo" text="Projeto acadêmico"/>
-                <Label styleClass="rodape-texto" text="Dados reais do PostgreSQL e do nó Anvil."
+                <Label styleClass="rodape-titulo" text="Carteira Ethereum"/>
+                <Label styleClass="rodape-texto" text="Rede local conectada"
                        wrapText="true"/>
             </VBox>
         </VBox>
