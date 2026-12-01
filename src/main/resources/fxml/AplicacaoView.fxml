@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="br.edu.ifpb.tatuwallet.ui.AplicacaoController"
+            styleClass="raiz" stylesheets="@../css/tatu-wallet.css">
+
+    <left>
+        <VBox prefWidth="258.0" spacing="6.0" styleClass="sidebar">
+            <HBox alignment="CENTER_LEFT" spacing="12.0" styleClass="marca">
+                <ImageView fitHeight="46.0" preserveRatio="true" smooth="true" styleClass="marca-icone">
+                    <image>
+                        <Image url="@../images/tatu-wallet-icon.png"/>
+                    </image>
+                </ImageView>
+                <VBox spacing="2.0">
+                    <Label styleClass="marca-titulo" text="Tatu Wallet"/>
+                    <Label styleClass="marca-subtitulo" text="Carteira Ethereum"/>
+                </VBox>
+            </HBox>
+
+            <Label styleClass="sidebar-rotulo" text="MENU"/>
+
+            <Button fx:id="botaoDashboard" maxWidth="Infinity" styleClass="nav-botao" text="Dashboard"/>
+            <Button fx:id="botaoUsuarios" maxWidth="Infinity" styleClass="nav-botao" text="Usuários"/>
+            <Button fx:id="botaoCarteiras" maxWidth="Infinity" styleClass="nav-botao" text="Carteiras"/>
+            <Button fx:id="botaoSaldos" maxWidth="Infinity" styleClass="nav-botao" text="Saldos"/>
+            <Button fx:id="botaoTransacoes" maxWidth="Infinity" styleClass="nav-botao" text="Transações"/>
+            <Button fx:id="botaoCotacoes" maxWidth="Infinity" styleClass="nav-botao" text="Cotações"/>
+            <Button fx:id="botaoMovimentacoes" maxWidth="Infinity" styleClass="nav-botao" text="Movimentações Fiat"/>
+            <Button fx:id="botaoFavoritos" maxWidth="Infinity" styleClass="nav-botao" text="Favoritos"/>
+
+            <Region VBox.vgrow="ALWAYS"/>
+
+            <VBox spacing="4.0" styleClass="sidebar-rodape">
+                <Label styleClass="rodape-titulo" text="Projeto acadêmico"/>
+                <Label styleClass="rodape-texto" text="Dados reais do PostgreSQL e do nó Anvil."
+                       wrapText="true"/>
+            </VBox>
+        </VBox>
+    </left>
+
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="12.0" styleClass="cabecalho">
+            <VBox spacing="2.0" HBox.hgrow="ALWAYS">
+                <Label fx:id="tituloPagina" styleClass="titulo-pagina" text="Dashboard"/>
+                <Label fx:id="subtituloPagina" styleClass="subtitulo-pagina" text="Visão geral do Tatu Wallet"/>
+            </VBox>
+            <Label styleClass="badge-ambiente" text="Ambiente local"/>
+        </HBox>
+    </top>
+
+    <center>
+        <StackPane fx:id="areaConteudo" styleClass="area-conteudo"/>
+    </center>
+
+    <bottom>
+        <HBox alignment="CENTER_LEFT" spacing="20.0" styleClass="barra-status">
+            <HBox alignment="CENTER_LEFT" spacing="8.0">
+                <Region fx:id="pontoBanco" styleClass="indicador"/>
+                <Label fx:id="rotuloBanco" styleClass="status-texto" text="PostgreSQL: verificando..."/>
+            </HBox>
+            <HBox alignment="CENTER_LEFT" spacing="8.0">
+                <Region fx:id="pontoAnvil" styleClass="indicador"/>
+                <Label fx:id="rotuloAnvil" styleClass="status-texto" text="Anvil: verificando..."/>
+            </HBox>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label fx:id="detalheAnvil" styleClass="status-detalhe" text="Nó Anvil"/>
+            <Button fx:id="botaoVerificarConexoes" onAction="#aoVerificarConexoes"
+                    styleClass="botao-secundario" text="Verificar conexões"/>
+        </HBox>
+    </bottom>
+
+</BorderPane>

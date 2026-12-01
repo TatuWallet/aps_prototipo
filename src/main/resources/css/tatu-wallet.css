@@ -1,0 +1,364 @@
+/* =========================================================================
+   Tatu Wallet — Interface Gráfica
+   Identidade visual: tema escuro roxo, cards arredondados, botões roxos.
+   Paleta:
+     Background   #12091F
+     Sidebar     #1B102B
+     Cards       #241535
+     Primary     #8549E8
+     Secondary   #B18AFF
+     Text        #F5EEFF
+     Muted       #AC9DBF
+     Accent      #F3C4E5
+   ========================================================================= */
+
+.root {
+    -fx-background-color: #12091F;
+    -fx-font-family: "Segoe UI", "DejaVu Sans", "Noto Sans", sans-serif;
+    -fx-font-size: 13px;
+    -fx-text-fill: #F5EEFF;
+}
+
+.raiz {
+    -fx-background-color: #12091F;
+}
+
+/* -------------------------------------------------------------------------
+   Sidebar
+   ------------------------------------------------------------------------- */
+.sidebar {
+    -fx-background-color: #1B102B;
+    -fx-padding: 20 14 16 14;
+    -fx-border-color: transparent #2A1B40 transparent transparent;
+    -fx-border-width: 0 1 0 0;
+}
+
+.marca {
+    -fx-padding: 0 4 16 4;
+    -fx-border-color: transparent transparent #2A1B40 transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+.marca-icone {
+    -fx-effect: dropshadow(gaussian, rgba(133, 73, 232, 0.55), 16, 0.3, 0, 0);
+}
+
+.marca-titulo {
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #F5EEFF;
+}
+
+.marca-subtitulo {
+    -fx-font-size: 11px;
+    -fx-text-fill: #B18AFF;
+}
+
+.sidebar-rotulo {
+    -fx-text-fill: #AC9DBF;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-padding: 12 4 4 4;
+}
+
+.sidebar-rodape {
+    -fx-background-color: #241535;
+    -fx-background-radius: 10;
+    -fx-padding: 12;
+}
+
+.rodape-titulo {
+    -fx-text-fill: #B18AFF;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+}
+
+.rodape-texto {
+    -fx-text-fill: #AC9DBF;
+    -fx-font-size: 11px;
+}
+
+/* -------------------------------------------------------------------------
+   Navegação lateral
+   ------------------------------------------------------------------------- */
+.nav-botao {
+    -fx-background-color: transparent;
+    -fx-text-fill: #AC9DBF;
+    -fx-font-size: 13.5px;
+    -fx-font-weight: normal;
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 10 14 10 14;
+    -fx-background-radius: 10;
+    -fx-cursor: hand;
+}
+
+.nav-botao:hover {
+    -fx-background-color: #2A1B40;
+    -fx-text-fill: #F5EEFF;
+}
+
+.nav-botao:pressed {
+    -fx-background-color: #3A2A55;
+}
+
+.nav-botao-ativo {
+    -fx-background-color: #8549E8;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-weight: bold;
+    -fx-effect: dropshadow(gaussian, rgba(133, 73, 232, 0.45), 14, 0.2, 0, 2);
+}
+
+.nav-botao-ativo:hover {
+    -fx-background-color: #8549E8;
+    -fx-text-fill: #FFFFFF;
+}
+
+/* -------------------------------------------------------------------------
+   Cabeçalho
+   ------------------------------------------------------------------------- */
+.cabecalho {
+    -fx-background-color: #12091F;
+    -fx-padding: 18 28 12 28;
+    -fx-border-color: transparent transparent #241535 transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+.titulo-pagina {
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #F5EEFF;
+}
+
+.subtitulo-pagina {
+    -fx-font-size: 12.5px;
+    -fx-text-fill: #AC9DBF;
+}
+
+.badge-ambiente {
+    -fx-background-color: #241535;
+    -fx-background-radius: 999;
+    -fx-text-fill: #B18AFF;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-padding: 5 14 5 14;
+}
+
+/* -------------------------------------------------------------------------
+   Área central
+   ------------------------------------------------------------------------- */
+.area-conteudo {
+    -fx-background-color: #12091F;
+}
+
+.conteudo-pagina {
+    -fx-padding: 24;
+}
+
+/* -------------------------------------------------------------------------
+   Cards
+   ------------------------------------------------------------------------- */
+.card {
+    -fx-background-color: #241535;
+    -fx-background-radius: 14;
+    -fx-padding: 20;
+    -fx-border-color: #2A1B40;
+    -fx-border-width: 1;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.35), 18, 0.15, 0, 6);
+}
+
+.card-titulo {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #B18AFF;
+}
+
+.card-titulo-grande {
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #F5EEFF;
+}
+
+.card-valor {
+    -fx-font-size: 30px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #F5EEFF;
+}
+
+.card-descricao {
+    -fx-font-size: 13px;
+    -fx-text-fill: #AC9DBF;
+    -fx-line-spacing: 2px;
+}
+
+.banner-cartao {
+    -fx-effect: dropshadow(gaussian, rgba(243, 196, 229, 0.25), 18, 0.2, 0, 0);
+}
+
+.secao-titulo {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #F5EEFF;
+}
+
+/* -------------------------------------------------------------------------
+   Botões
+   ------------------------------------------------------------------------- */
+.botao-primario {
+    -fx-background-color: #8549E8;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-weight: bold;
+    -fx-background-radius: 10;
+    -fx-padding: 10 18 10 18;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(133, 73, 232, 0.35), 10, 0.2, 0, 2);
+}
+
+.botao-primario:hover {
+    -fx-background-color: #9A63F0;
+    -fx-effect: dropshadow(gaussian, rgba(133, 73, 232, 0.55), 16, 0.3, 0, 3);
+}
+
+.botao-primario:pressed {
+    -fx-background-color: #7540D4;
+}
+
+.botao-secundario {
+    -fx-background-color: transparent;
+    -fx-border-color: #B18AFF;
+    -fx-border-radius: 10;
+    -fx-text-fill: #B18AFF;
+    -fx-background-radius: 10;
+    -fx-padding: 8 16 8 16;
+    -fx-cursor: hand;
+}
+
+.botao-secundario:hover {
+    -fx-background-color: rgba(177, 138, 255, 0.12);
+    -fx-text-fill: #F5EEFF;
+    -fx-border-color: #F3C4E5;
+}
+
+/* -------------------------------------------------------------------------
+   Barra de status
+   ------------------------------------------------------------------------- */
+.barra-status {
+    -fx-background-color: #1B102B;
+    -fx-padding: 10 28 10 28;
+    -fx-border-color: #2A1B40 transparent transparent transparent;
+    -fx-border-width: 1 0 0 0;
+}
+
+.status-texto {
+    -fx-font-size: 12px;
+    -fx-text-fill: #AC9DBF;
+}
+
+.status-detalhe {
+    -fx-font-size: 11px;
+    -fx-text-fill: #6E5E85;
+}
+
+.status-ok {
+    -fx-text-fill: #9DE0A8;
+}
+
+.status-erro {
+    -fx-text-fill: #F49CA8;
+}
+
+.status-verificando {
+    -fx-text-fill: #F3C4E5;
+}
+
+.indicador {
+    -fx-min-width: 10px;
+    -fx-min-height: 10px;
+    -fx-pref-width: 10px;
+    -fx-pref-height: 10px;
+    -fx-background-radius: 999;
+    -fx-background-color: #5B4A75;
+}
+
+.indicador-ok {
+    -fx-background-color: #5BD47A;
+    -fx-effect: dropshadow(gaussian, rgba(91, 212, 122, 0.6), 8, 0.4, 0, 0);
+}
+
+.indicador-erro {
+    -fx-background-color: #F27488;
+    -fx-effect: dropshadow(gaussian, rgba(242, 116, 136, 0.6), 8, 0.4, 0, 0);
+}
+
+.indicador-verificando {
+    -fx-background-color: #F3C4E5;
+}
+
+/* -------------------------------------------------------------------------
+   Placeholder
+   ------------------------------------------------------------------------- */
+.chip {
+    -fx-background-color: #2A1B40;
+    -fx-background-radius: 999;
+    -fx-text-fill: #F3C4E5;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-padding: 4 12 4 12;
+    -fx-max-width: 9999;
+}
+
+.lista-recursos {
+    -fx-background-color: #1B102B;
+    -fx-background-radius: 10;
+    -fx-padding: 14 16 14 16;
+}
+
+.item-lista {
+    -fx-font-size: 13px;
+    -fx-text-fill: #AC9DBF;
+}
+
+/* -------------------------------------------------------------------------
+   Textos utilitários
+   ------------------------------------------------------------------------- */
+.texto-mudo {
+    -fx-text-fill: #AC9DBF;
+    -fx-font-size: 12px;
+}
+
+.texto-erro {
+    -fx-text-fill: #F49CA8;
+    -fx-font-size: 12.5px;
+}
+
+/* -------------------------------------------------------------------------
+   ScrollPane / ScrollBar
+   ------------------------------------------------------------------------- */
+.scroll-pane {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.scroll-pane > .viewport {
+    -fx-background-color: transparent;
+}
+
+.scroll-bar {
+    -fx-background-color: transparent;
+}
+
+.scroll-bar .thumb {
+    -fx-background-color: #3A2A55;
+    -fx-background-radius: 999;
+}
+
+.scroll-bar .track {
+    -fx-background-color: transparent;
+}
+
+.scroll-bar .increment-button,
+.scroll-bar .decrement-button {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}
+
