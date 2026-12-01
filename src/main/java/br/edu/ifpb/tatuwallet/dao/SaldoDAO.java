@@ -140,6 +140,19 @@ public class SaldoDAO implements Dao<Saldo> {
         }
     }
 
+    public long contarPorCarteira(Long carteiraId) {
+        String sql = "SELECT COUNT(*) FROM saldo WHERE carteira_id = ?";
+        try (Connection conn = ConnectionFactory.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setLong(1, carteiraId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getLong(1) : 0L;
+            }
+        } catch (SQLException e) {
+            throw JdbcSupport.traduzirExcecao("Erro ao contar saldos por carteira", e);
+        }
+    }
+
     private Saldo mapear(ResultSet rs) throws SQLException {
         Carteira carteira = new Carteira();
         carteira.setId(rs.getLong("carteira_id"));

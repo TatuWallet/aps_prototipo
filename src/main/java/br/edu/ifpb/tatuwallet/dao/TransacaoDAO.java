@@ -182,6 +182,19 @@ public class TransacaoDAO implements Dao<Transacao> {
         }
     }
 
+    public long contarPorCarteira(Long carteiraId) {
+        String sql = "SELECT COUNT(*) FROM transacao WHERE carteira_origem_id = ?";
+        try (Connection conn = ConnectionFactory.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setLong(1, carteiraId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getLong(1) : 0L;
+            }
+        } catch (SQLException e) {
+            throw JdbcSupport.traduzirExcecao("Erro ao contar transações por carteira", e);
+        }
+    }
+
     private Transacao mapear(ResultSet rs) throws SQLException {
         Carteira origem = new Carteira();
         origem.setId(rs.getLong("carteira_origem_id"));

@@ -129,6 +129,19 @@ public class FavoritoDAO implements Dao<Favorito> {
         }
     }
 
+    public long contarPorUsuario(Long usuarioId) {
+        String sql = "SELECT COUNT(*) FROM favorito WHERE usuario_id = ?";
+        try (Connection conn = ConnectionFactory.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setLong(1, usuarioId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getLong(1) : 0L;
+            }
+        } catch (SQLException e) {
+            throw JdbcSupport.traduzirExcecao("Erro ao contar favoritos por usuário", e);
+        }
+    }
+
     private Favorito mapearBasico(ResultSet rs) throws SQLException {
         Usuario usuario = new Usuario();
         usuario.setId(rs.getLong("usuario_id"));
