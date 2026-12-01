@@ -29,7 +29,7 @@ public enum Pagina {
     CARTEIRAS(
             "Carteiras",
             "Organize as carteiras Ethereum",
-            "/fxml/PlaceholderView.fxml",
+            "/fxml/CarteirasView.fxml",
             "UC-05 a UC-08",
             "Cadastro e gestão das carteiras vinculadas aos usuários, com endereço Ethereum e tipo.",
             List.of("Inserir carteira", "Listar carteiras", "Alterar carteira", "Remover carteira")
