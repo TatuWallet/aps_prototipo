@@ -53,6 +53,13 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>3.5.2</version>
+                <configuration>
+                    <systemPropertyVariables>
+                        <DB_URL>jdbc:postgresql://localhost:5433/tatuwallet_test</DB_URL>
+                        <DB_USER>postgres</DB_USER>
+                        <DB_PASSWORD>tatu123</DB_PASSWORD>
+                    </systemPropertyVariables>
+                </configuration>
             </plugin>
         </plugins>
     </build>

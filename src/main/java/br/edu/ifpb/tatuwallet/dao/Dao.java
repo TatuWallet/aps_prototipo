@@ -10,13 +10,13 @@ import java.util.Optional;
  */
 public interface Dao<T> {
 
-    void inserir(T entidade);
+    T inserir(T obj);
 
     List<T> listar();
 
     Optional<T> buscarPorId(Long id);
 
-    void atualizar(T entidade);
+    void atualizar(T obj);
 
     void remover(Long id);
 }
