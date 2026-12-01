@@ -8,14 +8,14 @@ public class Saldo {
 
     private Long id;
     private Carteira carteira;
-    private Criptomoeda ativo;
+    private String ativo;
     private BigDecimal valorEth;
     private LocalDateTime dataHora;
 
     public Saldo() {
     }
 
-    public Saldo(Long id, Carteira carteira, Criptomoeda ativo, BigDecimal valorEth, LocalDateTime dataHora) {
+    public Saldo(Long id, Carteira carteira, String ativo, BigDecimal valorEth, LocalDateTime dataHora) {
         this.id = id;
         this.carteira = carteira;
         this.ativo = ativo;
@@ -39,11 +39,11 @@ public class Saldo {
         this.carteira = carteira;
     }
 
-    public Criptomoeda getAtivo() {
+    public String getAtivo() {
         return ativo;
     }
 
-    public void setAtivo(Criptomoeda ativo) {
+    public void setAtivo(String ativo) {
         this.ativo = ativo;
     }
 
@@ -80,7 +80,7 @@ public class Saldo {
         return "Saldo{" +
                 "id=" + id +
                 ", carteira=" + carteira +
-                ", ativo=" + ativo +
+                ", ativo='" + ativo + '\'' +
                 ", valorEth=" + valorEth +
                 ", dataHora=" + dataHora +
                 '}';

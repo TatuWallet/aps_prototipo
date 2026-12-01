@@ -6,7 +6,7 @@ Carteira Ethereum didática de console em Java orientado a objetos, desenvolvida
 
 - **Java 17+**
 - **Maven**
-- **PostgreSQL** (persistência via JDBC puro com padrão DAO)
+- **PostgreSQL** (persistência via JDBC puro com padrão DAO — banco local `tatuwallet_aps`)
 - **Anvil** (nó Ethereum local via HTTP JSON-RPC usando `java.net.http.HttpClient` + `Gson`)
 - **JUnit 5** (testes unitários)
 
@@ -20,6 +20,20 @@ Carteira Ethereum didática de console em Java orientado a objetos, desenvolvida
 - `util`: validações e utilitários (`ValidadorEndereco`)
 - `ui`: interface de console (`MenuPrincipal`)
 - `config`: configuração de conexão com o banco (`ConnectionFactory`)
+
+## Banco de Dados (`tatuwallet_aps`)
+
+Os scripts SQL do projeto ficam em `src/main/resources/sql/`:
+
+- `01_schema.sql`: criação das 8 tabelas (`usuario`, `carteira`, `saldo`, `transacao`, `criptomoeda`, `preco_historico`, `movimentacao_fiat`, `favorito`) com chaves `BIGSERIAL`, `VARCHAR` + `CHECK` para domínios enumerados e `TIMESTAMP` para datas.
+- `02_seed.sql`: carga inicial mínima das criptomoedas `ETH`, `BTC` e `USDT`.
+
+### Regra de Exclusão (`ON DELETE CASCADE`)
+
+Para atender aos casos de uso de remoção sem deixar registros órfãos, foi adotado `ON DELETE CASCADE` nas chaves estrangeiras ligadas a `usuario` e `carteira`:
+
+- `usuario` → `carteira`, `movimentacao_fiat`, `favorito`
+- `carteira` → `saldo`, `transacao` (`carteira_origem_id`)
 
 ## Como Compilar
 
