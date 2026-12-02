@@ -53,7 +53,7 @@ public enum Pagina {
     COTACOES(
             "Cotações",
             "Registre preços das criptomoedas",
-            "/fxml/PlaceholderView.fxml",
+            "/fxml/CotacoesView.fxml",
             "UC-17 a UC-20",
             "Manutenção manual de cotações, sem integração com API externa, conforme decisão do projeto.",
             List.of("Inserir cotação", "Listar cotações", "Alterar cotação", "Remover cotação")
