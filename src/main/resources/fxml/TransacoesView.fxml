@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="br.edu.ifpb.tatuwallet.ui.TransacoesController" spacing="16.0" styleClass="pagina">
+    <HBox alignment="CENTER_LEFT" spacing="12.0">
+        <VBox spacing="4.0" HBox.hgrow="ALWAYS">
+            <Label styleClass="secao-titulo" text="Enviar ETH"/>
+            <Label styleClass="texto-mudo" text="Transações assinadas pela pool de contas do Anvil." wrapText="true"/>
+        </VBox>
+        <Button fx:id="botaoAtualizarPendentes" onAction="#aoAtualizarPendentes" styleClass="btn-secondary" text="Atualizar pendentes"/>
+        <Button fx:id="botaoRecarregar" onAction="#aoRecarregar" styleClass="btn-secondary" text="Recarregar histórico"/>
+    </HBox>
+
+    <VBox spacing="12.0" styleClass="card">
+        <HBox spacing="12.0">
+            <VBox spacing="6.0" HBox.hgrow="ALWAYS">
+                <Label styleClass="campo-rotulo" text="Carteira de origem"/>
+                <ComboBox fx:id="seletorOrigem" maxWidth="Infinity" promptText="Selecione uma carteira cadastrada"/>
+            </VBox>
+            <VBox spacing="6.0" HBox.hgrow="ALWAYS">
+                <Label styleClass="campo-rotulo" text="Endereço de destino"/>
+                <TextField fx:id="campoDestino" promptText="0x..."/>
+            </VBox>
+            <VBox spacing="6.0" prefWidth="170.0">
+                <Label styleClass="campo-rotulo" text="Valor (ETH)"/>
+                <TextField fx:id="campoValor" promptText="0,01"/>
+            </VBox>
+        </HBox>
+        <HBox alignment="CENTER_LEFT" spacing="12.0">
+            <Label styleClass="texto-mudo" text="Confirme os dados antes de enviar. Transações na blockchain são irreversíveis." wrapText="true" HBox.hgrow="ALWAYS"/>
+            <Button fx:id="botaoEnviar" onAction="#aoEnviar" styleClass="btn-primary" text="Revisar e enviar"/>
+        </HBox>
+        <Label fx:id="rotuloStatus" styleClass="texto-mudo" text="" wrapText="true"/>
+    </VBox>
+
+    <HBox alignment="CENTER_LEFT" spacing="10.0">
+        <Label styleClass="secao-titulo" text="Histórico de transações"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <ComboBox fx:id="filtroCarteira" promptText="Todas as carteiras" prefWidth="250.0"/>
+        <Label fx:id="rotuloResumo" styleClass="texto-mudo" text=""/>
+    </HBox>
+    <TableView fx:id="tabelaTransacoes" VBox.vgrow="ALWAYS" placeholder="Nenhuma transação encontrada.">
+        <columns>
+            <TableColumn fx:id="colunaId" prefWidth="55.0" text="ID"/>
+            <TableColumn fx:id="colunaHash" prefWidth="170.0" text="Hash (clique para copiar)"/>
+            <TableColumn fx:id="colunaValor" prefWidth="110.0" text="Valor (ETH)"/>
+            <TableColumn fx:id="colunaDataHora" prefWidth="155.0" text="Data e hora"/>
+            <TableColumn fx:id="colunaStatus" prefWidth="100.0" text="Status"/>
+            <TableColumn fx:id="colunaPapel" prefWidth="100.0" text="Papel"/>
+            <TableColumn fx:id="colunaAcoes" prefWidth="110.0" text="Ações"/>
+        </columns>
+    </TableView>
+    <Label styleClass="texto-mudo" text="Excluir remove somente o registro local; não desfaz nem altera uma transação já enviada à blockchain." wrapText="true"/>
+</VBox>

@@ -45,7 +45,7 @@ public enum Pagina {
     TRANSACOES(
             "Transações",
             "Envie e acompanhe transações",
-            "/fxml/PlaceholderView.fxml",
+            "/fxml/TransacoesView.fxml",
             "UC-13 a UC-16",
             "Envio de transações pela pool do Anvil e acompanhamento do histórico e status.",
             List.of("Enviar transação", "Histórico de transações", "Atualizar status", "Atualizar pendentes")
