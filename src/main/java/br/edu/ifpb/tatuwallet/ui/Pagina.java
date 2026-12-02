@@ -37,7 +37,7 @@ public enum Pagina {
     SALDOS(
             "Saldos",
             "Acompanhe saldos on-chain",
-            "/fxml/PlaceholderView.fxml",
+            "/fxml/SaldosView.fxml",
             "UC-09 a UC-12",
             "Consulta de saldo no Anvil e registro de snapshots históricos por carteira e ativo.",
             List.of("Registrar snapshot de saldo", "Consultar saldo on-chain", "Listar snapshots", "Alterar snapshot")
