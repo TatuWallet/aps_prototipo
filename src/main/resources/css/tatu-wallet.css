@@ -12,6 +12,14 @@
      Accent      #F3C4E5
    ========================================================================= */
 
+.table-row-cell.mov-aporte {
+    -fx-background-color: derive(#2e8b57, 92%);
+}
+
+.table-row-cell.mov-retirada {
+    -fx-background-color: derive(#b7791f, 93%);
+}
+
 .root {
     -fx-background-color: #12091F;
     -fx-font-family: "Segoe UI", "DejaVu Sans", "Noto Sans", sans-serif;
