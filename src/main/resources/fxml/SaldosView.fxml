@@ -8,7 +8,7 @@
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+<VBox xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="br.edu.ifpb.tatuwallet.ui.SaldosController" spacing="18.0" styleClass="pagina">
     <HBox alignment="CENTER_LEFT" spacing="12.0">
         <VBox spacing="4.0" HBox.hgrow="ALWAYS">
@@ -41,7 +41,7 @@
         <Region HBox.hgrow="ALWAYS"/>
         <Label fx:id="rotuloResumo" styleClass="texto-mudo" text="Carregando snapshots..."/>
     </HBox>
-    <TableView fx:id="tabelaSnapshots" VBox.vgrow="ALWAYS" placeholder="Nenhum snapshot registrado.">
+    <TableView fx:id="tabelaSnapshots" VBox.vgrow="ALWAYS">
         <columns>
             <TableColumn fx:id="colunaId" prefWidth="70.0" text="ID"/>
             <TableColumn fx:id="colunaCarteira" prefWidth="220.0" text="Carteira"/>
@@ -50,6 +50,7 @@
             <TableColumn fx:id="colunaDataHora" prefWidth="170.0" text="Data e hora"/>
             <TableColumn fx:id="colunaAcoes" prefWidth="155.0" text="Ações"/>
         </columns>
+        <placeholder><Label styleClass="texto-mudo" text="Nenhum snapshot registrado."/></placeholder>
     </TableView>
     <Label fx:id="rotuloStatus" styleClass="texto-mudo" text="" wrapText="true"/>
 </VBox>

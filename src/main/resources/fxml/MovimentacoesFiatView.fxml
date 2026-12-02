@@ -9,7 +9,7 @@
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+<VBox xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="br.edu.ifpb.tatuwallet.ui.MovimentacoesFiatController" spacing="16.0" styleClass="pagina">
     <HBox alignment="CENTER_LEFT" spacing="12.0">
         <VBox spacing="4.0" HBox.hgrow="ALWAYS">
@@ -47,7 +47,7 @@
         <Region HBox.hgrow="ALWAYS"/>
         <Label fx:id="rotuloResumo" styleClass="texto-mudo" text=""/>
     </HBox>
-    <TableView fx:id="tabelaMovimentacoes" VBox.vgrow="ALWAYS" placeholder="Nenhuma movimentação encontrada.">
+    <TableView fx:id="tabelaMovimentacoes" VBox.vgrow="ALWAYS">
         <columns>
             <TableColumn fx:id="colunaId" prefWidth="60.0" text="ID"/>
             <TableColumn fx:id="colunaUsuario" prefWidth="190.0" text="Usuário"/>
@@ -56,5 +56,6 @@
             <TableColumn fx:id="colunaDataHora" prefWidth="170.0" text="Data e hora"/>
             <TableColumn fx:id="colunaAcoes" prefWidth="170.0" text="Ações"/>
         </columns>
+        <placeholder><Label styleClass="texto-mudo" text="Nenhuma movimentação encontrada."/></placeholder>
     </TableView>
 </VBox>

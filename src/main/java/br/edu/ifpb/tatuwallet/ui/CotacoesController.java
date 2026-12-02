@@ -73,8 +73,12 @@ public class CotacoesController implements TelaController {
             filtroCriptomoeda.getItems().setAll(criptomoedas);
             preencherTabela(tarefa.getValue().cotacoes());
             definirStatus("Dados atualizados.", "texto-ok");
+            finalizarTarefa();
         });
-        tarefa.setOnFailed(e -> falhaCarregamento(tarefa.getException()));
+        tarefa.setOnFailed(e -> {
+            falhaCarregamento(tarefa.getException());
+            finalizarTarefa();
+        });
         iniciar(tarefa, "cotacoes-carregamento");
     }
 
@@ -107,8 +111,12 @@ public class CotacoesController implements TelaController {
             carregando = false;
             preencherTabela(tarefa.getValue());
             definirStatus("Filtro aplicado.", "texto-ok");
+            finalizarTarefa();
         });
-        tarefa.setOnFailed(e -> falhaCarregamento(tarefa.getException()));
+        tarefa.setOnFailed(e -> {
+            falhaCarregamento(tarefa.getException());
+            finalizarTarefa();
+        });
         iniciar(tarefa, "cotacoes-filtro");
     }
 
@@ -200,11 +208,14 @@ public class CotacoesController implements TelaController {
     private void iniciar(Task<?> tarefa, String nome) {
         botaoNova.setDisable(true);
         botaoFiltrar.setDisable(true);
-        tarefa.setOnSucceeded(evento -> { botaoNova.setDisable(false); botaoFiltrar.setDisable(false); });
-        tarefa.setOnFailed(evento -> { botaoNova.setDisable(false); botaoFiltrar.setDisable(false); });
         Thread thread = new Thread(tarefa, nome);
         thread.setDaemon(true);
         thread.start();
+    }
+
+    private void finalizarTarefa() {
+        botaoNova.setDisable(false);
+        botaoFiltrar.setDisable(false);
     }
 
     private void definirStatus(String texto, String classe) {

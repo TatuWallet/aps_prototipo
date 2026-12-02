@@ -69,7 +69,7 @@ public enum Pagina {
     FAVORITOS(
             "Favoritos",
             "Acompanhe as criptomoedas de interesse",
-            "/fxml/PlaceholderView.fxml",
+            "/fxml/FavoritosView.fxml",
             "UC-25 a UC-28",
             "Gestão de criptomoedas favoritas por usuário, com visualização da última cotação registrada.",
             List.of("Inserir favorito", "Listar favoritos", "Alterar favorito", "Remover favorito")

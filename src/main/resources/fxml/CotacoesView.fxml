@@ -10,7 +10,7 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox spacing="16.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+<VBox spacing="16.0" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="br.edu.ifpb.tatuwallet.ui.CotacoesController" styleClass="pagina-conteudo">
     <padding><Insets top="8.0" right="8.0" bottom="8.0" left="8.0"/></padding>
 
@@ -35,7 +35,7 @@
     </VBox>
 
     <VBox spacing="8.0" styleClass="card" VBox.vgrow="ALWAYS">
-        <TableView fx:id="tabelaCotacoes" VBox.vgrow="ALWAYS" columnResizePolicy="CONSTRAINED_RESIZE_POLICY">
+        <TableView fx:id="tabelaCotacoes" VBox.vgrow="ALWAYS">
             <columns>
                 <TableColumn fx:id="colunaId" prefWidth="70.0" text="ID"/>
                 <TableColumn fx:id="colunaCriptomoeda" prefWidth="150.0" text="Criptomoeda"/>
@@ -44,6 +44,9 @@
                 <TableColumn fx:id="colunaAcoes" prefWidth="190.0" sortable="false" text="Ações"/>
             </columns>
             <placeholder><Label text="Nenhuma cotação para os filtros selecionados."/></placeholder>
+            <columnResizePolicy>
+                <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+            </columnResizePolicy>
         </TableView>
         <Label fx:id="rotuloStatus" styleClass="texto-mudo" text="" wrapText="true"/>
     </VBox>
