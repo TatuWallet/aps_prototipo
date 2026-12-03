@@ -156,6 +156,40 @@ class CarteirasControllerTest {
     }
 
     @Test
+    void dialogoDeEdicaoDeveManterTipoDesabilitado() throws Exception {
+        Usuario usuario = new Usuario(1L, "Ana", "ana@tatu.edu.br");
+        Carteira criada = new Carteira(1L, novoEndereco(), TipoCarteira.CRIADA, "Principal", usuario);
+        Carteira importada = new Carteira(2L, novoEndereco(), TipoCarteira.IMPORTADA, "Externa", usuario);
+        noFx(() -> {
+            CarteiraDialog dialogCriada = new CarteiraDialog(null, criada, List.of(usuario));
+            assertTrue(dialogCriada.getTipoCombo().isDisabled());
+            assertEquals(TipoCarteira.CRIADA, dialogCriada.getTipoCombo().getValue());
+
+            CarteiraDialog dialogImportada = new CarteiraDialog(null, importada, List.of(usuario));
+            assertTrue(dialogImportada.getTipoCombo().isDisabled());
+            assertEquals(TipoCarteira.IMPORTADA, dialogImportada.getTipoCombo().getValue());
+            return null;
+        });
+    }
+
+    @Test
+    void editarCarteiraImportadaPreservaTipoEEnderecoEAlteraApelido() throws Exception {
+        ContextoAplicacao contexto = new ContextoAplicacao();
+        Usuario usuario = criarUsuario(contexto, "editar-importada");
+        Carteira importada = contexto.getCarteiraService()
+                .importarCarteira(usuario.getId(), novoEndereco(), "Antes");
+
+        Carteira atualizada = contexto.getCarteiraService().alterar(importada.getId(), "Depois");
+
+        assertEquals(TipoCarteira.IMPORTADA, atualizada.getTipo());
+        assertEquals(importada.getEndereco(), atualizada.getEndereco());
+        assertEquals("Depois", atualizada.getApelido());
+        Carteira persistida = contexto.getCarteiraService().buscarPorId(importada.getId());
+        assertEquals(TipoCarteira.IMPORTADA, persistida.getTipo());
+        assertEquals(importada.getEndereco(), persistida.getEndereco());
+    }
+
+    @Test
     void deveCadastrarCarteiraCriadaViaAnvilEAtualizarTabela() throws Exception {
         String conta0 = novoEndereco();
         iniciarAnvilSimulado(List.of(conta0), 0);

@@ -171,7 +171,7 @@ public class CarteirasController implements TelaController {
                     return carteiraService.importarCarteira(
                             dados.usuario().getId(), dados.endereco(), dados.apelido());
                 }
-                return carteiraService.alterar(existente.getId(), dados.tipo(), dados.apelido());
+                return carteiraService.alterar(existente.getId(), dados.apelido());
             }
         };
         tarefa.setOnSucceeded(e -> {

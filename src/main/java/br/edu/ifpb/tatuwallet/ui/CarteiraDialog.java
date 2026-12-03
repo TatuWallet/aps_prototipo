@@ -49,7 +49,7 @@ final class CarteiraDialog extends Dialog<CarteiraDialog.Dados> {
         boolean edicao = existente != null;
         setTitle(edicao ? "Editar carteira" : "Nova carteira");
         setHeaderText(edicao
-                ? "Altere o tipo e o apelido da carteira."
+                ? "Altere o apelido da carteira."
                 : "Selecione o proprietário e o tipo de carteira.");
         if (owner != null) {
             initOwner(owner);
@@ -75,6 +75,7 @@ final class CarteiraDialog extends Dialog<CarteiraDialog.Dados> {
             proprietario.setDisable(true);
             endereco.setText(existente.getEndereco());
             tipo.setValue(existente.getTipo());
+            tipo.setDisable(true);
             apelido.setText(existente.getApelido());
         } else {
             Usuario inicial = proprietarioPadrao != null ? proprietarioPadrao

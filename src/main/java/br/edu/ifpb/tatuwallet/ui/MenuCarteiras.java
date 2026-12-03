@@ -1,7 +1,6 @@
 package br.edu.ifpb.tatuwallet.ui;
 
 import br.edu.ifpb.tatuwallet.model.Carteira;
-import br.edu.ifpb.tatuwallet.model.TipoCarteira;
 import br.edu.ifpb.tatuwallet.model.Usuario;
 import br.edu.ifpb.tatuwallet.service.CarteiraService;
 import br.edu.ifpb.tatuwallet.service.UsuarioService;
@@ -97,9 +96,8 @@ public class MenuCarteiras {
             return;
         }
         console.getOut().println("O endereço é imutável: " + carteira.getEndereco());
-        TipoCarteira tipo = selecionarTipo();
         String apelido = console.lerTextoOpcional("Novo apelido (Enter para deixar vazio):");
-        Carteira alterada = carteiraService.alterar(carteira.getId(), tipo, apelido);
+        Carteira alterada = carteiraService.alterar(carteira.getId(), apelido);
         console.getOut().println("Carteira " + alterada.getId() + " alterada com sucesso.");
     }
 
@@ -155,8 +153,4 @@ public class MenuCarteiras {
         return carteiras.get(indice - 1);
     }
 
-    private TipoCarteira selecionarTipo() {
-        int indice = console.escolherOpcao("Tipo da carteira", List.of("CRIADA", "IMPORTADA"));
-        return TipoCarteira.values()[indice - 1];
-    }
 }

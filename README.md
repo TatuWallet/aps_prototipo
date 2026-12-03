@@ -108,9 +108,9 @@ mvn test
 | UC-02 | Listar usuários | `MenuUsuarios` | `UsuarioService.listar` |
 | UC-03 | Alterar usuário | `MenuUsuarios` | `UsuarioService.alterar` |
 | UC-04 | Remover usuário | `MenuUsuarios` | `UsuarioService.vinculos`, `UsuarioService.remover` |
-| UC-05 | Inserir carteira | `MenuCarteiras` | `CarteiraService.inserir` |
+| UC-05 | Inserir carteira | `MenuCarteiras` | `CarteiraService.criarCarteiraAnvil`, `CarteiraService.importarCarteira` |
 | UC-06 | Listar carteiras | `MenuCarteiras` | `CarteiraService.listar` |
-| UC-07 | Alterar carteira | `MenuCarteiras` | `CarteiraService.alterar` |
+| UC-07 | Alterar carteira | `MenuCarteiras` | `CarteiraService.alterar` (edita apenas o apelido; tipo e endereço permanecem imutáveis) |
 | UC-08 | Remover carteira | `MenuCarteiras` | `CarteiraService.vinculos`, `CarteiraService.remover` |
 | UC-09 | Registrar snapshot de saldo | `MenuSaldos` | `SaldoService.registrarSnapshot` |
 | UC-10 | Consultar saldo on-chain | `MenuSaldos` | `SaldoService.consultarSaldoOnChain` |
@@ -137,6 +137,6 @@ mvn test
 
 - **Exclusão em cascata**: a remoção de usuário apaga carteiras, favoritos e movimentações fiat vinculadas; a remoção de carteira apaga snapshots de saldo e transações. A UI sempre informa os vínculos e pede confirmação antes de excluir.
 - **Cotações manuais**: preços de criptomoedas são inseridos manualmente pelo operador, sem integração com API externa.
-- **Pool do Anvil**: apenas carteiras cujos endereços pertencem à pool de contas do Anvil podem enviar transações on-chain; o Anvil assina via `eth_sendTransaction`, sem chaves privadas na aplicação.
+- **Carteiras e pool do Anvil**: carteiras `CRIADA` recebem automaticamente uma conta disponível do Anvil; carteiras `IMPORTADA` recebem o endereço informado manualmente. Apenas carteiras `CRIADA` cujo endereço pertença à pool podem enviar transações on-chain; carteiras `IMPORTADA` continuam disponíveis para consulta de saldo e recebimento. O Anvil assina via `eth_sendTransaction`, sem chaves privadas na aplicação. O tipo da carteira não pode ser alterado após o cadastro.
 - **Sem autenticação**: o console é de uso local/didático e não possui login ou controle de sessão.
 - **Transação on-chain irreversível**: remover um registro de transação apaga apenas o espelho local no banco; a transação já enviada na blockchain não pode ser desfeita.

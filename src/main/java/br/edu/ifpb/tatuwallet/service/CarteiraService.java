@@ -96,13 +96,6 @@ public class CarteiraService {
         return inserirManual(usuarioId, endereco, TipoCarteira.IMPORTADA, apelido);
     }
 
-    public Carteira inserir(Long usuarioId, String endereco, TipoCarteira tipo, String apelido) {
-        if (tipo == null) {
-            throw new ValidacaoException("O tipo da carteira é obrigatório.");
-        }
-        return inserirManual(usuarioId, endereco, tipo, apelido);
-    }
-
     private Carteira inserirManual(Long usuarioId, String endereco, TipoCarteira tipo, String apelido) {
         Usuario usuario = validarUsuarioExistente(usuarioId);
         String enderecoNormalizado = normalizarEndereco(endereco);
@@ -136,12 +129,8 @@ public class CarteiraService {
                 .orElseThrow(() -> new RegistroNaoEncontradoException("Carteira não encontrada para o id: " + id));
     }
 
-    public Carteira alterar(Long id, TipoCarteira tipo, String apelido) {
+    public Carteira alterar(Long id, String apelido) {
         Carteira existente = buscarPorId(id);
-        if (tipo == null) {
-            throw new ValidacaoException("O tipo da carteira é obrigatório.");
-        }
-        existente.setTipo(tipo);
         existente.setApelido(normalizarApelido(apelido));
         carteiraDAO.atualizar(existente);
         return existente;

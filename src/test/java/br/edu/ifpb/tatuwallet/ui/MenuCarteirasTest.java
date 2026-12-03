@@ -210,7 +210,7 @@ class MenuCarteirasTest {
         String saidaListar = executarMenu(service, "2\n0\n");
         assertTrue(saidaListar.contains(c.getEndereco()));
 
-        String saidaAlterar = executarMenu(service, "3\n" + idxCarteira + "\n1\nRenomeada\n0\n");
+        String saidaAlterar = executarMenu(service, "3\n" + idxCarteira + "\nRenomeada\n0\n");
         assertTrue(saidaAlterar.contains("alterada com sucesso"));
         assertEquals("Renomeada", service.buscarPorId(c.getId()).getApelido());
         assertEquals(c.getEndereco(), service.buscarPorId(c.getId()).getEndereco());
