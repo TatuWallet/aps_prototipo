@@ -1,12 +1,25 @@
 package br.edu.ifpb.tatuwallet.ui;
 
+import br.edu.ifpb.tatuwallet.exception.AnvilIndisponivelException;
+import br.edu.ifpb.tatuwallet.exception.BlockchainException;
 import br.edu.ifpb.tatuwallet.exception.PersistenciaException;
 import br.edu.ifpb.tatuwallet.exception.RegistroDuplicadoException;
 import br.edu.ifpb.tatuwallet.exception.RegistroNaoEncontradoException;
+import br.edu.ifpb.tatuwallet.exception.RpcException;
 import br.edu.ifpb.tatuwallet.exception.ValidacaoException;
+import br.edu.ifpb.tatuwallet.model.Carteira;
+import br.edu.ifpb.tatuwallet.model.Usuario;
+import javafx.geometry.Insets;
+import javafx.scene.Node;
 import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
+import javafx.scene.control.Dialog;
 import javafx.scene.control.DialogPane;
+import javafx.scene.control.Label;
+import javafx.scene.input.Clipboard;
+import javafx.scene.input.ClipboardContent;
+import javafx.scene.layout.VBox;
 import javafx.stage.Window;
 
 import java.net.URL;
@@ -30,6 +43,51 @@ final class Dialogos {
         alerta.showAndWait();
     }
 
+    /** Exibe confirmação modal com os dados da carteira criada automaticamente pelo Anvil. */
+    static void sucessoCarteiraCriada(Window dono, Carteira carteira, Usuario proprietario) {
+        Dialog<Void> dialogo = new Dialog<>();
+        dialogo.setTitle("Carteira criada com sucesso");
+        dialogo.setHeaderText("Conta Anvil atribuída automaticamente.");
+        if (dono != null) {
+            dialogo.initOwner(dono);
+        }
+
+        DialogPane painel = dialogo.getDialogPane();
+        URL css = Dialogos.class.getResource("/css/tatu-wallet.css");
+        if (css != null) {
+            painel.getStylesheets().add(css.toExternalForm());
+        }
+        painel.getStyleClass().add("dialogo-tatu");
+        painel.getButtonTypes().add(ButtonType.OK);
+        Node ok = painel.lookupButton(ButtonType.OK);
+        if (ok != null) {
+            ok.getStyleClass().add("btn-primary");
+        }
+
+        String apelido = carteira.getApelido() != null ? carteira.getApelido() : "-";
+        String donoTexto = proprietario.getNome() + " (" + proprietario.getEmail() + ")";
+        Label lblEndereco = new Label("Endereço atribuído: " + carteira.getEndereco());
+        lblEndereco.setWrapText(true);
+        Button copiar = new Button("Copiar endereço");
+        copiar.getStyleClass().add("btn-secondary");
+        copiar.setOnAction(ev -> {
+            ClipboardContent conteudo = new ClipboardContent();
+            conteudo.putString(carteira.getEndereco());
+            Clipboard.getSystemClipboard().setContent(conteudo);
+            copiar.setText("Endereço copiado!");
+        });
+
+        VBox conteudo = new VBox(8,
+                new Label("Apelido: " + apelido),
+                new Label("Proprietário: " + donoTexto),
+                new Label("Tipo: " + carteira.getTipo().name()),
+                lblEndereco,
+                copiar);
+        conteudo.setPadding(new Insets(4, 0, 4, 0));
+        painel.setContent(conteudo);
+        dialogo.showAndWait();
+    }
+
     /** Exibe uma confirmação modal; devolve true somente quando o usuário escolhe OK. */
     static boolean confirmar(Window dono, String titulo, String mensagem) {
         Alert alerta = criar(Alert.AlertType.CONFIRMATION, dono, titulo, null, mensagem);
@@ -44,6 +102,13 @@ final class Dialogos {
     static String mensagemDeErro(Throwable erro) {
         if (erro == null) {
             return "Erro inesperado.";
+        }
+        if (erro instanceof AnvilIndisponivelException) {
+            return "Nó Anvil indisponível. Verifique se o Anvil está em execução e acessível.\n\nDetalhe: "
+                    + erro.getMessage();
+        }
+        if (erro instanceof RpcException || erro instanceof BlockchainException) {
+            return erro.getMessage();
         }
         if (erro instanceof ValidacaoException
                 || erro instanceof RegistroNaoEncontradoException
@@ -74,8 +139,14 @@ final class Dialogos {
             painel.getStylesheets().add(css.toExternalForm());
         }
         painel.getStyleClass().add("dialogo-tatu");
-        painel.lookupButton(ButtonType.OK).getStyleClass().add("btn-primary");
-        painel.lookupButton(ButtonType.CANCEL).getStyleClass().add("btn-secondary");
+        Node ok = painel.lookupButton(ButtonType.OK);
+        if (ok != null) {
+            ok.getStyleClass().add("btn-primary");
+        }
+        Node cancelar = painel.lookupButton(ButtonType.CANCEL);
+        if (cancelar != null) {
+            cancelar.getStyleClass().add("btn-secondary");
+        }
         return alerta;
     }
 }
