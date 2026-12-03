@@ -1,5 +1,6 @@
 package br.edu.ifpb.tatuwallet.service;
 
+import br.edu.ifpb.tatuwallet.blockchain.AnvilClient;
 import br.edu.ifpb.tatuwallet.dao.CarteiraDAO;
 import br.edu.ifpb.tatuwallet.dao.SaldoDAO;
 import br.edu.ifpb.tatuwallet.dao.TransacaoDAO;
@@ -30,7 +31,8 @@ class CarteiraServiceTest {
     private final SaldoDAO saldoDAO = new SaldoDAO();
     private final TransacaoDAO transacaoDAO = new TransacaoDAO();
 
-    private final CarteiraService service = new CarteiraService(carteiraDAO, usuarioDAO, saldoDAO, transacaoDAO);
+    private final CarteiraService service = new CarteiraService(
+            carteiraDAO, usuarioDAO, saldoDAO, transacaoDAO, new AnvilClient("http://127.0.0.1:1"));
     private final List<Long> usuariosCriados = new ArrayList<>();
 
     @AfterEach

@@ -64,7 +64,7 @@ public class MenuPrincipal {
         FavoritoDAO favoritoDAO = new FavoritoDAO();
 
         UsuarioService usuarioService = new UsuarioService(usuarioDAO, carteiraDAO, favoritoDAO, movimentacaoFiatDAO);
-        CarteiraService carteiraService = new CarteiraService(carteiraDAO, usuarioDAO, saldoDAO, transacaoDAO);
+        CarteiraService carteiraService = new CarteiraService(carteiraDAO, usuarioDAO, saldoDAO, transacaoDAO, anvilClient);
         SaldoService saldoService = new SaldoService(saldoDAO, carteiraDAO, anvilClient);
         TransacaoService transacaoService = new TransacaoService(carteiraDAO, transacaoDAO, anvilClient);
         CriptomoedaService criptomoedaService = new CriptomoedaService(criptomoedaDAO);

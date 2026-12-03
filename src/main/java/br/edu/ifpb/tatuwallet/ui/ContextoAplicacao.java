@@ -53,7 +53,7 @@ public final class ContextoAplicacao {
 
         this.anvilClient = new AnvilClient();
         this.usuarioService = new UsuarioService(usuarioDAO, carteiraDAO, favoritoDAO, movimentacaoFiatDAO);
-        this.carteiraService = new CarteiraService(carteiraDAO, usuarioDAO, saldoDAO, transacaoDAO);
+        this.carteiraService = new CarteiraService(carteiraDAO, usuarioDAO, saldoDAO, transacaoDAO, anvilClient);
         this.saldoService = new SaldoService(saldoDAO, carteiraDAO, anvilClient);
         this.transacaoService = new TransacaoService(carteiraDAO, transacaoDAO, anvilClient);
         this.criptomoedaService = new CriptomoedaService(criptomoedaDAO);
