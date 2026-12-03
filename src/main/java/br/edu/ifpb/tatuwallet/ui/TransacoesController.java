@@ -31,7 +31,6 @@ public class TransacoesController implements TelaController {
     @FXML private Button botaoAtualizarPendentes;
     @FXML private Button botaoRecarregar;
     @FXML private TableView<Transacao> tabelaTransacoes;
-    @FXML private TableColumn<Transacao, Long> colunaId;
     @FXML private TableColumn<Transacao, String> colunaHash;
     @FXML private TableColumn<Transacao, BigDecimal> colunaValor;
     @FXML private TableColumn<Transacao, String> colunaDataHora;
@@ -57,7 +56,6 @@ public class TransacoesController implements TelaController {
             @Override public String toString(Carteira carteira) { return rotuloCarteira(carteira); }
             @Override public Carteira fromString(String texto) { return null; }
         });
-        colunaId.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().getId()));
         colunaHash.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(abreviar(c.getValue().getHash())));
         colunaHash.setCellFactory(c -> new TableCell<>() {
             @Override protected void updateItem(String texto, boolean vazio) {
@@ -83,7 +81,7 @@ public class TransacoesController implements TelaController {
 
     private void carregarCarteirasEHistorico() {
         executar("Carregando carteiras e histórico...", () -> {
-            List<Carteira> lista = aplicacao.getContexto().getCarteiraService().listar();
+            List<Carteira> lista = aplicacao.getContexto().getCarteiraService().listarPorUsuario(aplicacao.getContexto().getUsuarioAtivo().getId());
             return lista;
         }, lista -> {
             carteiras = lista;

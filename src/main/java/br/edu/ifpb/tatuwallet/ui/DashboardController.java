@@ -128,7 +128,8 @@ public class DashboardController implements TelaController {
         try {
             ContextoAplicacao contexto = aplicacao.getContexto();
             int usuarios = contexto.getUsuarioService().listar().size();
-            int carteiras = contexto.getCarteiraService().listar().size();
+            Long usuarioId = contexto.getUsuarioAtivo().getId();
+            int carteiras = contexto.getCarteiraService().listarPorUsuario(usuarioId).size();
             int criptomoedas = contexto.getCriptomoedaService().listar().size();
             int cotacoes = contexto.getCotacaoService().listarHistorico(null, null, null).size();
             return new Resumo(String.valueOf(usuarios), String.valueOf(carteiras),

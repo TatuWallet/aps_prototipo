@@ -9,6 +9,7 @@ import br.edu.ifpb.tatuwallet.dao.PrecoHistoricoDAO;
 import br.edu.ifpb.tatuwallet.dao.SaldoDAO;
 import br.edu.ifpb.tatuwallet.dao.TransacaoDAO;
 import br.edu.ifpb.tatuwallet.dao.UsuarioDAO;
+import br.edu.ifpb.tatuwallet.model.Usuario;
 import br.edu.ifpb.tatuwallet.service.CarteiraService;
 import br.edu.ifpb.tatuwallet.service.CotacaoService;
 import br.edu.ifpb.tatuwallet.service.CriptomoedaService;
@@ -27,6 +28,8 @@ import br.edu.ifpb.tatuwallet.service.UsuarioService;
  * de uso é executado.</p>
  */
 public final class ContextoAplicacao {
+
+    private Usuario usuarioAtivo;
 
     private final AnvilClient anvilClient;
     private final UsuarioService usuarioService;
@@ -94,4 +97,15 @@ public final class ContextoAplicacao {
     public FavoritoService getFavoritoService() {
         return favoritoService;
     }
+
+    public Usuario getUsuarioAtivo() { return usuarioAtivo; }
+
+    public synchronized void entrar(Usuario usuario) {
+        if (usuario == null || usuario.getId() == null) throw new IllegalArgumentException("Selecione uma conta válida.");
+        usuarioAtivo = usuario;
+    }
+
+    public synchronized void trocarConta(Usuario usuario) { entrar(usuario); }
+
+    public synchronized void sair() { usuarioAtivo = null; }
 }

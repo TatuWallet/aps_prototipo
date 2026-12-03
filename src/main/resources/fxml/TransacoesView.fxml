@@ -50,7 +50,6 @@
     </HBox>
     <TableView fx:id="tabelaTransacoes" VBox.vgrow="ALWAYS">
         <columns>
-            <TableColumn fx:id="colunaId" prefWidth="55.0" text="ID"/>
             <TableColumn fx:id="colunaHash" prefWidth="170.0" text="Hash (clique para copiar)"/>
             <TableColumn fx:id="colunaValor" prefWidth="110.0" text="Valor (ETH)"/>
             <TableColumn fx:id="colunaDataHora" prefWidth="155.0" text="Data e hora"/>

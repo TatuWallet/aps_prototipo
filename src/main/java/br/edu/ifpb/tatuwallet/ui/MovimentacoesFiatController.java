@@ -2,7 +2,6 @@ package br.edu.ifpb.tatuwallet.ui;
 
 import br.edu.ifpb.tatuwallet.model.MovimentacaoFiat;
 import br.edu.ifpb.tatuwallet.model.NaturezaMovimentacao;
-import br.edu.ifpb.tatuwallet.model.Usuario;
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
@@ -25,7 +24,6 @@ import java.util.List;
 public class MovimentacoesFiatController implements TelaController {
     private static final DateTimeFormatter DATA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
 
-    @FXML private ComboBox<Usuario> seletorUsuario;
     @FXML private ComboBox<NaturezaMovimentacao> seletorNatureza;
     @FXML private TextField campoValor;
     @FXML private Button botaoSalvar;
@@ -34,27 +32,17 @@ public class MovimentacoesFiatController implements TelaController {
     @FXML private Label rotuloStatus;
     @FXML private Label rotuloResumo;
     @FXML private TableView<MovimentacaoFiat> tabelaMovimentacoes;
-    @FXML private TableColumn<MovimentacaoFiat, Long> colunaId;
-    @FXML private TableColumn<MovimentacaoFiat, String> colunaUsuario;
     @FXML private TableColumn<MovimentacaoFiat, BigDecimal> colunaValor;
     @FXML private TableColumn<MovimentacaoFiat, String> colunaNatureza;
     @FXML private TableColumn<MovimentacaoFiat, String> colunaDataHora;
     @FXML private TableColumn<MovimentacaoFiat, Void> colunaAcoes;
 
     private AplicacaoController aplicacao;
-    private List<Usuario> usuarios = List.of();
     private MovimentacaoFiat edicao;
     private boolean ocupado;
 
     @FXML public void initialize() {
-        seletorUsuario.setConverter(new javafx.util.StringConverter<>() {
-            @Override public String toString(Usuario u) { return u == null ? "" : u.getNome() + " · " + u.getEmail(); }
-            @Override public Usuario fromString(String texto) { return null; }
-        });
         seletorNatureza.getItems().setAll(NaturezaMovimentacao.values());
-        colunaId.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().getId()));
-        colunaUsuario.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().getUsuario() == null ? "—" : c.getValue().getUsuario().getNome()));
-        colunaValor.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().getValor()));
         colunaValor.setCellFactory(c -> new TableCell<>() {
             @Override protected void updateItem(BigDecimal valor, boolean vazio) {
                 super.updateItem(valor, vazio);
@@ -82,27 +70,21 @@ public class MovimentacoesFiatController implements TelaController {
     private void carregar() {
         if (ocupado || aplicacao == null) return;
         executar("Carregando movimentações do PostgreSQL...", () -> {
-            List<Usuario> listaUsuarios = aplicacao.getContexto().getUsuarioService().listar();
-            List<MovimentacaoFiat> listaMovimentacoes = aplicacao.getContexto().getMovimentacaoFiatService().listar(null, null, null, null);
-            return new Dados(listaUsuarios, listaMovimentacoes);
+            Long usuarioId = aplicacao.getContexto().getUsuarioAtivo().getId();
+            List<MovimentacaoFiat> listaMovimentacoes = aplicacao.getContexto().getMovimentacaoFiatService().listar(
+                    usuarioId, null, null, null);
+            return listaMovimentacoes;
         }, dados -> {
-            usuarios = dados.usuarios();
-            Usuario selecionado = seletorUsuario.getValue();
-            seletorUsuario.getItems().setAll(usuarios);
-            if (selecionado != null) usuarios.stream().filter(u -> u.getId().equals(selecionado.getId())).findFirst().ifPresent(seletorUsuario::setValue);
-            tabelaMovimentacoes.getItems().setAll(dados.movimentacoes());
-            rotuloResumo.setText(dados.movimentacoes().size() + " movimentação(ões)");
-            if (usuarios.isEmpty()) status("Cadastre um usuário antes de registrar movimentações.", "texto-mudo");
+            tabelaMovimentacoes.getItems().setAll(dados);
+            rotuloResumo.setText(dados.size() + " movimentação(ões)");
         });
     }
 
     @FXML private void aoSalvar() {
         if (ocupado) return;
-        Usuario usuario = seletorUsuario.getValue();
         NaturezaMovimentacao natureza = seletorNatureza.getValue();
         BigDecimal valor;
         try {
-            if (usuario == null) throw new IllegalArgumentException("Selecione um usuário.");
             if (natureza == null) throw new IllegalArgumentException("Selecione a natureza da movimentação.");
             String texto = campoValor.getText() == null ? "" : campoValor.getText().trim();
             if (texto.isBlank()) throw new IllegalArgumentException("Informe o valor.");
@@ -112,7 +94,7 @@ public class MovimentacoesFiatController implements TelaController {
 
         BigDecimal valorFinal = valor;
         if (edicao == null) {
-            executar("Registrando movimentação...", () -> aplicacao.getContexto().getMovimentacaoFiatService().inserir(usuario.getId(), valorFinal, natureza),
+            executar("Registrando movimentação...", () -> aplicacao.getContexto().getMovimentacaoFiatService().inserir(aplicacao.getContexto().getUsuarioAtivo().getId(), valorFinal, natureza),
                     m -> { limparFormulario(); status("Movimentação registrada com sucesso.", "texto-ok"); carregar(); });
         } else {
             executar("Atualizando movimentação...", () -> aplicacao.getContexto().getMovimentacaoFiatService().alterar(edicao.getId(), valorFinal, natureza),
@@ -139,8 +121,6 @@ public class MovimentacoesFiatController implements TelaController {
 
     private void iniciarEdicao(MovimentacaoFiat m) {
         edicao = m;
-        usuarios.stream().filter(u -> u.getId().equals(m.getUsuario().getId())).findFirst().ifPresent(seletorUsuario::setValue);
-        seletorUsuario.setDisable(true);
         campoValor.setText(m.getValor().toPlainString());
         seletorNatureza.setValue(m.getNatureza());
         botaoSalvar.setText("Salvar alterações");
@@ -155,7 +135,7 @@ public class MovimentacoesFiatController implements TelaController {
     @FXML private void aoCancelarEdicao() { limparFormulario(); status("Edição cancelada.", "texto-mudo"); }
 
     private void limparFormulario() {
-        edicao = null; seletorUsuario.setDisable(false); seletorUsuario.setValue(null);
+        edicao = null;
         campoValor.clear(); seletorNatureza.setValue(null); botaoSalvar.setText("Registrar aporte/retirada");
         botaoCancelarEdicao.setVisible(false); botaoCancelarEdicao.setManaged(false);
     }
@@ -170,10 +150,9 @@ public class MovimentacoesFiatController implements TelaController {
         Thread thread = new Thread(task, "movimentacoes-fiat-ui"); thread.setDaemon(true); thread.start();
     }
 
-    private void bloquear(boolean valor) { botaoSalvar.setDisable(valor); botaoRecarregar.setDisable(valor); tabelaMovimentacoes.setDisable(valor); seletorUsuario.setDisable(valor || edicao != null); seletorNatureza.setDisable(valor); campoValor.setDisable(valor); }
+    private void bloquear(boolean valor) { botaoSalvar.setDisable(valor); botaoRecarregar.setDisable(valor); tabelaMovimentacoes.setDisable(valor); seletorNatureza.setDisable(valor); campoValor.setDisable(valor); }
     private String formatarData(LocalDateTime data) { return data == null ? "—" : DATA.format(data); }
     private void status(String texto, String classe) { rotuloStatus.getStyleClass().removeAll("texto-erro", "texto-ok", "texto-mudo"); rotuloStatus.getStyleClass().add(classe); rotuloStatus.setText(texto); }
     private Window janela() { return tabelaMovimentacoes.getScene() == null ? null : tabelaMovimentacoes.getScene().getWindow(); }
-    private record Dados(List<Usuario> usuarios, List<MovimentacaoFiat> movimentacoes) { }
     @FunctionalInterface private interface Operacao<T> { T executar() throws Exception; }
 }

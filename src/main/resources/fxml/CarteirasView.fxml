@@ -18,7 +18,6 @@
     </HBox>
     <TableView fx:id="tabelaCarteiras" styleClass="tabela" VBox.vgrow="ALWAYS">
         <columns>
-            <TableColumn fx:id="colunaId" minWidth="60" prefWidth="65" text="ID"/>
             <TableColumn fx:id="colunaProprietario" minWidth="140" prefWidth="180" text="Proprietário"/>
             <TableColumn fx:id="colunaEndereco" minWidth="180" prefWidth="250" text="Endereço Ethereum"/>
             <TableColumn fx:id="colunaTipo" minWidth="100" prefWidth="120" text="Tipo"/>

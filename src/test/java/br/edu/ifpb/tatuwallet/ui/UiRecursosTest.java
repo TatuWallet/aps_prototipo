@@ -25,6 +25,7 @@ class UiRecursosTest {
 
     private static final List<String> FXMLS = List.of(
             "/fxml/AplicacaoView.fxml",
+            "/fxml/LoginView.fxml",
             "/fxml/DashboardView.fxml",
             "/fxml/PlaceholderView.fxml",
             "/fxml/UsuariosView.fxml",
@@ -36,7 +37,7 @@ class UiRecursosTest {
     );
 
     private static final List<String> TELAS_COM_CONTROLLERS = List.of(
-            "/fxml/AplicacaoView.fxml", "/fxml/DashboardView.fxml", "/fxml/UsuariosView.fxml",
+            "/fxml/AplicacaoView.fxml", "/fxml/LoginView.fxml", "/fxml/DashboardView.fxml", "/fxml/UsuariosView.fxml",
             "/fxml/CarteirasView.fxml", "/fxml/SaldosView.fxml", "/fxml/TransacoesView.fxml",
             "/fxml/CotacoesView.fxml", "/fxml/MovimentacoesFiatView.fxml", "/fxml/FavoritosView.fxml",
             "/fxml/PlaceholderView.fxml"
@@ -152,6 +153,26 @@ class UiRecursosTest {
         assertTrue(Pagina.FAVORITOS.getRecursoFxml().endsWith("FavoritosView.fxml"));
         assertTrue(FavoritosController.class.getName().equals(
                 "br.edu.ifpb.tatuwallet.ui.FavoritosController"));
+    }
+
+    @Test void telaDeAcessoDeveSerInicialEAreasDeUsuarioNaoExporSeletoresTecnicos() throws Exception {
+        assertTrue(AplicacaoFx.class != null);
+        String login = ler("/fxml/LoginView.fxml");
+        assertTrue(login.contains("fx:controller=\"br.edu.ifpb.tatuwallet.ui.LoginController\""));
+        assertTrue(login.contains("tatu-wallet-banner.png"));
+        for (String caminho : List.of("/fxml/CarteirasView.fxml", "/fxml/SaldosView.fxml",
+                "/fxml/TransacoesView.fxml", "/fxml/MovimentacoesFiatView.fxml", "/fxml/FavoritosView.fxml")) {
+            String conteudo = ler(caminho);
+            assertTrue(!conteudo.contains("text=\"ID\""), caminho + " não deve expor ID técnico");
+            assertTrue(!conteudo.contains("fx:id=\"seletorUsuario\""), caminho + " não deve escolher outro usuário");
+        }
+    }
+
+    private String ler(String caminho) throws Exception {
+        try (InputStream entrada = getClass().getResourceAsStream(caminho)) {
+            assertNotNull(entrada, "Recurso ausente: " + caminho);
+            return new String(entrada.readAllBytes(), StandardCharsets.UTF_8);
+        }
     }
 
     @Test

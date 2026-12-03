@@ -10,7 +10,7 @@
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
-<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+<BorderPane xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="br.edu.ifpb.tatuwallet.ui.AplicacaoController"
             styleClass="raiz" stylesheets="@../css/tatu-wallet.css">
 
@@ -56,6 +56,10 @@
                 <Label fx:id="subtituloPagina" styleClass="subtitulo-pagina" text="Visão geral do Tatu Wallet"/>
             </VBox>
             <Label styleClass="badge-ambiente" text="Ambiente local"/>
+            <VBox alignment="CENTER_RIGHT" spacing="2.0">
+                <Label fx:id="usuarioAtivo" styleClass="nome-usuario-ativo" text=""/>
+                <Button onAction="#aoTrocarConta" styleClass="btn-ghost" text="Trocar conta"/>
+            </VBox>
         </HBox>
     </top>
 

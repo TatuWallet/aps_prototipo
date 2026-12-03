@@ -43,7 +43,6 @@
     </HBox>
     <TableView fx:id="tabelaSnapshots" VBox.vgrow="ALWAYS">
         <columns>
-            <TableColumn fx:id="colunaId" prefWidth="70.0" text="ID"/>
             <TableColumn fx:id="colunaCarteira" prefWidth="220.0" text="Carteira"/>
             <TableColumn fx:id="colunaAtivo" prefWidth="90.0" text="Ativo"/>
             <TableColumn fx:id="colunaValor" prefWidth="180.0" text="Valor em ETH"/>

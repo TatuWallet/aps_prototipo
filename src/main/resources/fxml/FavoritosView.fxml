@@ -21,35 +21,30 @@
     <VBox spacing="12.0" styleClass="card">
         <HBox spacing="12.0">
             <VBox spacing="6.0" HBox.hgrow="ALWAYS">
-                <Label styleClass="campo-rotulo" text="Usuário"/>
-                <ComboBox fx:id="seletorUsuario" maxWidth="Infinity" promptText="Selecione um usuário"/>
-            </VBox>
-            <VBox spacing="6.0" HBox.hgrow="ALWAYS">
                 <Label styleClass="campo-rotulo" text="Criptomoeda"/>
                 <ComboBox fx:id="seletorCriptomoeda" maxWidth="Infinity" promptText="Selecione uma criptomoeda"/>
             </VBox>
         </HBox>
         <HBox alignment="CENTER_LEFT" spacing="10.0">
-            <Label styleClass="texto-mudo" text="A edição altera a criptomoeda do favorito; o usuário permanece o mesmo." wrapText="true" HBox.hgrow="ALWAYS"/>
+        <Label styleClass="texto-mudo" text="Os favoritos ficam associados automaticamente à conta conectada." wrapText="true" HBox.hgrow="ALWAYS"/>
             <Button fx:id="botaoSalvar" onAction="#aoSalvar" styleClass="btn-primary" text="Inserir favorito"/>
             <Button fx:id="botaoCancelar" onAction="#aoCancelar" styleClass="btn-secondary" text="Cancelar edição" visible="false" managed="false"/>
         </HBox>
     </VBox>
 
     <HBox alignment="CENTER_LEFT" spacing="10.0">
-        <Label styleClass="secao-titulo" text="Favoritos do usuário"/>
+        <Label styleClass="secao-titulo" text="Meus favoritos"/>
         <Region HBox.hgrow="ALWAYS"/>
-        <Label fx:id="rotuloResumo" styleClass="texto-mudo" text="Selecione um usuário."/>
+        <Label fx:id="rotuloResumo" styleClass="texto-mudo" text="Carregando favoritos..."/>
     </HBox>
-    <TableView fx:id="tabelaFavoritos" VBox.vgrow="ALWAYS" styleClass="tabela" placeholder="Nenhum favorito para este usuário.">
+    <TableView fx:id="tabelaFavoritos" VBox.vgrow="ALWAYS" styleClass="tabela">
         <columns>
-            <TableColumn fx:id="colunaId" prefWidth="70.0" text="ID"/>
-            <TableColumn fx:id="colunaUsuario" prefWidth="220.0" text="Usuário"/>
             <TableColumn fx:id="colunaCriptomoeda" prefWidth="190.0" text="Criptomoeda"/>
             <TableColumn fx:id="colunaSimbolo" prefWidth="120.0" text="Símbolo"/>
             <TableColumn fx:id="colunaCotacao" prefWidth="180.0" text="Última cotação"/>
             <TableColumn fx:id="colunaAcoes" prefWidth="180.0" text="Ações" sortable="false"/>
         </columns>
+        <placeholder><Label styleClass="texto-mudo" text="Você ainda não tem criptomoedas favoritas."/></placeholder>
     </TableView>
     <Label fx:id="rotuloStatus" styleClass="texto-mudo" text="" wrapText="true"/>
 </VBox>

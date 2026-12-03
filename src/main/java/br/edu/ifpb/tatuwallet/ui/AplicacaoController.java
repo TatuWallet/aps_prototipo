@@ -36,6 +36,7 @@ public class AplicacaoController {
 
     @FXML
     private Label tituloPagina;
+    @FXML private Label usuarioAtivo;
     @FXML
     private Label subtituloPagina;
     @FXML
@@ -71,7 +72,7 @@ public class AplicacaoController {
     @FXML
     private Button botaoVerificarConexoes;
 
-    private final ContextoAplicacao contexto = new ContextoAplicacao();
+    private ContextoAplicacao contexto = new ContextoAplicacao();
     private final Map<Pagina, Button> botoesNavegacao = new EnumMap<>(Pagina.class);
 
     private Pagina paginaAtual;
@@ -92,12 +93,57 @@ public class AplicacaoController {
 
         detalheAnvil.setText("Nó Anvil: " + contexto.getAnvilClient().getRpcUrl());
 
-        navegar(Pagina.DASHBOARD);
-        atualizarIndicadoresConexao();
+        atualizarUsuarioAtivo();
+
+        exibirAcesso();
     }
+
+    public void setContexto(ContextoAplicacao contexto) { this.contexto = contexto; }
 
     public ContextoAplicacao getContexto() {
         return contexto;
+    }
+
+    @FXML private void aoTrocarConta() {
+        contexto.sair();
+        atualizarUsuarioAtivo();
+        exibirAcesso();
+    }
+
+    private void exibirAcesso() {
+        try {
+            FXMLLoader carregador = new FXMLLoader(getClass().getResource("/fxml/LoginView.fxml"));
+            Parent raiz = carregador.load();
+            LoginController login = carregador.getController();
+            login.setAplicacao(this);
+            areaConteudo.getChildren().setAll(raiz);
+            tituloPagina.setText("Acesso");
+            subtituloPagina.setText("Escolha sua conta para continuar");
+            paginaAtual = null;
+            destacarItemAtivo(null);
+        } catch (IOException e) {
+            exibirFalhaAcesso(e);
+        }
+    }
+
+    public void entrarComo(br.edu.ifpb.tatuwallet.model.Usuario usuario) {
+        contexto.entrar(usuario);
+        atualizarUsuarioAtivo();
+        atualizarIndicadoresConexao();
+        navegar(Pagina.DASHBOARD);
+    }
+
+    private void atualizarUsuarioAtivo() {
+        if (usuarioAtivo != null) {
+            var usuario = contexto.getUsuarioAtivo();
+            usuarioAtivo.setText(usuario == null ? "" : usuario.getNome() + " · " + usuario.getEmail());
+        }
+    }
+
+    private void exibirFalhaAcesso(Exception erro) {
+        Label mensagem = new Label("Não foi possível abrir a tela de acesso: " + erro.getMessage());
+        mensagem.getStyleClass().add("texto-erro");
+        areaConteudo.getChildren().setAll(mensagem);
     }
 
     /**
@@ -106,7 +152,7 @@ public class AplicacaoController {
      * @param pagina página de destino; ignorada se já estiver exibida
      */
     public void navegar(Pagina pagina) {
-        if (pagina == null || pagina == paginaAtual) {
+        if (contexto.getUsuarioAtivo() == null || pagina == null || pagina == paginaAtual) {
             return;
         }
         try {

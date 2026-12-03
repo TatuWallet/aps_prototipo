@@ -21,13 +21,11 @@ import java.util.List;
 
 /** Interface JavaFX para os casos de uso de favoritos UC-25 a UC-28. */
 public class FavoritosController implements TelaController {
-    @FXML private ComboBox<Usuario> seletorUsuario;
     @FXML private ComboBox<Criptomoeda> seletorCriptomoeda;
     @FXML private Button botaoAtualizar, botaoSalvar, botaoCancelar;
     @FXML private Label rotuloResumo, rotuloStatus;
     @FXML private TableView<FavoritoComCotacao> tabelaFavoritos;
-    @FXML private TableColumn<FavoritoComCotacao, Long> colunaId;
-    @FXML private TableColumn<FavoritoComCotacao, String> colunaUsuario, colunaCriptomoeda, colunaSimbolo, colunaCotacao;
+    @FXML private TableColumn<FavoritoComCotacao, String> colunaCriptomoeda, colunaSimbolo, colunaCotacao;
     @FXML private TableColumn<FavoritoComCotacao, Void> colunaAcoes;
 
     private AplicacaoController aplicacao;
@@ -35,22 +33,15 @@ public class FavoritosController implements TelaController {
     private boolean ocupado;
 
     @FXML public void initialize() {
-        seletorUsuario.setConverter(new javafx.util.StringConverter<>() {
-            @Override public String toString(Usuario u) { return u == null ? "" : u.getId() + " · " + u.getNome() + " (" + u.getEmail() + ")"; }
-            @Override public Usuario fromString(String texto) { return null; }
-        });
         seletorCriptomoeda.setConverter(new javafx.util.StringConverter<>() {
             @Override public String toString(Criptomoeda c) { return c == null ? "" : c.getSimbolo() + " · " + c.getNome(); }
             @Override public Criptomoeda fromString(String texto) { return null; }
         });
-        colunaId.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().favorito().getId()));
-        colunaUsuario.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(nomeUsuario(c.getValue().favorito())));
         colunaCriptomoeda.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(nomeCripto(c.getValue().favorito())));
         colunaSimbolo.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(simbolo(c.getValue().favorito())));
         colunaCotacao.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().cotacaoAtual()
                 .map(p -> p.getPreco().toPlainString()).orElse("Sem cotação")));
         colunaAcoes.setCellFactory(c -> criarAcoes());
-        seletorUsuario.setOnAction(e -> { limparEdicao(); carregarFavoritos(); });
     }
 
     @Override public void setAplicacao(AplicacaoController aplicacao) { this.aplicacao = aplicacao; }
@@ -59,24 +50,17 @@ public class FavoritosController implements TelaController {
 
     private void carregarCatalogos() {
         if (ocupado || aplicacao == null) return;
-        executar("Carregando usuários e criptomoedas...", () -> new Catalogos(
-                aplicacao.getContexto().getUsuarioService().listar(),
-                aplicacao.getContexto().getCriptomoedaService().listar()), catalogos -> {
-            Usuario atual = seletorUsuario.getValue();
-            seletorUsuario.getItems().setAll(catalogos.usuarios());
-            seletorCriptomoeda.getItems().setAll(catalogos.criptomoedas());
-            if (atual != null) seletorUsuario.getItems().stream().filter(atual::equals).findFirst().ifPresent(seletorUsuario::setValue);
-            if (seletorUsuario.getValue() == null) {
-                tabelaFavoritos.getItems().clear();
-                rotuloResumo.setText(catalogos.usuarios().isEmpty() ? "Cadastre um usuário para começar." : "Selecione um usuário.");
-            } else carregarFavoritos();
-            if (catalogos.criptomoedas().isEmpty()) status("Não há criptomoedas cadastradas no banco.", "texto-mudo");
+        executar("Carregando criptomoedas...", () -> aplicacao.getContexto().getCriptomoedaService().listar(), criptomoedas -> {
+            seletorCriptomoeda.getItems().setAll(criptomoedas);
+            if (aplicacao.getContexto().getUsuarioAtivo() == null) return;
+            carregarFavoritos();
+            if (criptomoedas.isEmpty()) status("Não há criptomoedas cadastradas no banco.", "texto-mudo");
             else status("Catálogos carregados do PostgreSQL.", "texto-ok");
         });
     }
 
     private void carregarFavoritos() {
-        Usuario usuario = seletorUsuario.getValue();
+        Usuario usuario = aplicacao.getContexto().getUsuarioAtivo();
         if (ocupado || aplicacao == null || usuario == null) return;
         executar("Carregando favoritos...", () -> aplicacao.getContexto().getFavoritoService().listarPorUsuario(usuario.getId()), itens -> {
             tabelaFavoritos.getItems().setAll(itens);
@@ -87,10 +71,10 @@ public class FavoritosController implements TelaController {
 
     @FXML private void aoSalvar() {
         if (ocupado) return;
-        Usuario usuario = seletorUsuario.getValue();
+        Usuario usuario = aplicacao.getContexto().getUsuarioAtivo();
         Criptomoeda cripto = seletorCriptomoeda.getValue();
         if (usuario == null || cripto == null) {
-            status("Selecione um usuário e uma criptomoeda cadastrados.", "texto-erro");
+            status("Selecione uma criptomoeda cadastrada.", "texto-erro");
             return;
         }
         if (edicao == null) {
@@ -128,21 +112,20 @@ public class FavoritosController implements TelaController {
         if (ocupado) return;
         edicao = favorito;
         seletorCriptomoeda.getItems().stream().filter(favorito.getCriptomoeda()::equals).findFirst().ifPresent(seletorCriptomoeda::setValue);
-        seletorUsuario.setDisable(true);
         botaoSalvar.setText("Salvar alterações");
         botaoCancelar.setVisible(true); botaoCancelar.setManaged(true);
     }
 
     private void confirmarRemocao(Favorito favorito) {
         if (ocupado || !Dialogos.confirmar(janela(), "Remover favorito",
-                "Remover " + simbolo(favorito) + " dos favoritos de " + nomeUsuario(favorito) + "?")) return;
+                "Remover " + simbolo(favorito) + " dos favoritos da conta ativa?")) return;
         executar("Removendo favorito...", () -> { aplicacao.getContexto().getFavoritoService().remover(favorito.getId()); return favorito.getId(); }, id -> {
             limparEdicao(); status("Favorito removido.", "texto-ok"); carregarFavoritos();
         });
     }
 
     private void limparEdicao() {
-        edicao = null; seletorUsuario.setDisable(false); seletorCriptomoeda.setValue(null);
+        edicao = null; seletorCriptomoeda.setValue(null);
         botaoSalvar.setText("Inserir favorito"); botaoCancelar.setVisible(false); botaoCancelar.setManaged(false);
     }
 
@@ -160,7 +143,7 @@ public class FavoritosController implements TelaController {
 
     private void definirControles(boolean desabilitado) {
         botaoAtualizar.setDisable(desabilitado); botaoSalvar.setDisable(desabilitado);
-        botaoCancelar.setDisable(desabilitado); seletorUsuario.setDisable(desabilitado || edicao != null);
+        botaoCancelar.setDisable(desabilitado);
         seletorCriptomoeda.setDisable(desabilitado); tabelaFavoritos.setDisable(desabilitado);
     }
 
@@ -169,10 +152,8 @@ public class FavoritosController implements TelaController {
         rotuloStatus.getStyleClass().add(classe); rotuloStatus.setText(texto);
     }
     private Window janela() { return tabelaFavoritos.getScene() == null ? null : tabelaFavoritos.getScene().getWindow(); }
-    private static String nomeUsuario(Favorito f) { return f.getUsuario() == null ? "—" : f.getUsuario().getNome(); }
     private static String nomeCripto(Favorito f) { return f.getCriptomoeda() == null ? "—" : f.getCriptomoeda().getNome(); }
     private static String simbolo(Favorito f) { return f.getCriptomoeda() == null ? "—" : f.getCriptomoeda().getSimbolo(); }
 
-    private record Catalogos(List<Usuario> usuarios, List<Criptomoeda> criptomoedas) { }
     @FunctionalInterface private interface Operacao<T> { T executar() throws Exception; }
 }

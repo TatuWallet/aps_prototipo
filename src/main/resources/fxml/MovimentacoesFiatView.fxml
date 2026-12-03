@@ -21,10 +21,6 @@
 
     <VBox spacing="12.0" styleClass="card">
         <HBox spacing="12.0">
-            <VBox spacing="6.0" HBox.hgrow="ALWAYS">
-                <Label styleClass="campo-rotulo" text="Usuário"/>
-                <ComboBox fx:id="seletorUsuario" maxWidth="Infinity" promptText="Selecione um usuário"/>
-            </VBox>
             <VBox spacing="6.0" prefWidth="180.0">
                 <Label styleClass="campo-rotulo" text="Valor (R$)"/>
                 <TextField fx:id="campoValor" promptText="0,00"/>
@@ -49,8 +45,6 @@
     </HBox>
     <TableView fx:id="tabelaMovimentacoes" VBox.vgrow="ALWAYS">
         <columns>
-            <TableColumn fx:id="colunaId" prefWidth="60.0" text="ID"/>
-            <TableColumn fx:id="colunaUsuario" prefWidth="190.0" text="Usuário"/>
             <TableColumn fx:id="colunaValor" prefWidth="130.0" text="Valor (R$)"/>
             <TableColumn fx:id="colunaNatureza" prefWidth="120.0" text="Natureza"/>
             <TableColumn fx:id="colunaDataHora" prefWidth="170.0" text="Data e hora"/>

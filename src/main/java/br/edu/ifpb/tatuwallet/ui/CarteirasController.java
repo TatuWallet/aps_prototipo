@@ -17,7 +17,6 @@ import java.util.List;
 
 public class CarteirasController implements TelaController {
     @FXML private TableView<Carteira> tabelaCarteiras;
-    @FXML private TableColumn<Carteira, Long> colunaId;
     @FXML private TableColumn<Carteira, String> colunaProprietario, colunaEndereco, colunaApelido;
     @FXML private TableColumn<Carteira, TipoCarteira> colunaTipo;
     @FXML private TableColumn<Carteira, Void> colunaAcoes;
@@ -27,7 +26,6 @@ public class CarteirasController implements TelaController {
     private boolean carregando;
 
     @FXML public void initialize() {
-        colunaId.setCellValueFactory(d -> new ReadOnlyObjectWrapper<>(d.getValue().getId()));
         colunaProprietario.setCellValueFactory(d -> new ReadOnlyObjectWrapper<>(d.getValue().getUsuario().getNome()));
         colunaEndereco.setCellValueFactory(d -> new ReadOnlyObjectWrapper<>(d.getValue().getEndereco()));
         colunaTipo.setCellValueFactory(d -> new ReadOnlyObjectWrapper<>(d.getValue().getTipo()));
@@ -49,7 +47,6 @@ public class CarteirasController implements TelaController {
             }
         });
         colunaAcoes.setCellFactory(c -> criarAcoes());
-        tabelaCarteiras.getSortOrder().add(colunaId);
     }
     @Override public void setAplicacao(AplicacaoController aplicacao) { this.aplicacao = aplicacao; }
     @Override public void aoAbrir() { carregar(); }
@@ -58,7 +55,9 @@ public class CarteirasController implements TelaController {
         if (carregando || aplicacao == null) return;
         carregando = true; botaoNovo.setDisable(true); rotuloResumo.setText("Carregando carteiras do PostgreSQL...");
         Task<List<Carteira>> tarefa = new Task<>() {
-            @Override protected List<Carteira> call() { return aplicacao.getContexto().getCarteiraService().listar(); }
+            @Override protected List<Carteira> call() {
+                return aplicacao.getContexto().getCarteiraService().listarPorUsuario(aplicacao.getContexto().getUsuarioAtivo().getId());
+            }
         };
         tarefa.setOnSucceeded(e -> {
             carregando = false; botaoNovo.setDisable(false);
@@ -72,7 +71,7 @@ public class CarteirasController implements TelaController {
     private void abrirDialogo(Carteira existente) {
         if (carregando) return;
         try {
-            List<Usuario> usuarios = aplicacao.getContexto().getUsuarioService().listar();
+            List<Usuario> usuarios = List.of(aplicacao.getContexto().getUsuarioAtivo());
             if (existente == null && usuarios.isEmpty()) {
                 Alert alerta = new Alert(Alert.AlertType.INFORMATION, "Cadastre um usuário antes de criar uma carteira.", ButtonType.OK);
                 alerta.setTitle("Nenhum usuário");

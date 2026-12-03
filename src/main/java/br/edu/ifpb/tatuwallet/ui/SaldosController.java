@@ -24,7 +24,6 @@ public class SaldosController implements TelaController {
     @FXML private ComboBox<Carteira> seletorCarteira;
     @FXML private Label valorOnChain, detalheOnChain, rotuloResumo, rotuloStatus;
     @FXML private TableView<Saldo> tabelaSnapshots;
-    @FXML private TableColumn<Saldo, Long> colunaId;
     @FXML private TableColumn<Saldo, String> colunaCarteira, colunaAtivo;
     @FXML private TableColumn<Saldo, BigDecimal> colunaValor;
     @FXML private TableColumn<Saldo, String> colunaDataHora;
@@ -48,7 +47,6 @@ public class SaldosController implements TelaController {
                 setText(vazio || carteira == null ? null : rotuloCarteira(carteira));
             }
         });
-        colunaId.setCellValueFactory(d -> new ReadOnlyObjectWrapper<>(d.getValue().getId()));
         colunaCarteira.setCellValueFactory(d -> new ReadOnlyObjectWrapper<>(rotuloCarteira(d.getValue().getCarteira())));
         colunaAtivo.setCellValueFactory(d -> new ReadOnlyObjectWrapper<>(d.getValue().getAtivo()));
         colunaValor.setCellValueFactory(d -> new ReadOnlyObjectWrapper<>(d.getValue().getValorEth()));
@@ -61,7 +59,6 @@ public class SaldosController implements TelaController {
         colunaDataHora.setCellValueFactory(d -> new ReadOnlyObjectWrapper<>(
                 d.getValue().getDataHora() == null ? "—" : d.getValue().getDataHora().format(FORMATO_DATA)));
         colunaAcoes.setCellFactory(c -> criarAcoes());
-        tabelaSnapshots.getSortOrder().add(colunaId);
     }
 
     @Override public void setAplicacao(AplicacaoController aplicacao) { this.aplicacao = aplicacao; }
@@ -91,8 +88,9 @@ public class SaldosController implements TelaController {
     private void carregarCarteirasESnapshots() {
         if (carregando || aplicacao == null) return;
         executar("Carregamento", () -> new DadosIniciais(
-                aplicacao.getContexto().getCarteiraService().listar(),
-                aplicacao.getContexto().getSaldoService().listar(null, null, null, null)), dados -> {
+                aplicacao.getContexto().getCarteiraService().listarPorUsuario(aplicacao.getContexto().getUsuarioAtivo().getId()),
+                aplicacao.getContexto().getSaldoService().listar(null, null, null, null).stream()
+                        .filter(s -> s.getCarteira().getUsuario().getId().equals(aplicacao.getContexto().getUsuarioAtivo().getId())).toList()), dados -> {
             Carteira anterior = seletorCarteira.getValue();
             seletorCarteira.getItems().setAll(dados.carteiras());
             if (anterior != null) seletorCarteira.getItems().stream().filter(anterior::equals).findFirst().ifPresent(seletorCarteira::setValue);
@@ -104,7 +102,8 @@ public class SaldosController implements TelaController {
     }
 
     private void carregarSnapshots() {
-        executar("Listagem de snapshots", () -> aplicacao.getContexto().getSaldoService().listar(null, null, null, null), saldos -> {
+        executar("Listagem de snapshots", () -> aplicacao.getContexto().getSaldoService().listar(null, null, null, null).stream()
+                .filter(s -> s.getCarteira().getUsuario().getId().equals(aplicacao.getContexto().getUsuarioAtivo().getId())).toList(), saldos -> {
             tabelaSnapshots.getItems().setAll(saldos);
             rotuloResumo.setText(saldos.size() + " snapshot(s) histórico(s)");
         });
