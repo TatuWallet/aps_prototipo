@@ -35,6 +35,7 @@ public class CarteirasController implements TelaController {
     private AplicacaoController aplicacao;
     private boolean carregando;
     private boolean salvando;
+    private boolean removendo;
 
     @FXML
     public void initialize() {
@@ -205,24 +206,56 @@ public class CarteirasController implements TelaController {
     }
 
     private void remover(Carteira carteira) {
-        if (carregando || salvando) {
+        if (carregando || salvando || removendo || aplicacao == null) {
             return;
         }
-        try {
-            VinculosCarteira vinculos = aplicacao.getContexto().getCarteiraService().vinculos(carteira.getId());
+        removendo = true;
+        atualizarEstadoBotoes();
+        status("Consultando vínculos da carteira...", "texto-mudo");
+
+        Task<VinculosCarteira> tarefaVinculos = new Task<>() {
+            @Override
+            protected VinculosCarteira call() {
+                return aplicacao.getContexto().getCarteiraService().vinculos(carteira.getId());
+            }
+        };
+        tarefaVinculos.setOnSucceeded(evento -> {
+            VinculosCarteira vinculos = tarefaVinculos.getValue();
             String aviso = "A carteira " + carteira.getEndereco() + " será removida.\n\nVínculos existentes: "
                     + vinculos.snapshots() + " snapshot(s) e " + vinculos.transacoes() + " transação(ões).\n"
                     + "Os registros vinculados também serão removidos. Deseja continuar?";
             if (!Dialogos.confirmar(janela(), "Remover carteira", aviso)) {
+                removendo = false;
+                atualizarEstadoBotoes();
+                status("Exclusão cancelada.", "texto-mudo");
                 return;
             }
-            aplicacao.getContexto().getCarteiraService().remover(carteira.getId());
-            status("Carteira removida com sucesso.", "texto-ok");
-        } catch (Exception e) {
-            Dialogos.erro(janela(), "Falha ao remover carteira", e);
-            status(Dialogos.mensagemDeErro(e), "texto-erro");
-        }
-        carregar();
+
+            Task<Void> tarefaRemocao = new Task<>() {
+                @Override
+                protected Void call() {
+                    aplicacao.getContexto().getCarteiraService().remover(carteira.getId());
+                    return null;
+                }
+            };
+            tarefaRemocao.setOnSucceeded(e -> {
+                removendo = false;
+                atualizarEstadoBotoes();
+                status("Carteira removida com sucesso.", "texto-ok");
+                carregar();
+            });
+            tarefaRemocao.setOnFailed(e -> finalizarFalhaRemocao(tarefaRemocao.getException()));
+            iniciarThread(tarefaRemocao, "carteiras-remocao");
+        });
+        tarefaVinculos.setOnFailed(evento -> finalizarFalhaRemocao(tarefaVinculos.getException()));
+        iniciarThread(tarefaVinculos, "carteiras-vinculos");
+    }
+
+    private void finalizarFalhaRemocao(Throwable erro) {
+        removendo = false;
+        atualizarEstadoBotoes();
+        Dialogos.erro(janela(), "Falha ao remover carteira", erro);
+        status(Dialogos.mensagemDeErro(erro), "texto-erro");
     }
 
     private TableCell<Carteira, String> criarCelulaEndereco() {
@@ -283,7 +316,7 @@ public class CarteirasController implements TelaController {
 
     private void atualizarEstadoBotoes() {
         if (botaoNovo != null) {
-            botaoNovo.setDisable(carregando || salvando);
+            botaoNovo.setDisable(carregando || salvando || removendo);
         }
     }
 
