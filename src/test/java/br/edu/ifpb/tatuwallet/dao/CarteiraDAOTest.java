@@ -92,6 +92,46 @@ class CarteiraDAOTest {
     }
 
     @Test
+    void deveInserirEnderecoNaoCadastradoEDetectarBuscaGlobalCaseInsensitive() {
+        Usuario usuario = criarUsuario();
+        String endereco = "0xabcdefabcdefabcdefabcdefabcdefabcdefabcd";
+
+        Carteira inserida = carteiraDAO.inserir(
+                new Carteira(null, endereco, TipoCarteira.CRIADA, "Nova", usuario));
+
+        assertNotNull(inserida.getId());
+        assertEquals(inserida.getId(), carteiraDAO.buscarPorEnderecoGlobal(endereco.toUpperCase()).orElseThrow().getId());
+        assertTrue(carteiraDAO.buscarPorEnderecoGlobal("0x1111111111111111111111111111111111111111").isEmpty());
+    }
+
+    @Test
+    void deveImpedirEnderecoGlobalmenteEntreUsuariosETiposComCapitalizacaoDiferente() {
+        Usuario primeiroUsuario = criarUsuario();
+        Usuario segundoUsuario = criarUsuario();
+        String endereco = "0xabcdefabcdefabcdefabcdefabcdefabcdefabcd";
+        carteiraDAO.inserir(new Carteira(null, endereco, TipoCarteira.CRIADA, "Criada", primeiroUsuario));
+
+        assertThrows(RegistroDuplicadoException.class, () -> carteiraDAO.inserir(
+                new Carteira(null, endereco.toUpperCase(), TipoCarteira.IMPORTADA, "Importada", segundoUsuario)));
+        assertTrue(carteiraDAO.buscarPorEnderecoGlobal(endereco).isPresent());
+    }
+
+    @Test
+    void devePermitirEnderecosDiferentesEManterConsultasPorUsuario() {
+        Usuario primeiroUsuario = criarUsuario();
+        Usuario segundoUsuario = criarUsuario();
+        String endereco1 = "0x1111111111111111111111111111111111111111";
+        String endereco2 = "0x2222222222222222222222222222222222222222";
+        Carteira primeira = carteiraDAO.inserir(
+                new Carteira(null, endereco1, TipoCarteira.CRIADA, "Primeira", primeiroUsuario));
+        carteiraDAO.inserir(new Carteira(null, endereco2, TipoCarteira.IMPORTADA, "Segunda", segundoUsuario));
+
+        assertEquals(1, carteiraDAO.listarPorUsuario(primeiroUsuario.getId()).size());
+        assertEquals(primeira.getId(), carteiraDAO.buscarPorEndereco(primeiroUsuario.getId(), endereco1).orElseThrow().getId());
+        assertTrue(carteiraDAO.buscarPorEnderecoGlobal(endereco2).isPresent());
+    }
+
+    @Test
     void deveLancarIntegridadeReferencialAoInserirCarteiraComUsuarioInexistente() {
         Usuario inexistente = new Usuario();
         inexistente.setId(999999999L);

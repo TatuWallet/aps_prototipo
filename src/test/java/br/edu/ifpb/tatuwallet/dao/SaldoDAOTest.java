@@ -21,6 +21,7 @@ class SaldoDAOTest {
     private final CarteiraDAO carteiraDAO = new CarteiraDAO();
     private final SaldoDAO saldoDAO = new SaldoDAO();
     private final List<Long> usuariosCriados = new ArrayList<>();
+    private int sequenciaCarteira;
 
     @AfterEach
     void limpar() {
@@ -34,7 +35,8 @@ class SaldoDAOTest {
         String s = UUID.randomUUID().toString().substring(0, 8);
         Usuario u = usuarioDAO.inserir(new Usuario(null, "Saldo " + s, "saldo-" + s + "@tatu.edu.br"));
         usuariosCriados.add(u.getId());
-        return carteiraDAO.inserir(new Carteira(null, "0x4444444444444444444444444444444444444444", TipoCarteira.CRIADA, "Main", u));
+        String endereco = "0x" + String.format("%040x", ++sequenciaCarteira);
+        return carteiraDAO.inserir(new Carteira(null, endereco, TipoCarteira.CRIADA, "Main", u));
     }
 
     @Test

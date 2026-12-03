@@ -65,7 +65,7 @@ class CarteiraServiceTest {
     }
 
     @Test
-    void deveSalvarEnderecoEmMinusculasEPermitirMesmoEnderecoEmUsuariosDiferentes() {
+    void deveSalvarEnderecoEmMinusculasEImpedirMesmoEnderecoEmUsuariosDiferentes() {
         Usuario u1 = criarUsuario("u1");
         Usuario u2 = criarUsuario("u2");
 
@@ -78,10 +78,10 @@ class CarteiraServiceTest {
 
         assertThrows(RegistroDuplicadoException.class, () -> service.inserir(u1.getId(), enderecoMinusculo, TipoCarteira.IMPORTADA, "Dup"));
 
-        Carteira c2 = service.inserir(u2.getId(), enderecoMisto, TipoCarteira.IMPORTADA, "Compartilhada");
-        assertEquals(enderecoMinusculo, c2.getEndereco());
+        assertThrows(RegistroDuplicadoException.class,
+                () -> service.inserir(u2.getId(), enderecoMisto, TipoCarteira.IMPORTADA, "Compartilhada"));
         assertEquals(1, service.listarPorUsuario(u1.getId()).size());
-        assertEquals(1, service.listarPorUsuario(u2.getId()).size());
+        assertTrue(service.listarPorUsuario(u2.getId()).isEmpty());
     }
 
     @Test
