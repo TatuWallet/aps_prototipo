@@ -13,6 +13,16 @@
 hs_err_pid*
 replay_pid*
 
+# Backups locais de banco de dados
+/backups/
+*.dump
+
+# Binários e SBOM do Anvil são obtidos da release oficial e preparados localmente
+/distribution/windows/services/anvil/anvil.exe
+/distribution/windows/services/anvil/anvil.exe.*.json
+/distribution/windows/services/anvil/anvil.exe.*.txt
+/distribution/windows/services/anvil/anvil.exe.sha256
+
 ### Maven ###
 target/
 pom.xml.tag

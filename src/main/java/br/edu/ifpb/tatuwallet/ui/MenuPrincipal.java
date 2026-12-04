@@ -2,6 +2,7 @@ package br.edu.ifpb.tatuwallet.ui;
 
 import br.edu.ifpb.tatuwallet.blockchain.AnvilClient;
 import br.edu.ifpb.tatuwallet.config.ConnectionFactory;
+import br.edu.ifpb.tatuwallet.config.ConfiguracaoAplicacao;
 import br.edu.ifpb.tatuwallet.dao.CarteiraDAO;
 import br.edu.ifpb.tatuwallet.dao.CriptomoedaDAO;
 import br.edu.ifpb.tatuwallet.dao.FavoritoDAO;
@@ -44,6 +45,13 @@ public class MenuPrincipal {
     }
 
     public void executar() {
+        ConfiguracaoAplicacao configuracao;
+        try {
+            configuracao = ConfiguracaoAplicacao.carregar();
+        } catch (IllegalArgumentException erro) {
+            console.getOut().println("Configuração inválida da aplicação: " + erro.getMessage());
+            return;
+        }
         console.getOut().println("=== Tatu Wallet ===");
         console.getOut().println();
 
@@ -51,7 +59,7 @@ public class MenuPrincipal {
             return;
         }
 
-        AnvilClient anvilClient = new AnvilClient();
+        AnvilClient anvilClient = new AnvilClient(configuracao.getAnvilUrl());
         verificarAnvil(anvilClient);
 
         UsuarioDAO usuarioDAO = new UsuarioDAO();
@@ -64,7 +72,7 @@ public class MenuPrincipal {
         FavoritoDAO favoritoDAO = new FavoritoDAO();
 
         UsuarioService usuarioService = new UsuarioService(usuarioDAO, carteiraDAO, favoritoDAO, movimentacaoFiatDAO);
-        CarteiraService carteiraService = new CarteiraService(carteiraDAO, usuarioDAO, saldoDAO, transacaoDAO);
+        CarteiraService carteiraService = new CarteiraService(carteiraDAO, usuarioDAO, saldoDAO, transacaoDAO, anvilClient);
         SaldoService saldoService = new SaldoService(saldoDAO, carteiraDAO, anvilClient);
         TransacaoService transacaoService = new TransacaoService(carteiraDAO, transacaoDAO, anvilClient);
         CriptomoedaService criptomoedaService = new CriptomoedaService(criptomoedaDAO);

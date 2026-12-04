@@ -10,6 +10,7 @@ import br.edu.ifpb.tatuwallet.exception.SaldoInsuficienteException;
 import br.edu.ifpb.tatuwallet.exception.ValidacaoException;
 import br.edu.ifpb.tatuwallet.model.Carteira;
 import br.edu.ifpb.tatuwallet.model.StatusTransacao;
+import br.edu.ifpb.tatuwallet.model.TipoCarteira;
 import br.edu.ifpb.tatuwallet.model.Transacao;
 import br.edu.ifpb.tatuwallet.util.ValidadorEndereco;
 import br.edu.ifpb.tatuwallet.util.ValidadorSaldo;
@@ -61,6 +62,9 @@ public class TransacaoService {
     public Transacao enviar(Long carteiraOrigemId, String enderecoDestino, BigDecimal valorEth)
             throws SaldoInsuficienteException {
         Carteira origem = buscarCarteira(carteiraOrigemId);
+        if (origem.getTipo() != TipoCarteira.CRIADA) {
+            throw new ValidacaoException("Carteiras importadas não podem enviar transações.");
+        }
 
         String destinoNormalizado = validarDestino(enderecoDestino);
         validarValor(valorEth);

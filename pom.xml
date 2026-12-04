@@ -16,6 +16,8 @@
         <postgresql.version>42.7.5</postgresql.version>
         <gson.version>2.12.1</gson.version>
         <junit.version>5.11.4</junit.version>
+        <javafx.version>21.0.6</javafx.version>
+        <anvil.test.url>http://127.0.0.1:8546</anvil.test.url>
     </properties>
 
     <dependencies>
@@ -36,6 +38,18 @@
             <artifactId>junit-jupiter</artifactId>
             <version>${junit.version}</version>
             <scope>test</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>org.openjfx</groupId>
+            <artifactId>javafx-controls</artifactId>
+            <version>${javafx.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>org.openjfx</groupId>
+            <artifactId>javafx-fxml</artifactId>
+            <version>${javafx.version}</version>
         </dependency>
     </dependencies>
 
@@ -58,7 +72,18 @@
                         <DB_URL>jdbc:postgresql://localhost:5433/tatuwallet_test</DB_URL>
                         <DB_USER>postgres</DB_USER>
                         <DB_PASSWORD>tatu123</DB_PASSWORD>
+                        <ANVIL_URL>${anvil.test.url}</ANVIL_URL>
+                        <tatuwallet.test>true</tatuwallet.test>
+                        <TATUWALLET_MODE>development</TATUWALLET_MODE>
                     </systemPropertyVariables>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.openjfx</groupId>
+                <artifactId>javafx-maven-plugin</artifactId>
+                <version>0.0.8</version>
+                <configuration>
+                    <mainClass>br.edu.ifpb.tatuwallet.ui.AplicacaoFx</mainClass>
                 </configuration>
             </plugin>
             <plugin>

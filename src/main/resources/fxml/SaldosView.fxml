@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="br.edu.ifpb.tatuwallet.ui.SaldosController" spacing="18.0" styleClass="pagina">
+    <HBox alignment="CENTER_LEFT" spacing="12.0">
+        <VBox spacing="4.0" HBox.hgrow="ALWAYS">
+            <Label styleClass="secao-titulo" text="Saldos e snapshots"/>
+            <Label styleClass="texto-mudo" text="Consulte o saldo atual na blockchain ou registre um snapshot histórico quando desejar." wrapText="true"/>
+        </VBox>
+        <Button fx:id="botaoAtualizar" onAction="#aoAtualizar" styleClass="btn-secondary" text="Atualizar dados"/>
+    </HBox>
+
+    <HBox alignment="CENTER_LEFT" spacing="10.0" styleClass="card">
+        <VBox spacing="6.0" HBox.hgrow="ALWAYS">
+            <Label styleClass="campo-rotulo" text="Carteira selecionada"/>
+            <ComboBox fx:id="seletorCarteira" maxWidth="Infinity" promptText="Selecione uma carteira"/>
+        </VBox>
+        <Button fx:id="botaoConsultar" onAction="#aoConsultar" styleClass="btn-secondary" text="Consultar on-chain"/>
+        <Button fx:id="botaoRegistrar" onAction="#aoRegistrar" styleClass="btn-primary" text="Registrar snapshot"/>
+    </HBox>
+
+    <HBox alignment="CENTER_LEFT" spacing="16.0" styleClass="card-saldo">
+        <VBox spacing="5.0" HBox.hgrow="ALWAYS">
+            <Label styleClass="campo-rotulo" text="SALDO ATUAL NA BLOCKCHAIN · ETH"/>
+            <Label fx:id="valorOnChain" styleClass="saldo-destaque" text="—"/>
+            <Label fx:id="detalheOnChain" styleClass="texto-mudo" text="Consulte a blockchain; esta operação não grava um snapshot." wrapText="true"/>
+        </VBox>
+        <Region styleClass="icone-saldo"/>
+    </HBox>
+
+    <HBox alignment="CENTER_LEFT" spacing="8.0">
+        <Label styleClass="secao-titulo" text="Histórico de snapshots"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Label fx:id="rotuloResumo" styleClass="texto-mudo" text="Carregando snapshots..."/>
+    </HBox>
+    <TableView fx:id="tabelaSnapshots" VBox.vgrow="ALWAYS">
+        <columns>
+            <TableColumn fx:id="colunaCarteira" prefWidth="220.0" text="Carteira"/>
+            <TableColumn fx:id="colunaAtivo" prefWidth="90.0" text="Ativo"/>
+            <TableColumn fx:id="colunaValor" prefWidth="180.0" text="Valor em ETH"/>
+            <TableColumn fx:id="colunaDataHora" prefWidth="170.0" text="Data e hora"/>
+            <TableColumn fx:id="colunaAcoes" prefWidth="155.0" text="Ações"/>
+        </columns>
+        <placeholder><Label styleClass="texto-mudo" text="Nenhum snapshot registrado."/></placeholder>
+    </TableView>
+    <Label fx:id="rotuloStatus" styleClass="texto-mudo" text="" wrapText="true"/>
+</VBox>

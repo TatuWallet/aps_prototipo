@@ -128,6 +128,19 @@ public class CarteiraDAO implements Dao<Carteira> {
         }
     }
 
+    public Optional<Carteira> buscarPorEnderecoGlobal(String endereco) {
+        String sql = "SELECT id, usuario_id, endereco, tipo, apelido FROM carteira WHERE LOWER(endereco) = LOWER(?) ORDER BY id LIMIT 1";
+        try (Connection conn = ConnectionFactory.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, endereco);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? Optional.of(mapear(rs)) : Optional.empty();
+            }
+        } catch (SQLException e) {
+            throw JdbcSupport.traduzirExcecao("Erro ao buscar carteira globalmente por endereço", e);
+        }
+    }
+
     public long contarPorUsuario(Long usuarioId) {
         String sql = "SELECT COUNT(*) FROM carteira WHERE usuario_id = ?";
         try (Connection conn = ConnectionFactory.getConnection();
