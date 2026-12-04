@@ -115,6 +115,44 @@ Também é possível definir `TATUWALLET_PACKAGING_JDK` somente para a sessão a
 
 Os launchers usam o runtime incluído na imagem e não precisam do Java do sistema em tempo de execução. Eles continuam lendo `TATUWALLET_MODE`, `DB_URL`, `DB_USER`, `DB_PASSWORD`, `ANVIL_URL` e `TATUWALLET_DATA_DIR` do ambiente; não há credenciais inseridas nos launchers. Esta app-image inclui o runtime Java, mas ainda depende de PostgreSQL e Anvil externos. A incorporação e o gerenciamento desses serviços ficam para as etapas seguintes; portanto, esta distribuição ainda não é completamente portátil. A Etapa H não gera instalador MSI/EXE nem ZIP.
 
+### 4.3 PostgreSQL portátil Windows (Etapa I)
+
+A preparação usa os binários oficiais EDB PostgreSQL 18.7-2 para Windows x64, no arquivo ZIP `postgresql-18.7-2-windows-x64-binaries.zip`. A fonte é a [página oficial de binários EDB](https://www.enterprisedb.com/download-postgresql-binaries); o [checksum SHA-256 publicado pela EDB](https://get.enterprisedb.com/postgresql/postgresql-18.7-2-windows-x64-binaries.zip.sha256) é `74f3740a2e7844118857f297c2067d226f8f2b0652de96022ce54bb27cd60a79`. Baixe o ZIP para `target\distribution-deps\postgresql\` e prepare-o com:
+
+```powershell
+.\distribution\windows\services\postgresql\prepare-postgresql.ps1
+```
+
+O script confere o checksum antes de extrair e preserva qualquer destino preexistente que não seja uma preparação PostgreSQL 18.7 válida. A árvore completa oficial permanece em `target\distribution-deps\postgresql\unpacked\pgsql\` durante esta etapa; ela contém `bin`, `lib`, `share`, `include`, `doc`, `pgAdmin 4`, `StackBuilder` e os avisos legais do pacote. A preparação não altera a app-image da Etapa H. A cópia para `services\postgresql\` será feita na montagem final da distribuição para manter a geração da app-image reproduzível e evitar versionar/duplicar centenas de megabytes nesta etapa.
+
+Inicialize uma instalação portátil uma única vez. Por padrão, o diretório-base é `%LOCALAPPDATA%\TatuWallet`; para uma validação separada, informe explicitamente outro caminho:
+
+```powershell
+$base = Join-Path $env:LOCALAPPDATA 'TatuWallet'
+.\distribution\windows\services\postgresql\initialize-postgresql.ps1 -BaseDirectory $base
+.\distribution\windows\services\postgresql\start-postgresql.ps1 -BaseDirectory $base
+.\distribution\windows\services\postgresql\stop-postgresql.ps1 -BaseDirectory $base
+```
+
+O cluster fica em `data\postgres`, logs em `logs\` e credenciais em `config\postgres-credentials.json`. A aplicação usa a conta local `tatuwallet_app`, sem superusuário; a senha administrativa e a senha da aplicação são aleatórias por instalação e o arquivo fica com ACL restrita ao usuário Windows atual. O inicializador não exibe senhas. Para executar a aplicação nesta sessão PowerShell, carregue a credencial sem imprimi-la e configure as variáveis de ambiente apenas para o processo/sessão atual:
+
+```powershell
+$credentialFile = Join-Path $base 'config\postgres-credentials.json'
+$credentials = Get-Content $credentialFile -Raw | ConvertFrom-Json
+$env:TATUWALLET_MODE = 'portable'
+$env:TATUWALLET_DATA_DIR = $base
+$env:DB_URL = 'jdbc:postgresql://127.0.0.1:15433/tatuwallet_portable'
+$env:DB_USER = $credentials.appUser
+$env:DB_PASSWORD = $credentials.appPassword
+$env:ANVIL_URL = 'http://127.0.0.1:18545'
+```
+
+`initialize-postgresql.ps1` cria o cluster PostgreSQL 18 com UTF-8 e locale `C`, bind somente em `127.0.0.1`, SCRAM-SHA-256, banco `tatuwallet_portable` e credenciais próprias. O locale `C` evita dependência de locales nomeados ausentes no pacote Windows e fornece ordenação determinística. O script aplica `01_schema.sql` e `02_seed.sql` apenas ao criar o banco; não reaplica os scripts a um cluster completo. `03_migracao_endereco_carteira_global.sql` não é executada porque o schema atual já contém o índice `uk_carteira_endereco_lower`. O seed atual fornece três criptomoedas. Clusters parciais ou incompatíveis são preservados para inspeção, sem exclusão ou reinicialização automática.
+
+O controle do PostgreSQL é feito pelos scripts e pelos binários preparados, não por Docker nem por um serviço Windows. A porta padrão é 15433; `initialize-postgresql.ps1` e `start-postgresql.ps1` aceitam `-Port` para uma porta explícita alternativa. O início valida disponibilidade, identidade do banco, autenticação e diretório de dados; a parada usa `pg_ctl` em modo controlado e preserva os dados. O diretório de validação desta etapa fica em `target\validation\` e não deve ser tratado como diretório de instalação do usuário.
+
+A compatibilidade oficial consultada para PostgreSQL 18 lista Windows Server 2022/2025 e Windows 11; este ambiente de validação é Windows 10, portanto não está na matriz de suporte publicada. Os executáveis preparados iniciaram aqui, mas isso não comprova suporte em Windows limpo. A verificação completa das dependências nativas Microsoft Visual C++ ainda deve ser confirmada na validação da distribuição final. Os arquivos de licença e avisos incluídos no ZIP EDB são preservados integralmente. O Anvil portátil e o ciclo de vida conjunto dos serviços ficam para a Etapa J e etapas posteriores; a aplicação continua dependente desse serviço para operações de blockchain.
+
 ## 5. Como rodar os testes
 
 ### 5.1 Ambientes de teste isolados

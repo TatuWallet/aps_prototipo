@@ -13,3 +13,11 @@ JavaFX 21.0.6
 License: GNU General Public License, version 2, with the Classpath Exception.
 The license terms are available from the OpenJFX project site.
 Project: https://openjfx.io/
+
+PostgreSQL 18.7-2 Windows x64 binaries (EDB distribution; prepared separately
+under services/postgresql in the eventual Windows distribution).
+License: PostgreSQL License. Retain server_license.txt and all package-provided
+third-party and product license files from the official EDB ZIP, including the
+pgAdmin 4 and StackBuilder license notices, if those components are redistributed.
+Project: https://www.postgresql.org/
+Binary source: https://www.enterprisedb.com/download-postgresql-binaries
