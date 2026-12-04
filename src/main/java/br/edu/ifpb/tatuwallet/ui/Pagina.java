@@ -28,11 +28,12 @@ public enum Pagina {
     ),
     CARTEIRAS(
             "Carteiras",
-            "Organize as carteiras Ethereum",
+            "Gerencie seus ativos",
             "/fxml/CarteirasView.fxml",
-            "UC-05 a UC-08",
-            "Cadastro e gestão das carteiras vinculadas aos usuários, com endereço Ethereum e tipo.",
-            List.of("Inserir carteira", "Listar carteiras", "Alterar carteira", "Remover carteira")
+            "UC-05 a UC-12",
+            "Carteiras do perfil ativo, consulta de saldo on-chain e histórico de snapshots.",
+            List.of("Criar ou importar carteira", "Editar ou excluir carteira",
+                    "Consultar saldo on-chain", "Registrar, listar, editar ou remover snapshots")
     ),
     SALDOS(
             "Saldos",

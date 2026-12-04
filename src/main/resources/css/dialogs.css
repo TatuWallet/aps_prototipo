@@ -12,6 +12,18 @@
     -fx-padding: 24;
 }
 .modal-titulo { -fx-font-size: 23px; -fx-font-weight: 700; }
+.modo-carteira {
+    -fx-background-color: transparent;
+    -fx-background-radius: 12;
+    -fx-border-color: tatu-borda;
+    -fx-border-radius: 12;
+    -fx-text-fill: tatu-suave;
+    -fx-padding: 11 8;
+    -fx-font-family: "Inter SemiBold";
+    -fx-cursor: hand;
+}
+.modo-carteira:selected { -fx-background-color: tatu-roxo; -fx-border-color: tatu-borda-ativa; -fx-text-fill: tatu-lilas; }
+.modo-carteira:focused { -fx-border-color: tatu-lilas; }
 .modal-mensagem { -fx-line-spacing: 3; }
 .notificacoes { -fx-padding: 98 20 0 0; }
 .notificacao {

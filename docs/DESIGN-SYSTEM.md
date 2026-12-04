@@ -23,7 +23,8 @@ O preenchimento mais escuro do botão primário dá contraste ao texto claro. O 
 
 ## Estrutura e componentes
 
-- A tela de acesso usa o tema compartilhado. Após a seleção do perfil, a sidebar oferece Início, Carteiras, Transações, Criptomoedas (a tela atual de cotações), Movimentações Fiat, Saldos e Favoritos. O botão de perfil abre Usuários, e Trocar conta retorna ao acesso.
+- A tela de acesso usa o tema compartilhado. Após a seleção do perfil, a sidebar oferece Início, Carteiras, Transações, Criptomoedas (a tela atual de cotações), Movimentações Fiat e Favoritos. O botão de perfil abre Usuários, e Trocar conta retorna ao acesso.
+- Carteiras reúne a lista do perfil e os detalhes da seleção. Em janelas estreitas, os detalhes ficam abaixo da lista, com rolagem. O card roxo consulta o saldo atual no Anvil. O Histórico de snapshots registra novos valores no PostgreSQL a partir de uma leitura do Anvil e permite editar ou remover os registros salvos. Nova carteira usa o mesmo modal a partir da tela Carteiras e do Dashboard. O endereço é atribuído pelo Anvil no modo Criar e informado pelo usuário no modo Importar.
 - O cabeçalho fornece título contextual e espaço opcional para ações da página. A região central comporta o conteúdo rolável das telas existentes. O rodapé verifica Anvil e PostgreSQL em tarefas separadas ao entrar ou ao solicitar nova verificação.
 - Use `.btn-primary`, `.btn-secondary`, `.btn-ghost`, `.btn-danger` e `.btn-icone` conforme a ação. Para tabelas, use `.tabela` e `Indicadores.usarEm()` para renderizar os valores de tipo, status, papel e natureza fornecidos pelo modelo.
 - `Modal.confirmar()` recebe conteúdo JavaFX, título e subtítulo opcionais. A confirmação de remoção de carteira usa essa estrutura. O foco inicial fica em Cancelar e retorna ao controle anterior. Escape fecha. Em ações destrutivas, use Espaço sobre a ação em foco ou clique para confirmar.

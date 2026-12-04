@@ -27,7 +27,6 @@
                     <Button fx:id="botaoMovimentacoes" text="Movimentações Fiat" styleClass="nav-botao"
                             maxWidth="Infinity" wrapText="true"/>
                     <Separator/>
-                    <Button fx:id="botaoSaldos" text="Saldos" styleClass="nav-botao" maxWidth="Infinity"/>
                     <Button fx:id="botaoFavoritos" text="Favoritos" styleClass="nav-botao" maxWidth="Infinity"/>
                     <Region VBox.vgrow="ALWAYS"/>
                     <VBox spacing="6" styleClass="sidebar-rodape">

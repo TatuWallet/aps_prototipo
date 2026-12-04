@@ -1,0 +1,30 @@
+.carteiras-pagina { -fx-padding: 32 26 28; }
+.carteiras-rolagem { -fx-background-insets: 0; -fx-padding: 0; }
+.carteira-item, .snapshot-item {
+    -fx-background-color: tatu-card;
+    -fx-background-radius: 14;
+    -fx-border-color: tatu-borda;
+    -fx-border-radius: 14;
+    -fx-padding: 9 12;
+}
+.carteira-item:selecionada {
+    -fx-background-color: tatu-roxo;
+    -fx-border-color: tatu-borda-ativa;
+}
+.carteira-escolher {
+    -fx-alignment: center-left;
+    -fx-background-color: transparent;
+    -fx-padding: 6 0;
+    -fx-font-family: "Inter SemiBold";
+    -fx-text-overrun: ellipsis;
+}
+.carteira-escolher:hover { -fx-text-fill: tatu-lilas; }
+.carteira-escolher:focused { -fx-border-color: tatu-lilas; }
+.carteira-opcoes { -fx-padding: 4; }
+.carteira-item .monoespacado, .carteiras-pagina .monoespacado { -fx-text-fill: tatu-suave; }
+.carteira-item .btn-ghost, .carteiras-pagina .btn-ghost { -fx-padding: 5 4; -fx-font-size: 11px; }
+.carteira-saldo { -fx-padding: 21 20; -fx-border-color: tatu-borda-ativa; }
+.carteira-historico { -fx-padding: 17 18; }
+.carteira-historico-titulo { -fx-font-family: "Inter SemiBold"; }
+.snapshot-item { -fx-background-color: tatu-campo; }
+.snapshot-remover:hover { -fx-text-fill: tatu-erro; }

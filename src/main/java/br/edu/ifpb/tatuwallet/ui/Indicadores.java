@@ -21,12 +21,22 @@ final class Indicadores {
                     setGraphic(null);
                     return;
                 }
-                String estado = item instanceof Enum<?> valor ? valor.name() : item.toString();
-                indicador.setText(estado);
-                indicador.getStyleClass().setAll("label", "estado",
-                        "estado-" + estado.toLowerCase(Locale.ROOT));
+                configurar(indicador, item);
                 setGraphic(indicador);
             }
         });
+    }
+
+    static Label criar(Enum<?> valor) {
+        Label indicador = new Label();
+        configurar(indicador, valor);
+        return indicador;
+    }
+
+    static void configurar(Label indicador, Object item) {
+        String estado = item instanceof Enum<?> valor ? valor.name() : item.toString();
+        indicador.setText(estado);
+        indicador.getStyleClass().setAll("label", "estado",
+                "estado-" + estado.toLowerCase(Locale.ROOT));
     }
 }

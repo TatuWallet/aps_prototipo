@@ -1,5 +1,8 @@
 package br.edu.ifpb.tatuwallet.ui;
 
+import javafx.application.Platform;
+import javafx.beans.binding.Bindings;
+import javafx.beans.property.SimpleBooleanProperty;
 import javafx.geometry.Pos;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.Node;
@@ -34,6 +37,33 @@ final class Modal {
 
     static boolean confirmar(Window dono, String titulo, String subtitulo, Node conteudo,
                               String textoAcao, boolean destrutiva, double alturaMinimaConteudo) {
+        boolean[] confirmado = {false};
+        exibir(dono, titulo, subtitulo, conteudo, textoAcao, destrutiva, alturaMinimaConteudo,
+                null, resposta -> {
+                    confirmado[0] = true;
+                    resposta.concluir();
+                });
+        return confirmado[0];
+    }
+
+    interface Resposta {
+        void concluir();
+        void falhar(String mensagem);
+    }
+
+    @FunctionalInterface
+    interface Envio {
+        void executar(Resposta resposta);
+    }
+
+    static void formulario(Window dono, String titulo, String subtitulo, Node conteudo,
+                           String textoAcao, boolean destrutiva, Button acaoAlternativa, Envio envio) {
+        exibir(dono, titulo, subtitulo, conteudo, textoAcao, destrutiva, 0, acaoAlternativa, envio);
+    }
+
+    private static void exibir(Window dono, String titulo, String subtitulo, Node conteudo,
+                               String textoAcao, boolean destrutiva, double alturaMinimaConteudo,
+                               Button acaoAlternativa, Envio envio) {
         Stage janela = new Stage(StageStyle.TRANSPARENT);
         janela.initModality(dono == null ? Modality.APPLICATION_MODAL : Modality.WINDOW_MODAL);
         if (dono != null) {
@@ -61,48 +91,98 @@ final class Modal {
         cancelar.setCancelButton(true);
         cancelar.setOnAction(evento -> janela.close());
 
-        boolean[] confirmado = {false};
+        var ocupado = new SimpleBooleanProperty();
+        Label mensagem = rotulo("", "texto-erro");
+        mensagem.setId("modal-erro");
+        mensagem.managedProperty().bind(mensagem.textProperty().isNotEmpty());
+        mensagem.visibleProperty().bind(mensagem.managedProperty());
+        Resposta resposta = new Resposta() {
+            @Override public void concluir() {
+                ocupado.set(false);
+                janela.close();
+            }
+
+            @Override public void falhar(String texto) {
+                mensagem.setText(texto);
+                ocupado.set(false);
+            }
+        };
         Button acao = new Button(textoAcao);
         acao.setId("modal-acao");
         acao.getStyleClass().add(destrutiva ? "btn-danger" : "btn-primary");
         acao.setDefaultButton(!destrutiva);
         acao.setOnAction(evento -> {
-            confirmado[0] = true;
-            janela.close();
+            mensagem.setText("");
+            ocupado.set(true);
+            envio.executar(resposta);
         });
+        acao.textProperty().bind(Bindings.when(ocupado)
+                .then("Processando…").otherwise(textoAcao));
+        acao.disableProperty().bind(ocupado);
+        cancelar.disableProperty().bind(ocupado);
+        fechar.disableProperty().bind(ocupado);
 
         HBox acoes = new HBox(10, cancelar, acao);
         acoes.setAlignment(Pos.CENTER_RIGHT);
+        if (acaoAlternativa != null) {
+            acaoAlternativa.disableProperty().bind(ocupado);
+            acoes.getChildren().add(0, acaoAlternativa);
+        }
 
         VBox painel = new VBox(18, cabecalho);
         painel.getStyleClass().add("modal-tatu");
         Rectangle2D area = areaVisivel(dono);
+        ScrollPane corpo = new ScrollPane();
         if (conteudo != null) {
-            ScrollPane corpo = new ScrollPane(conteudo);
+            conteudo.disableProperty().bind(ocupado);
+            corpo.setContent(conteudo);
             corpo.setFitToWidth(true);
+            corpo.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
             corpo.setMaxHeight(Math.max(96, area.getHeight() - 200));
             corpo.setPrefViewportHeight(Math.min(480, Math.max(alturaMinimaConteudo, conteudo.prefHeight(410))));
             painel.getChildren().add(corpo);
         }
-        painel.getChildren().add(acoes);
+        painel.getChildren().addAll(mensagem, acoes);
         painel.setPrefWidth(Math.min(480, area.getWidth() - 32));
         Scene cena = new Scene(painel, Color.TRANSPARENT);
         cena.getStylesheets().add(Tema.css());
+        Runnable ajustarTamanho = () -> {
+            if (!janela.isShowing()) return;
+            if (conteudo != null) {
+                painel.applyCss();
+                double largura = Math.max(1, painel.getPrefWidth() - painel.getInsets().getLeft()
+                        - painel.getInsets().getRight() - 4);
+                corpo.setPrefViewportHeight(Math.min(corpo.getMaxHeight() - 4,
+                        Math.max(alturaMinimaConteudo, Math.ceil(conteudo.prefHeight(largura)) + 4)));
+            }
+            janela.sizeToScene();
+            centralizar(janela, dono, area);
+        };
+        if (conteudo != null) {
+            conteudo.layoutBoundsProperty().addListener((obs, antes, depois) -> {
+                if (antes.getHeight() != depois.getHeight()) Platform.runLater(ajustarTamanho);
+            });
+        }
+        mensagem.textProperty().addListener((obs, antes, depois) -> Platform.runLater(ajustarTamanho));
         cena.addEventFilter(KeyEvent.KEY_PRESSED, evento -> {
             if (evento.getCode() == KeyCode.ESCAPE) {
                 evento.consume();
-                janela.close();
+                if (!ocupado.get()) janela.close();
             } else if (destrutiva && evento.getCode() == KeyCode.ENTER) {
                 evento.consume();
-                if (cancelar.isFocused() || fechar.isFocused()) {
+                if (!ocupado.get() && (cancelar.isFocused() || fechar.isFocused())) {
                     janela.close();
                 }
             }
         });
         janela.setScene(cena);
+        janela.setOnCloseRequest(evento -> {
+            if (ocupado.get()) evento.consume();
+        });
         janela.setOnShown(evento -> {
             centralizar(janela, dono, area);
             cancelar.requestFocus();
+            Platform.runLater(ajustarTamanho);
         });
 
         Scene cenaDona = dono == null ? null : dono.getScene();
@@ -126,7 +206,6 @@ final class Modal {
                 foco.requestFocus();
             }
         }
-        return confirmado[0];
     }
 
     static Label rotulo(String texto, String estilo) {

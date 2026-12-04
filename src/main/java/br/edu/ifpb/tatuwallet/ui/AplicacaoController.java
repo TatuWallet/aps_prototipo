@@ -38,7 +38,7 @@ public class AplicacaoController {
     @FXML private HBox acoesCabecalho;
     @FXML private Label tituloPagina, subtituloPagina;
     @FXML private Label avatarUsuario, nomeUsuario, emailUsuario;
-    @FXML private Button botaoDashboard, botaoUsuarios, botaoCarteiras, botaoSaldos,
+    @FXML private Button botaoDashboard, botaoUsuarios, botaoCarteiras,
             botaoTransacoes, botaoCotacoes, botaoMovimentacoes, botaoFavoritos;
     @FXML private Region pontoBanco, pontoAnvil;
     @FXML private Label rotuloBanco, rotuloAnvil, detalheAnvil;
@@ -60,7 +60,6 @@ public class AplicacaoController {
         vincular(Pagina.TRANSACOES, botaoTransacoes, Icone.TRANSACOES);
         vincular(Pagina.COTACOES, botaoCotacoes, Icone.MOEDAS);
         vincular(Pagina.MOVIMENTACOES_FIAT, botaoMovimentacoes, Icone.FIAT);
-        vincular(Pagina.SALDOS, botaoSaldos, Icone.CARTEIRA);
         vincular(Pagina.FAVORITOS, botaoFavoritos, Icone.FAVORITAR);
         botoesNavegacao.put(Pagina.USUARIOS, botaoUsuarios);
         botaoUsuarios.setOnAction(evento -> navegar(Pagina.USUARIOS));
@@ -164,6 +163,10 @@ public class AplicacaoController {
     }
 
     void navegar(Pagina pagina, Consumer<TelaController> preparar) {
+        if (pagina == Pagina.SALDOS) {
+            navegar(Pagina.CARTEIRAS, preparar);
+            return;
+        }
         if (contexto.getUsuarioAtivo() == null || pagina == null || pagina == paginaAtual) {
             return;
         }
