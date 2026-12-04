@@ -42,6 +42,7 @@ public class TransacoesController implements TelaController {
 
     private AplicacaoController aplicacao;
     private List<Carteira> carteiras = List.of();
+    private List<Carteira> carteirasDoHistorico = List.of();
     private boolean ocupado;
 
     @Override public void setAplicacao(AplicacaoController aplicacao) { this.aplicacao = aplicacao; }
@@ -72,9 +73,9 @@ public class TransacoesController implements TelaController {
         });
         colunaDataHora.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().getDataHora() == null ? "—" : DATA.format(c.getValue().getDataHora())));
         colunaStatus.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().getStatus().name()));
-        colunaPapel.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(papel(c.getValue(), filtroCarteira.getValue())));
+        colunaPapel.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().identificarPapel(carteirasDoHistorico).name()));
         colunaAcoes.setCellFactory(c -> criarAcaoRemover());
-        filtroCarteira.setOnAction(e -> { carregarHistorico(); tabelaTransacoes.refresh(); });
+        filtroCarteira.setOnAction(e -> carregarHistorico());
     }
 
     @FXML private void aoRecarregar() { carregarCarteirasEHistorico(); }
@@ -97,12 +98,15 @@ public class TransacoesController implements TelaController {
     private void carregarHistorico() {
         if (ocupado) return;
         Carteira carteira = filtroCarteira.getValue();
+        List<Carteira> consulta = carteira == null ? carteiras : List.of(carteira);
         executar("Atualizando histórico...", () -> {
             if (carteira != null) return aplicacao.getContexto().getTransacaoService().listarHistorico(carteira.getId());
-            return carteiras.stream().flatMap(c -> aplicacao.getContexto().getTransacaoService().listarHistorico(c.getId()).stream())
+            return consulta.stream().flatMap(c -> aplicacao.getContexto().getTransacaoService().listarHistorico(c.getId()).stream())
                     .distinct().sorted((a, b) -> compararData(a, b)).toList();
         }, itens -> {
+            carteirasDoHistorico = consulta;
             tabelaTransacoes.getItems().setAll(itens);
+            tabelaTransacoes.refresh();
             rotuloResumo.setText(itens.size() + " transação(ões)");
         });
     }
@@ -162,7 +166,6 @@ public class TransacoesController implements TelaController {
     }
 
     private void copiarHash(String hash) { ClipboardContent c = new ClipboardContent(); c.putString(hash); Clipboard.getSystemClipboard().setContent(c); status("Hash completo copiado para a área de transferência.", "texto-ok"); }
-    private String papel(Transacao t, Carteira carteira) { if (carteira == null) return "ORIGEM"; return t.getCarteiraOrigem() != null && carteira.getId().equals(t.getCarteiraOrigem().getId()) ? "ORIGEM" : "DESTINO"; }
     private String rotuloCarteira(Carteira carteira) { if (carteira == null) return ""; String nome = carteira.getApelido() == null || carteira.getApelido().isBlank() ? "Carteira" : carteira.getApelido(); return nome + " · " + carteira.getEndereco(); }
     private String abreviar(String hash) { return hash == null || hash.length() < 18 ? hash : hash.substring(0, 10) + "…" + hash.substring(hash.length() - 8); }
     private int compararData(Transacao a, Transacao b) { if (a.getDataHora() == null) return b.getDataHora() == null ? 0 : -1; return b.getDataHora() == null ? 1 : b.getDataHora().compareTo(a.getDataHora()); }

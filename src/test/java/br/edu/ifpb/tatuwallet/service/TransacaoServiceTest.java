@@ -12,6 +12,7 @@ import br.edu.ifpb.tatuwallet.model.Carteira;
 import br.edu.ifpb.tatuwallet.model.StatusTransacao;
 import br.edu.ifpb.tatuwallet.model.TipoCarteira;
 import br.edu.ifpb.tatuwallet.model.Transacao;
+import br.edu.ifpb.tatuwallet.model.Transacao.Papel;
 import br.edu.ifpb.tatuwallet.model.Usuario;
 import com.google.gson.Gson;
 import com.google.gson.JsonNull;
@@ -28,6 +29,7 @@ import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -102,10 +104,14 @@ class TransacaoServiceTest {
     }
 
     private Carteira criarCarteira(String endereco) {
+        return criarCarteira(endereco, TipoCarteira.CRIADA);
+    }
+
+    private Carteira criarCarteira(String endereco, TipoCarteira tipo) {
         String s = UUID.randomUUID().toString().substring(0, 8);
         Usuario u = usuarioDAO.inserir(new Usuario(null, "Tx " + s, "tx-" + s + "@tatu.edu.br"));
         usuariosCriados.add(u.getId());
-        return carteiraDAO.inserir(new Carteira(null, endereco, TipoCarteira.CRIADA, "TxWallet", u));
+        return carteiraDAO.inserir(new Carteira(null, endereco, tipo, "TxWallet", u));
     }
 
     private void exigirAnvil() {
@@ -317,6 +323,50 @@ class TransacaoServiceTest {
                 "A transação deve aparecer no histórico da origem");
         assertTrue(historicoDestino.stream().anyMatch(t -> t.getId().equals(tx.getId())),
                 "A transação deve aparecer no histórico do destino por endereço");
+    }
+
+    @Test
+    void deveIdentificarOrigemEmEnvioParaEnderecoNaoCadastrado() throws SaldoInsuficienteException {
+        exigirAnvil();
+        Carteira origem = criarCarteira(CONTA_ANVIL_0);
+        assertTrue(carteiraDAO.buscarPorEnderecoGlobal(CONTA_FORA_DA_POOL).isEmpty());
+
+        Transacao enviada = service.enviar(origem.getId(), CONTA_FORA_DA_POOL, new BigDecimal("0.01"));
+        List<Transacao> historico = service.listarHistorico(origem.getId());
+
+        assertEquals(List.of(enviada), historico);
+        Transacao registro = historico.get(0);
+        assertEquals(CONTA_FORA_DA_POOL, registro.getEnderecoDestino());
+        assertEquals(Papel.ORIGEM, registro.identificarPapel(List.of(origem)));
+    }
+
+    @Test
+    void deveIdentificarDestinoImportadoComCapitalizacaoDiferente() throws SaldoInsuficienteException {
+        exigirAnvil();
+        Carteira origem = criarCarteira(CONTA_ANVIL_0);
+        String enderecoMaiusculo = "0x" + CONTA_ANVIL_1.substring(2).toUpperCase(Locale.ROOT);
+        Carteira importada = criarCarteira(enderecoMaiusculo, TipoCarteira.IMPORTADA);
+        Carteira alheia = criarCarteira(CONTA_FORA_DA_POOL);
+
+        Transacao enviada = service.enviar(origem.getId(), CONTA_ANVIL_1, new BigDecimal("0.02"));
+        List<Transacao> historico = service.listarHistorico(importada.getId());
+
+        assertEquals(List.of(enviada), historico);
+        assertEquals(Papel.DESTINO, historico.get(0).identificarPapel(List.of(importada)));
+        assertTrue(service.listarHistorico(alheia.getId()).isEmpty());
+    }
+
+    @Test
+    void deveRegistrarAutoenvioUmaVezComAmbosOsPapeis() throws SaldoInsuficienteException {
+        exigirAnvil();
+        Carteira carteira = criarCarteira(CONTA_ANVIL_0);
+
+        Transacao enviada = service.enviar(carteira.getId(), carteira.getEndereco(), new BigDecimal("0.03"));
+        List<Transacao> historico = service.listarHistorico(carteira.getId());
+
+        assertEquals(StatusTransacao.CONFIRMADA, enviada.getStatus());
+        assertEquals(List.of(enviada), historico);
+        assertEquals(Papel.AMBOS, historico.get(0).identificarPapel(List.of(carteira)));
     }
 
     @Test

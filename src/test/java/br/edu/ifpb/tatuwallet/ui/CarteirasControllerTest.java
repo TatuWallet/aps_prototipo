@@ -15,6 +15,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TableView;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -40,6 +41,7 @@ class CarteirasControllerTest {
     private final Gson gson = new Gson();
     private final List<Long> usuariosCriados = new ArrayList<>();
     private final List<HttpServer> servidores = new ArrayList<>();
+    private String anvilUrlOriginal;
 
     @BeforeAll
     static void iniciarJavaFx() {
@@ -50,9 +52,18 @@ class CarteirasControllerTest {
         }
     }
 
+    @BeforeEach
+    void guardarAnvilUrl() {
+        anvilUrlOriginal = System.getProperty("ANVIL_URL");
+    }
+
     @AfterEach
     void limpar() {
-        System.clearProperty("ANVIL_URL");
+        if (anvilUrlOriginal == null) {
+            System.clearProperty("ANVIL_URL");
+        } else {
+            System.setProperty("ANVIL_URL", anvilUrlOriginal);
+        }
         for (HttpServer servidor : servidores) {
             servidor.stop(0);
         }
