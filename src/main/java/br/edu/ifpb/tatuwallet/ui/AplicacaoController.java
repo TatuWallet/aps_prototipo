@@ -49,6 +49,7 @@ public class AplicacaoController {
     private Pagina paginaAtual;
     private Task<Boolean> verificacaoAnvil, verificacaoBanco;
     private Notificacoes notificacoes;
+    private LoginController login;
 
     private enum Estado { VERIFICANDO, OK, ERRO }
 
@@ -105,10 +106,11 @@ public class AplicacaoController {
         try {
             FXMLLoader carregador = new FXMLLoader(getClass().getResource("/fxml/LoginView.fxml"));
             acesso.setContent(carregador.load());
-            LoginController login = carregador.getController();
+            login = carregador.getController();
             login.setAplicacao(this);
+            login.aoAbrir();
         } catch (IOException erro) {
-            Label aviso = new Label("Não foi possível abrir a tela de acesso. " + erro.getMessage());
+            Label aviso = new Label("Não foi possível abrir a tela de acesso.");
             aviso.setWrapText(true);
             aviso.getStyleClass().add("texto-erro");
             acesso.setContent(new StackPane(aviso));
@@ -117,6 +119,7 @@ public class AplicacaoController {
 
     public void entrarComo(Usuario usuario) {
         contexto.entrar(usuario);
+        encerrarAcesso();
         atualizarUsuarioAtivo();
         detalheAnvil.setText(contexto.getAnvilClient().getRpcUrl());
         acesso.setVisible(false);
@@ -136,16 +139,20 @@ public class AplicacaoController {
         }
         String nome = usuario.getNome();
         String email = usuario.getEmail();
-        String[] partes = nome.strip().split("\\s+");
-        String iniciais = primeiraLetra(partes[0]);
-        if (partes.length > 1) {
-            iniciais += primeiraLetra(partes[partes.length - 1]);
-        }
-        avatarUsuario.setText(iniciais.toUpperCase(Locale.ROOT));
+        avatarUsuario.setText(iniciais(nome));
         nomeUsuario.setText(nome);
         emailUsuario.setText(email);
         botaoUsuarios.setTooltip(new Tooltip(nome + "\n" + email + "\nGerenciar usuários"));
         botaoUsuarios.setAccessibleText("Gerenciar usuários. Perfil atual " + nome + ", " + email);
+    }
+
+    static String iniciais(String nome) {
+        String[] partes = nome.replaceAll("(?U)\\s+", " ").strip().split(" ");
+        String iniciais = primeiraLetra(partes[0]);
+        if (partes.length > 1) {
+            iniciais += primeiraLetra(partes[partes.length - 1]);
+        }
+        return iniciais.toUpperCase(Locale.ROOT);
     }
 
     private static String primeiraLetra(String texto) {
@@ -255,11 +262,19 @@ public class AplicacaoController {
     }
 
     void encerrar() {
+        encerrarAcesso();
         cancelar(verificacaoAnvil);
         cancelar(verificacaoBanco);
         verificacaoAnvil = null;
         verificacaoBanco = null;
         notificacoes.limpar();
+    }
+
+    private void encerrarAcesso() {
+        if (login != null) {
+            login.encerrar();
+            login = null;
+        }
     }
 
     private static void cancelar(Task<?> tarefa) {

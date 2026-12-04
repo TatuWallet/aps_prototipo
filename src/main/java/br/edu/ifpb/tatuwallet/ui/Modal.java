@@ -29,6 +29,11 @@ final class Modal {
 
     static boolean confirmar(Window dono, String titulo, String subtitulo, Node conteudo,
                               String textoAcao, boolean destrutiva) {
+        return confirmar(dono, titulo, subtitulo, conteudo, textoAcao, destrutiva, 0);
+    }
+
+    static boolean confirmar(Window dono, String titulo, String subtitulo, Node conteudo,
+                              String textoAcao, boolean destrutiva, double alturaMinimaConteudo) {
         Stage janela = new Stage(StageStyle.TRANSPARENT);
         janela.initModality(dono == null ? Modality.APPLICATION_MODAL : Modality.WINDOW_MODAL);
         if (dono != null) {
@@ -76,7 +81,7 @@ final class Modal {
             ScrollPane corpo = new ScrollPane(conteudo);
             corpo.setFitToWidth(true);
             corpo.setMaxHeight(Math.max(96, area.getHeight() - 200));
-            corpo.setPrefViewportHeight(Math.min(480, conteudo.prefHeight(410)));
+            corpo.setPrefViewportHeight(Math.min(480, Math.max(alturaMinimaConteudo, conteudo.prefHeight(410))));
             painel.getChildren().add(corpo);
         }
         painel.getChildren().add(acoes);
