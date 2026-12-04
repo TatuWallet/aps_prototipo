@@ -1,0 +1,48 @@
+# Arquitetura
+
+O Tatu Wallet organiza o domínio em classes Java e separa regras de negócio, persistência, acesso à blockchain e interfaces. A composição de dependências é manual; não há framework de injeção.
+
+## Pacotes e responsabilidades
+
+| Pacote | Responsabilidade | Exemplos existentes |
+|---|---|---|
+| `model` | Entidades e enums do domínio | `Usuario`, `Carteira`, `Saldo`, `Transacao`, `Criptomoeda`, `PrecoHistorico`, `MovimentacaoFiat`, `Favorito`, `TipoCarteira`, `StatusTransacao` |
+| `dao` | Persistência JDBC por entidade e suporte comum | `UsuarioDAO`, `CarteiraDAO`, `SaldoDAO`, `TransacaoDAO`, `Dao`, `JdbcSupport` |
+| `service` | Validações e casos de uso | `UsuarioService`, `CarteiraService`, `SaldoService`, `TransacaoService`, `CotacaoService`, `MovimentacaoFiatService`, `FavoritoService` |
+| `blockchain` | Cliente JSON-RPC, conversão de unidades e recibos | `AnvilClient`, `ConversorUnidades`, `ReciboTransacao` |
+| `config` | Modo de execução, leitura de configuração e conexões | `ConfiguracaoAplicacao`, `ModoExecucao`, `ConnectionFactory` |
+| `exception` | Erros de domínio, persistência e blockchain | `ValidacaoException`, `PersistenciaException`, `RpcException`, `AnvilIndisponivelException` |
+| `util` | Validações reutilizadas | `ValidadorEndereco`, `ValidadorSaldo` |
+| `ui` | Menu de terminal e tela JavaFX | `MenuPrincipal`, menus, `AplicacaoFx`, controllers, `ContextoAplicacao` |
+
+## Fluxo entre as camadas
+
+```mermaid
+flowchart TD
+    Console[Interface de terminal] --> Services[Services]
+    JavaFX[Interface JavaFX] --> Services
+    Services --> Models[Models]
+    Services --> DAOs[DAOs]
+    Services --> Rpc[AnvilClient]
+    DAOs --> JDBC[JDBC / PostgreSQL]
+    Rpc --> JSONRPC[JSON-RPC / Anvil local]
+    Config[ConfiguracaoAplicacao e ConnectionFactory] --> DAOs
+```
+
+As interfaces chamam os mesmos serviços. `MenuPrincipal` e `ContextoAplicacao` instanciam DAOs, `AnvilClient` e services com seus construtores. `ContextoAplicacao` também mantém o usuário selecionado para a sessão gráfica. Assim, fluxos de uso ficam nas classes service e a UI não implementa uma segunda camada de regras de negócio.
+
+## Persistência relacional
+
+Os DAOs executam SQL com PostgreSQL JDBC. `ConnectionFactory` obtém as configurações do ambiente e abre conexões quando os DAOs executam operações. Entidades de domínio são convertidas em linhas e vice-versa; chaves estrangeiras e restrições do schema também protegem os vínculos. Os dados persistidos incluem usuários, carteiras, snapshots, transações, criptomoedas, histórico de preços, movimentações fiat e favoritos.
+
+## Blockchain local
+
+`AnvilClient` envia chamadas JSON-RPC HTTP usando `HttpClient` e Gson para ler contas, saldos, blocos e recibos, além de submeter transações. `ConversorUnidades` converte valores entre ETH e Wei. `TransacaoService` valida a origem e o valor, verifica se o endereço de origem pertence à pool Anvil e coordena o envio e o registro local.
+
+Carteiras `CRIADA` são atribuídas a uma conta disponível da pool; carteiras `IMPORTADA` registram endereço fornecido pelo usuário. A aplicação não mantém chaves privadas: o Anvil só assina transações enviadas por suas contas desbloqueadas. Tipo e endereço não mudam após o cadastro; o apelido pode ser atualizado.
+
+A aplicação usa dois armazenamentos com papéis distintos: PostgreSQL guarda os registros da carteira e seu histórico local; Anvil mantém a blockchain local, saldos e recibos. Na distribuição portátil, o launcher guarda o cluster PostgreSQL e o estado/snapshot Anvil em diretórios da instalação do usuário e controla seu ciclo de vida.
+
+## Limites desta visão
+
+Este diagrama resume dependências observadas nos construtores e serviços atuais; não implica uso de padrões ou componentes que não estejam implementados. A tabela de pacotes é orientativa. Para nomes e conteúdo completos, consulte o código em `src/main/java/br/edu/ifpb/tatuwallet`.
