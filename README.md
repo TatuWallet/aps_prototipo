@@ -101,6 +101,20 @@ O diretório-base planejado contém `config/`, `data/postgres/`, `data/anvil/` e
 
 Os testes Surefire continuam isolados por configuração própria: `tatuwallet_test` e Anvil em `127.0.0.1:8546`, independentemente do modo de execução da aplicação.
 
+### 4.2 App-image Windows (Etapa H)
+
+A imagem Windows x64 é empacotada com JDK 21 LTS x64, `jlink` e `jpackage`. Isso não altera `maven.compiler.release=17`: o target Java 17 define a compatibilidade do bytecode, enquanto o JDK 21 gera o runtime e os launchers da distribuição. As versões de JavaFX e das demais dependências permanecem as declaradas no `pom.xml`.
+
+Com Maven e as dependências já disponíveis no cache local, execute na raiz do projeto:
+
+```powershell
+.\distribution\windows\packaging\build-app-image.ps1 -JdkPath 'C:\caminho\para\jdk-21'
+```
+
+Também é possível definir `TATUWALLET_PACKAGING_JDK` somente para a sessão atual e executar o script sem parâmetro. O script valida Windows x64, JDK 21, `jpackage`, `jlink`, Maven e artefatos em cache; usa Maven offline e não baixa ferramentas ou dependências. A saída fica em `target\distribution\TatuWallet\`, com o runtime compartilhado em `runtime\`, os JARs da aplicação e dependências em `app\`, e dois executáveis: `TatuWallet.exe` (gráfico) e `TatuWalletConsole.exe` (terminal). O script substitui somente uma app-image anterior que contenha o marcador de propriedade que ele próprio grava; preserva um destino sem esse marcador. Os arquivos temporários são removidos após geração bem-sucedida.
+
+Os launchers usam o runtime incluído na imagem e não precisam do Java do sistema em tempo de execução. Eles continuam lendo `TATUWALLET_MODE`, `DB_URL`, `DB_USER`, `DB_PASSWORD`, `ANVIL_URL` e `TATUWALLET_DATA_DIR` do ambiente; não há credenciais inseridas nos launchers. Esta app-image inclui o runtime Java, mas ainda depende de PostgreSQL e Anvil externos. A incorporação e o gerenciamento desses serviços ficam para as etapas seguintes; portanto, esta distribuição ainda não é completamente portátil. A Etapa H não gera instalador MSI/EXE nem ZIP.
+
 ## 5. Como rodar os testes
 
 ### 5.1 Ambientes de teste isolados
