@@ -143,6 +143,28 @@ class TransacaoServiceTest {
     }
 
     @Test
+    void deveConsultarPendentesDaCarteiraDestinatariaEReportarFalhas() {
+        Carteira origem = criarCarteira(CONTA_ANVIL_0);
+        Carteira destino = criarCarteira(CONTA_ANVIL_1, TipoCarteira.IMPORTADA);
+        var relacionada = inserirPendente(origem, hashInexistente());
+        var alheia = transacaoDAO.inserir(new Transacao(null, origem, CONTA_FORA_DA_POOL,
+                BigDecimal.ONE, hashInexistente(), StatusTransacao.PENDENTE, null));
+        List<String> consultadas = new ArrayList<>();
+        AnvilClient indisponivel = new AnvilClient("http://127.0.0.1:1") {
+            @Override public java.util.Optional<br.edu.ifpb.tatuwallet.blockchain.ReciboTransacao> obterRecibo(String hash) {
+                consultadas.add(hash);
+                throw new AnvilIndisponivelException("Indisponibilidade simulada para o teste.");
+            }
+        };
+        var filtrado = new TransacaoService(carteiraDAO, transacaoDAO, indisponivel);
+        assertEquals(new TransacaoService.ResultadoPendentes(0, 1, true),
+                filtrado.atualizarPendentes(List.of(destino)));
+        assertEquals(List.of(relacionada.getHash()), consultadas);
+        assertEquals(StatusTransacao.PENDENTE, transacaoDAO.buscarPorId(relacionada.getId()).orElseThrow().getStatus());
+        assertEquals(StatusTransacao.PENDENTE, transacaoDAO.buscarPorId(alheia.getId()).orElseThrow().getStatus());
+    }
+
+    @Test
     void deveEnviarTransacaoEPersistirComStatusConfirmado() throws SaldoInsuficienteException {
         exigirAnvil();
         Carteira origem = criarCarteira(CONTA_ANVIL_0);

@@ -1,0 +1,20 @@
+.transacoes-pagina { -fx-padding: 26; }
+.transacoes-pagina .card { -fx-padding: 19 20; }
+.transacoes-pagina .combo-box, .transacoes-pagina .text-field { -fx-min-height: 38; }
+.transacoes-pagina .transacoes-aviso {
+    -fx-padding: 8 10;
+    -fx-background-color: #342611;
+    -fx-background-radius: 9;
+    -fx-text-fill: tatu-atencao;
+}
+.transacoes-tabela .table-row-cell { -fx-cell-size: 46; }
+.transacoes-tabela .table-cell { -fx-alignment: center-left; }
+.transacoes-tabela .hash-celula { -fx-font-family: Monospaced; }
+.transacoes-tabela .estado-destino, .transacoes-detalhes .estado-destino {
+    -fx-background-color: derive(tatu-sucesso, -78%);
+    -fx-text-fill: tatu-sucesso;
+}
+.transacoes-tabela .estado-ambos, .transacoes-detalhes .estado-ambos {
+    -fx-background-color: derive(tatu-info, -86%);
+    -fx-text-fill: tatu-info;
+}

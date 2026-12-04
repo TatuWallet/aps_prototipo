@@ -38,7 +38,7 @@ final class Modal {
     static boolean confirmar(Window dono, String titulo, String subtitulo, Node conteudo,
                               String textoAcao, boolean destrutiva, double alturaMinimaConteudo) {
         boolean[] confirmado = {false};
-        exibir(dono, titulo, subtitulo, conteudo, textoAcao, destrutiva, alturaMinimaConteudo,
+        exibir(dono, titulo, subtitulo, conteudo, textoAcao, destrutiva, !destrutiva, alturaMinimaConteudo,
                 null, resposta -> {
                     confirmado[0] = true;
                     resposta.concluir();
@@ -58,11 +58,19 @@ final class Modal {
 
     static void formulario(Window dono, String titulo, String subtitulo, Node conteudo,
                            String textoAcao, boolean destrutiva, Button acaoAlternativa, Envio envio) {
-        exibir(dono, titulo, subtitulo, conteudo, textoAcao, destrutiva, 0, acaoAlternativa, envio);
+        exibir(dono, titulo, subtitulo, conteudo, textoAcao, destrutiva, !destrutiva, 0, acaoAlternativa, envio);
+    }
+
+    static void confirmarTransferencia(Window dono, Node conteudo, Envio envio) {
+        exibir(dono, "Confirmar transferência", null, conteudo, "Confirmar envio", false, false, 0, null, envio);
+    }
+
+    static void detalhes(Window dono, String titulo, Node conteudo, Button acaoAlternativa) {
+        exibir(dono, titulo, null, conteudo, null, false, true, 0, acaoAlternativa, null);
     }
 
     private static void exibir(Window dono, String titulo, String subtitulo, Node conteudo,
-                               String textoAcao, boolean destrutiva, double alturaMinimaConteudo,
+                               String textoAcao, boolean destrutiva, boolean aceitarEnter, double alturaMinimaConteudo,
                                Button acaoAlternativa, Envio envio) {
         Stage janela = new Stage(StageStyle.TRANSPARENT);
         janela.initModality(dono == null ? Modality.APPLICATION_MODAL : Modality.WINDOW_MODAL);
@@ -85,7 +93,7 @@ final class Modal {
         HBox cabecalho = new HBox(12, textos, fechar);
         cabecalho.setAlignment(Pos.TOP_RIGHT);
 
-        Button cancelar = new Button("Cancelar");
+        Button cancelar = new Button(textoAcao == null ? "Fechar" : "Cancelar");
         cancelar.setId("modal-cancelar");
         cancelar.getStyleClass().add("btn-secondary");
         cancelar.setCancelButton(true);
@@ -110,7 +118,7 @@ final class Modal {
         Button acao = new Button(textoAcao);
         acao.setId("modal-acao");
         acao.getStyleClass().add(destrutiva ? "btn-danger" : "btn-primary");
-        acao.setDefaultButton(!destrutiva);
+        acao.setDefaultButton(aceitarEnter);
         acao.setOnAction(evento -> {
             mensagem.setText("");
             ocupado.set(true);
@@ -122,7 +130,8 @@ final class Modal {
         cancelar.disableProperty().bind(ocupado);
         fechar.disableProperty().bind(ocupado);
 
-        HBox acoes = new HBox(10, cancelar, acao);
+        HBox acoes = new HBox(10, cancelar);
+        if (textoAcao != null) acoes.getChildren().add(acao);
         acoes.setAlignment(Pos.CENTER_RIGHT);
         if (acaoAlternativa != null) {
             acaoAlternativa.disableProperty().bind(ocupado);
@@ -168,7 +177,7 @@ final class Modal {
             if (evento.getCode() == KeyCode.ESCAPE) {
                 evento.consume();
                 if (!ocupado.get()) janela.close();
-            } else if (destrutiva && evento.getCode() == KeyCode.ENTER) {
+            } else if (!aceitarEnter && evento.getCode() == KeyCode.ENTER) {
                 evento.consume();
                 if (!ocupado.get() && (cancelar.isFocused() || fechar.isFocused())) {
                     janela.close();
