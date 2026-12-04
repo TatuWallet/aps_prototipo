@@ -53,11 +53,11 @@ public enum Pagina {
     ),
     COTACOES(
             "Criptomoedas",
-            "Registre preços das criptomoedas",
+            "Acompanhe seus ativos",
             "/fxml/CotacoesView.fxml",
             "UC-17 a UC-20",
-            "Manutenção manual de cotações, sem integração com API externa, conforme decisão do projeto.",
-            List.of("Inserir cotação", "Listar cotações", "Alterar cotação", "Remover cotação")
+            "Catálogo compartilhado de criptomoedas, cotações manuais e favoritos do perfil.",
+            List.of("Gerenciar criptomoedas", "Consultar cotações", "Gerenciar favoritos")
     ),
     MOVIMENTACOES_FIAT(
             "Movimentações Fiat",
@@ -68,9 +68,9 @@ public enum Pagina {
             List.of("Inserir movimentação", "Listar movimentações", "Alterar movimentação", "Remover movimentação")
     ),
     FAVORITOS(
-            "Favoritos",
-            "Acompanhe as criptomoedas de interesse",
-            "/fxml/FavoritosView.fxml",
+            "Criptomoedas",
+            "Acompanhe seus ativos",
+            "/fxml/CotacoesView.fxml",
             "UC-25 a UC-28",
             "Gestão de criptomoedas favoritas por usuário, com visualização da última cotação registrada.",
             List.of("Inserir favorito", "Listar favoritos", "Alterar favorito", "Remover favorito")

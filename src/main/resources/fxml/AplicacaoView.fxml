@@ -26,8 +26,6 @@
                     <Button fx:id="botaoCotacoes" text="Criptomoedas" styleClass="nav-botao" maxWidth="Infinity"/>
                     <Button fx:id="botaoMovimentacoes" text="Movimentações Fiat" styleClass="nav-botao"
                             maxWidth="Infinity" wrapText="true"/>
-                    <Separator/>
-                    <Button fx:id="botaoFavoritos" text="Favoritos" styleClass="nav-botao" maxWidth="Infinity"/>
                     <Region VBox.vgrow="ALWAYS"/>
                     <VBox spacing="6" styleClass="sidebar-rodape">
                         <HBox spacing="8" alignment="CENTER_LEFT">
@@ -63,7 +61,7 @@
                             <graphic>
                                 <HBox spacing="9" alignment="CENTER_LEFT">
                                     <Label fx:id="avatarUsuario" styleClass="perfil-avatar"/>
-                                    <VBox spacing="2" alignment="CENTER_LEFT" maxWidth="190" minWidth="0">
+                                    <VBox fx:id="identificacaoUsuario" spacing="2" alignment="CENTER_LEFT" maxWidth="190" minWidth="0">
                                         <Label fx:id="nomeUsuario" styleClass="perfil-nome"/>
                                         <Label fx:id="emailUsuario" styleClass="perfil-email"/>
                                     </VBox>

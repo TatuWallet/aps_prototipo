@@ -11,7 +11,7 @@ import java.util.Locale;
 import java.util.Objects;
 
 /**
- * Serviço de apoio para consulta de criptomoedas.
+ * Serviço de consulta e manutenção do catálogo de criptomoedas.
  */
 public class CriptomoedaService {
 
@@ -26,6 +26,22 @@ public class CriptomoedaService {
     }
 
     public Criptomoeda cadastrar(String simbolo, String nome) {
+        return criptomoedaDAO.inserir(validar(null, simbolo, nome));
+    }
+
+    public Criptomoeda alterar(Long id, String simbolo, String nome) {
+        buscarPorId(id);
+        Criptomoeda moeda = validar(id, simbolo, nome);
+        criptomoedaDAO.atualizar(moeda);
+        return moeda;
+    }
+
+    public void remover(Long id) {
+        buscarPorId(id);
+        criptomoedaDAO.remover(id);
+    }
+
+    private Criptomoeda validar(Long id, String simbolo, String nome) {
         String codigo = simbolo == null ? "" : simbolo.strip().toUpperCase(Locale.ROOT);
         String descricao = nome == null ? "" : nome.strip();
         if (codigo.isEmpty() || codigo.codePointCount(0, codigo.length()) > 20) {
@@ -34,10 +50,10 @@ public class CriptomoedaService {
         if (descricao.isEmpty() || descricao.codePointCount(0, descricao.length()) > 100) {
             throw new ValidacaoException("Informe um nome com até 100 caracteres.");
         }
-        if (criptomoedaDAO.buscarPorSimbolo(codigo).isPresent()) {
+        if (criptomoedaDAO.buscarPorSimbolo(codigo).filter(moeda -> !Objects.equals(moeda.getId(), id)).isPresent()) {
             throw new RegistroDuplicadoException("Símbolo já cadastrado.");
         }
-        return criptomoedaDAO.inserir(new Criptomoeda(null, codigo, descricao));
+        return new Criptomoeda(id, codigo, descricao);
     }
 
     public Criptomoeda buscarPorId(Long id) {

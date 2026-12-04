@@ -190,7 +190,8 @@ class CarteirasFluxoTest {
             aguardar("saldo atualizado no Dashboard", () -> "Consolidado".equals(texto("situacaoSaldo")));
             fx(() -> {
                 assertNull(raiz.lookup("#botaoSaldos"));
-                assertNotNull(botaoId("botaoFavoritos"));
+                assertNull(raiz.lookup("#botaoFavoritos"));
+                assertNotNull(botaoId("botaoCotacoes"));
                 app.navegar(Pagina.SALDOS);
                 return null;
             });

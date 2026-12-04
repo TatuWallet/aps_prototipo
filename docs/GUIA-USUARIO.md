@@ -45,9 +45,9 @@ O tipo e o endereço são definidos no cadastro; o apelido pode ser alterado. En
 - **Enviar ETH**: selecione uma carteira `CRIADA`, informe endereço destinatário e valor positivo, e confirme. Uma transação confirmada não pode ser revertida. Use exclusivamente endereços e saldo da rede local fictícia.
 - **Receber ETH**: informe o endereço de uma carteira para receber de outra conta da pool Anvil ou de uma carteira `CRIADA`.
 - **Histórico**: consulte as transações locais associadas às carteiras. O histórico combina registros do PostgreSQL e dados de recibo do Anvil.
-- **Cotações**: cadastre preços manualmente; não existe consulta a uma API externa de cotação.
+- **Criptomoedas**. Na interface gráfica, busque uma moeda por nome ou símbolo, abra seus detalhes e registre cotações manualmente. Consulte o gráfico e o histórico da moeda ou abra **Histórico de cotações** no catálogo para consultar por moeda e período. O catálogo e as cotações são compartilhados entre os perfis. No terminal, use o menu **Cotações**.
 - **Movimentações fiat**: registre entradas e saídas em moeda fiduciária como anotações da demonstração. Elas não movimentam dinheiro.
-- **Favoritos**: associe criptomoedas disponíveis ao usuário selecionado.
+- **Favoritos**. Na interface gráfica, use a estrela em Criptomoedas ou no Dashboard e selecione **Favoritas** para ver só as moedas do perfil ativo. Para trocar a moeda associada a um favorito, abra os detalhes da moeda favoritada e use **Trocar moeda favorita**. No terminal, use o menu **Favoritos**.
 
 Os recursos disponíveis e seus filtros podem variar entre tela e terminal. Ambos usam o mesmo backend e os mesmos dados.
 

@@ -2,8 +2,6 @@ package br.edu.ifpb.tatuwallet.ui;
 
 import br.edu.ifpb.tatuwallet.exception.AnvilIndisponivelException;
 import br.edu.ifpb.tatuwallet.exception.PersistenciaException;
-import br.edu.ifpb.tatuwallet.exception.RegistroDuplicadoException;
-import br.edu.ifpb.tatuwallet.exception.ValidacaoException;
 import br.edu.ifpb.tatuwallet.model.Carteira;
 import br.edu.ifpb.tatuwallet.model.Criptomoeda;
 import br.edu.ifpb.tatuwallet.model.Usuario;
@@ -18,7 +16,6 @@ import javafx.scene.control.ContentDisplay;
 import javafx.scene.control.Label;
 import javafx.scene.control.ProgressIndicator;
 import javafx.scene.control.ScrollPane;
-import javafx.scene.control.TextField;
 import javafx.scene.control.Tooltip;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.FlowPane;
@@ -33,24 +30,16 @@ import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.concurrent.Callable;
 import java.util.concurrent.Executor;
-import java.util.concurrent.Executors;
 import java.util.function.Consumer;
 import java.util.function.Function;
-import java.util.stream.Collectors;
 
 public class DashboardController implements TelaController {
     private static final Locale PT_BR = Locale.forLanguageTag("pt-BR");
     private static final DateTimeFormatter HORA = DateTimeFormatter.ofPattern("HH:mm");
     private static final PseudoClass PARCIAL = PseudoClass.getPseudoClass("parcial");
-    private static final PseudoClass FAVORITADO = PseudoClass.getPseudoClass("favoritado");
     private static final PseudoClass EMPILHADO = PseudoClass.getPseudoClass("empilhado");
-
-    // Uma nova visita ao painel lê as moedas após as escritas já iniciadas.
-    private static final Executor PERSISTENCIA_MOEDAS =
-            Executors.newSingleThreadExecutor(acao -> thread(acao, "dashboard-moedas"));
 
     @FXML private ScrollPane rolagem;
     @FXML private BorderPane painelSaldo;
@@ -199,8 +188,9 @@ public class DashboardController implements TelaController {
         avisoMoedas.setText("Carregando criptomoedas e cotações...");
 
         Long usuarioId = perfil.getId();
-        consultaMoedas = executar(PERSISTENCIA_MOEDAS, () -> consultarMoedas(usuarioId),
+        consultaMoedas = MoedasUi.executar(() -> MoedasUi.consultar(contexto, usuarioId),
                 moedas -> {
+                    if (!painelAtivo()) return;
                     finalizarMoedas();
                     grade.getChildren().setAll(moedas.stream().map(this::criarCard).toList());
                     mostrar(grade, !moedas.isEmpty());
@@ -209,6 +199,7 @@ public class DashboardController implements TelaController {
                     avisoMoedas.setText("Nenhuma criptomoeda cadastrada.");
                 },
                 erro -> {
+                    if (!painelAtivo()) return;
                     finalizarMoedas();
                     grade.getChildren().clear();
                     avisoMoedas.setText("Não foi possível carregar criptomoedas, cotações e favoritos do PostgreSQL.");
@@ -222,38 +213,18 @@ public class DashboardController implements TelaController {
         mostrar(progressoMoedas, false);
     }
 
-    private List<Moeda> consultarMoedas(Long usuarioId) {
-        List<Criptomoeda> moedas = contexto.getCriptomoedaService().listar();
-        if (moedas.isEmpty()) return List.of();
-        Map<Long, BigDecimal> cotacoes = contexto.getCotacaoService().listarUltimasPorCriptomoeda().stream()
-                .collect(Collectors.toMap(cotacao -> cotacao.getCriptomoeda().getId(), cotacao -> cotacao.getPreco()));
-        Map<Long, Long> favoritos = contexto.getFavoritoService().listarRegistrosPorUsuario(usuarioId).stream()
-                .collect(Collectors.toMap(favorito -> favorito.getCriptomoeda().getId(), favorito -> favorito.getId()));
-        return moedas.stream().map(moeda -> new Moeda(moeda, cotacoes.get(moeda.getId()),
-                favoritos.get(moeda.getId()))).toList();
-    }
-
-    private StackPane criarCard(Moeda moeda) {
+    private StackPane criarCard(MoedasUi.Moeda moeda) {
         Criptomoeda cripto = moeda.cripto();
         String simbolo = cripto.getSimbolo();
-        Label avatar = new Label(simbolo.substring(0, simbolo.offsetByCodePoints(0,
-                Math.min(2, simbolo.codePointCount(0, simbolo.length())))));
-        int cor = switch (simbolo.toUpperCase(Locale.ROOT)) {
-            case "ETH" -> 0;
-            case "BTC" -> 1;
-            case "USDC", "USDT" -> 2;
-            case "SOL" -> 3;
-            default -> Math.floorMod(simbolo.hashCode(), 4);
-        };
-        avatar.getStyleClass().addAll("dashboard-avatar", "dashboard-avatar-" + cor);
+        Label avatar = MoedasUi.avatar(simbolo);
         Label codigo = Modal.rotulo(simbolo, "card-titulo");
         Label nome = Modal.rotulo(cripto.getNome(), "card-descricao");
         HBox identificacao = new HBox(7, codigo, nome);
         identificacao.setAlignment(Pos.BASELINE_LEFT);
-        String preco = moeda.preco() == null ? "Sem cotação registrada"
-                : NumberFormat.getCurrencyInstance(PT_BR).format(moeda.preco());
+        String preco = moeda.cotacao() == null ? "Sem cotação registrada"
+                : NumberFormat.getCurrencyInstance(PT_BR).format(moeda.cotacao().getPreco());
         Label cotacao = Modal.rotulo(preco, "dashboard-cotacao");
-        if (moeda.preco() == null) cotacao.getStyleClass().add("card-descricao");
+        if (moeda.cotacao() == null) cotacao.getStyleClass().add("card-descricao");
         VBox informacoes = new VBox(12, avatar, identificacao, cotacao);
         informacoes.setFillWidth(true);
         VBox.setMargin(identificacao, new Insets(9, 0, 0, 0));
@@ -270,7 +241,7 @@ public class DashboardController implements TelaController {
         estrela.getStyleClass().add("dashboard-favorito");
         StackPane.setAlignment(estrela, Pos.TOP_RIGHT);
         StackPane.setMargin(estrela, new Insets(16, 16, 0, 0));
-        configurarEstrela(estrela, cripto, moeda.favoritoId());
+        configurarEstrela(estrela, moeda);
 
         StackPane card = new StackPane(detalhes, estrela);
         card.getStyleClass().add("dashboard-moeda");
@@ -279,28 +250,19 @@ public class DashboardController implements TelaController {
         return card;
     }
 
-    private void configurarEstrela(Button estrela, Criptomoeda cripto, Long favoritoId) {
-        boolean favoritada = favoritoId != null;
-        String acao = (favoritada ? "Remover dos favoritos: " : "Adicionar aos favoritos: ") + cripto.getSimbolo();
-        estrela.pseudoClassStateChanged(FAVORITADO, favoritada);
-        estrela.setAccessibleText(acao);
-        estrela.getTooltip().setText(acao);
-        estrela.setOnAction(evento -> alternarFavorito(estrela, cripto, favoritoId));
+    private void configurarEstrela(Button estrela, MoedasUi.Moeda moeda) {
+        MoedasUi.configurarEstrela(estrela, moeda.cripto(), moeda.favoritoId(), () -> alternarFavorito(estrela, moeda));
     }
 
-    private void alternarFavorito(Button estrela, Criptomoeda cripto, Long favoritoId) {
+    private void alternarFavorito(Button estrela, MoedasUi.Moeda moeda) {
         Long usuarioId = perfil.getId();
         estrela.setDisable(true);
-        executar(PERSISTENCIA_MOEDAS, () -> {
-            if (favoritoId == null) {
-                return contexto.getFavoritoService().inserir(usuarioId, cripto.getId()).getId();
-            }
-            contexto.getFavoritoService().remover(favoritoId);
-            return null;
-        }, id -> {
-            configurarEstrela(estrela, cripto, id);
+        MoedasUi.executar(() -> MoedasUi.alternarFavorito(contexto, usuarioId, moeda), id -> {
+            if (!painelAtivo()) return;
+            configurarEstrela(estrela, new MoedasUi.Moeda(moeda.cripto(), moeda.cotacao(), id));
             estrela.setDisable(false);
         }, erro -> {
+            if (!painelAtivo()) return;
             estrela.setDisable(false);
             notificar(Notificacoes.Tipo.ERRO, "Favorito não atualizado",
                     "Não foi possível salvar a alteração. As estrelas serão recarregadas.");
@@ -310,36 +272,9 @@ public class DashboardController implements TelaController {
 
     @FXML
     private void cadastrarMoeda() {
-        TextField simbolo = new TextField();
-        TextField nome = new TextField();
-        Label mensagem = Modal.rotulo("", "texto-erro");
-        mostrar(mensagem, false);
-        Label rotuloSimbolo = new Label("Símbolo");
-        rotuloSimbolo.setLabelFor(simbolo);
-        Label rotuloNome = new Label("Nome");
-        rotuloNome.setLabelFor(nome);
-        VBox formulario = new VBox(8, rotuloSimbolo, simbolo, rotuloNome, nome, mensagem);
-        salvarMoeda(formulario, simbolo, nome, mensagem);
-    }
-
-    private void salvarMoeda(VBox formulario, TextField simbolo, TextField nome, Label mensagem) {
-        if (!Modal.confirmar(rolagem.getScene().getWindow(), "Nova criptomoeda", null,
-                formulario, "Cadastrar", false)) return;
-        String codigo = simbolo.getText();
-        String descricao = nome.getText();
-        novaMoeda.setDisable(true);
-        executar(PERSISTENCIA_MOEDAS, () -> contexto.getCriptomoedaService().cadastrar(codigo, descricao), moeda -> {
+        MoedasUi.formulario(rolagem.getScene().getWindow(), contexto, null, this::painelAtivo, moeda -> {
             notificar(Notificacoes.Tipo.SUCESSO, "Criptomoeda cadastrada", moeda.getSimbolo());
             carregarMoedas();
-        }, erro -> {
-            novaMoeda.setDisable(false);
-            mensagem.setText(erro instanceof ValidacaoException || erro instanceof RegistroDuplicadoException
-                    ? erro.getMessage() : "Não foi possível cadastrar a criptomoeda no PostgreSQL.");
-            mostrar(mensagem, true);
-            // O modal usa showAndWait, que precisa ser chamado fora do processamento do evento do Task.
-            javafx.application.Platform.runLater(() -> {
-                if (painelAtivo()) salvarMoeda(formulario, simbolo, nome, mensagem);
-            });
         });
     }
 
@@ -407,5 +342,4 @@ public class DashboardController implements TelaController {
     }
 
     record SaldoPortfolio(BigDecimal total, int carteiras, int consultadas, boolean anvilIndisponivel) {}
-    private record Moeda(Criptomoeda cripto, BigDecimal preco, Long favoritoId) {}
 }

@@ -12,6 +12,8 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Set;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -33,14 +35,13 @@ class UiRecursosTest {
             "/fxml/SaldosView.fxml",
             "/fxml/TransacoesView.fxml",
             "/fxml/CotacoesView.fxml",
-            "/fxml/MovimentacoesFiatView.fxml",
-            "/fxml/FavoritosView.fxml"
+            "/fxml/MovimentacoesFiatView.fxml"
     );
 
     private static final List<String> TELAS_COM_CONTROLLERS = List.of(
             "/fxml/AplicacaoView.fxml", "/fxml/LoginView.fxml", "/fxml/DashboardView.fxml", "/fxml/UsuariosView.fxml",
             "/fxml/CarteirasView.fxml", "/fxml/SaldosView.fxml", "/fxml/TransacoesView.fxml",
-            "/fxml/CotacoesView.fxml", "/fxml/MovimentacoesFiatView.fxml", "/fxml/FavoritosView.fxml",
+            "/fxml/CotacoesView.fxml", "/fxml/MovimentacoesFiatView.fxml",
             "/fxml/PlaceholderView.fxml"
     );
 
@@ -113,7 +114,7 @@ class UiRecursosTest {
         DocumentBuilderFactory fabrica = DocumentBuilderFactory.newInstance();
         fabrica.setNamespaceAware(true);
         for (String caminho : List.of("/fxml/SaldosView.fxml", "/fxml/TransacoesView.fxml",
-                "/fxml/CotacoesView.fxml", "/fxml/MovimentacoesFiatView.fxml")) {
+                "/fxml/MovimentacoesFiatView.fxml")) {
             try (InputStream entrada = getClass().getResourceAsStream(caminho)) {
                 Document documento = fabrica.newDocumentBuilder().parse(entrada);
                 NodeList tabelas = documento.getElementsByTagName("TableView");
@@ -156,10 +157,9 @@ class UiRecursosTest {
     }
 
     @Test
-    void favoritosDeveUsarTelaRealEControllerRegistrado() {
-        assertTrue(Pagina.FAVORITOS.getRecursoFxml().endsWith("FavoritosView.fxml"));
-        assertTrue(FavoritosController.class.getName().equals(
-                "br.edu.ifpb.tatuwallet.ui.FavoritosController"));
+    void favoritosDeveUsarCatalogoSemItemSeparadoNaSidebar() throws Exception {
+        assertEquals(Pagina.COTACOES.getRecursoFxml(), Pagina.FAVORITOS.getRecursoFxml());
+        assertFalse(ler("/fxml/AplicacaoView.fxml").contains("text=\"Favoritos\""));
     }
 
     @Test void telaDeAcessoDeveSerInicialEAreasDeUsuarioNaoExporSeletoresTecnicos() throws Exception {
@@ -168,7 +168,7 @@ class UiRecursosTest {
         assertTrue(login.contains("fx:controller=\"br.edu.ifpb.tatuwallet.ui.LoginController\""));
         assertTrue(login.contains("tatu-wallet-banner.png"));
         for (String caminho : List.of("/fxml/CarteirasView.fxml", "/fxml/SaldosView.fxml",
-                "/fxml/TransacoesView.fxml", "/fxml/MovimentacoesFiatView.fxml", "/fxml/FavoritosView.fxml")) {
+                "/fxml/TransacoesView.fxml", "/fxml/MovimentacoesFiatView.fxml", "/fxml/CotacoesView.fxml")) {
             String conteudo = ler(caminho);
             assertTrue(!conteudo.contains("text=\"ID\""), caminho + " não deve expor ID técnico");
             assertTrue(!conteudo.contains("fx:id=\"seletorUsuario\""), caminho + " não deve escolher outro usuário");

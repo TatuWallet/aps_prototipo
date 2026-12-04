@@ -1,0 +1,29 @@
+.cripto-margens { -fx-padding: 26; }
+.cripto-filtro:selected {
+    -fx-background-color: tatu-selecao;
+    -fx-border-color: tatu-borda-ativa;
+    -fx-text-fill: tatu-lilas;
+}
+.cripto-filtro:focused { -fx-border-color: tatu-lilas; }
+.cripto-card-nome { -fx-font-size: 12px; -fx-text-fill: tatu-suave; }
+.cripto-identidade { -fx-font-size: 24px; -fx-font-family: "Inter SemiBold"; }
+.cripto-preco { -fx-font-size: 31px; -fx-font-family: "Inter SemiBold"; }
+.cripto-ultima {
+    -fx-background-color: linear-gradient(to bottom right, tatu-roxo, tatu-card 78%);
+    -fx-padding: 22;
+}
+.cripto-chart { -fx-padding: 4 0 0; }
+.cripto-chart .chart-plot-background { -fx-background-color: transparent; }
+.cripto-chart .chart-horizontal-grid-lines, .cripto-chart .chart-vertical-grid-lines {
+    -fx-stroke: tatu-borda;
+    -fx-stroke-dash-array: 4 4;
+}
+.cripto-chart .chart-series-line { -fx-stroke: tatu-primaria-hover; -fx-stroke-width: 2.5px; }
+.cripto-chart .chart-line-symbol {
+    -fx-background-color: tatu-primaria-hover, tatu-card;
+    -fx-background-insets: 0, 2;
+    -fx-padding: 4;
+}
+.cripto-chart .axis { -fx-tick-label-fill: tatu-suave; }
+.cripto-chart .axis-label { -fx-text-fill: tatu-suave; }
+.cripto-chart .axis-tick-mark, .cripto-chart .axis-minor-tick-mark { -fx-stroke: tatu-borda; }

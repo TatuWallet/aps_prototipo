@@ -30,16 +30,18 @@ import java.util.function.Consumer;
 /** Coordena a seleção de perfil local, a navegação e o estado das conexões. */
 public class AplicacaoController {
     private static final PseudoClass PAGINA_ATIVA = PseudoClass.getPseudoClass("pagina-ativa");
+    private static final double LARGURA_CABECALHO_COMPLETO_CRIPTOMOEDAS = 850;
 
     @FXML private ScrollPane acesso;
     @FXML private BorderPane estruturaInterna;
     @FXML private StackPane areaConteudo;
     @FXML private VBox areaNotificacoes;
     @FXML private HBox acoesCabecalho;
+    @FXML private VBox identificacaoUsuario;
     @FXML private Label tituloPagina, subtituloPagina;
     @FXML private Label avatarUsuario, nomeUsuario, emailUsuario;
     @FXML private Button botaoDashboard, botaoUsuarios, botaoCarteiras,
-            botaoTransacoes, botaoCotacoes, botaoMovimentacoes, botaoFavoritos;
+            botaoTransacoes, botaoCotacoes, botaoMovimentacoes;
     @FXML private Region pontoBanco, pontoAnvil;
     @FXML private Label rotuloBanco, rotuloAnvil, detalheAnvil;
     @FXML private Button botaoVerificarConexoes;
@@ -47,6 +49,7 @@ public class AplicacaoController {
     private ContextoAplicacao contexto = new ContextoAplicacao(ConfiguracaoAplicacao.carregar());
     private final Map<Pagina, Button> botoesNavegacao = new EnumMap<>(Pagina.class);
     private Pagina paginaAtual;
+    private CotacoesController criptomoedas;
     private Task<Boolean> verificacaoAnvil, verificacaoBanco;
     private Notificacoes notificacoes;
     private LoginController login;
@@ -60,12 +63,12 @@ public class AplicacaoController {
         vincular(Pagina.TRANSACOES, botaoTransacoes, Icone.TRANSACOES);
         vincular(Pagina.COTACOES, botaoCotacoes, Icone.MOEDAS);
         vincular(Pagina.MOVIMENTACOES_FIAT, botaoMovimentacoes, Icone.FIAT);
-        vincular(Pagina.FAVORITOS, botaoFavoritos, Icone.FAVORITAR);
         botoesNavegacao.put(Pagina.USUARIOS, botaoUsuarios);
         botaoUsuarios.setOnAction(evento -> navegar(Pagina.USUARIOS));
         botaoVerificarConexoes.setGraphic(Icone.ATUALIZAR.criar());
         botaoVerificarConexoes.setTooltip(new Tooltip("Verificar Anvil e PostgreSQL"));
         notificacoes = new Notificacoes(areaNotificacoes);
+        areaConteudo.widthProperty().addListener((prop, antes, depois) -> ajustarIdentificacaoUsuario());
         exibirAcesso();
     }
 
@@ -94,6 +97,7 @@ public class AplicacaoController {
         areaConteudo.getChildren().clear();
         definirAcoesCabecalho();
         paginaAtual = null;
+        criptomoedas = null;
         exibirAcesso();
     }
 
@@ -159,10 +163,22 @@ public class AplicacaoController {
     }
 
     public void navegar(Pagina pagina) {
+        if (pagina == Pagina.COTACOES && criptomoedas != null) {
+            criptomoedas.voltar();
+            return;
+        }
         navegar(pagina, tela -> {});
     }
 
     void navegar(Pagina pagina, Consumer<TelaController> preparar) {
+        if (pagina == Pagina.FAVORITOS) {
+            if (criptomoedas != null) criptomoedas.mostrarFavoritas();
+            else navegar(Pagina.COTACOES, tela -> {
+                ((CotacoesController) tela).mostrarFavoritas();
+                preparar.accept(tela);
+            });
+            return;
+        }
         if (pagina == Pagina.SALDOS) {
             navegar(Pagina.CARTEIRAS, preparar);
             return;
@@ -171,6 +187,7 @@ public class AplicacaoController {
             return;
         }
         definirAcoesCabecalho();
+        criptomoedas = null;
         try {
             FXMLLoader carregador = new FXMLLoader(getClass().getResource(pagina.getRecursoFxml()));
             Parent raiz = carregador.load();
@@ -179,6 +196,7 @@ public class AplicacaoController {
                 placeholder.configurar(pagina);
             }
             if (carregador.getController() instanceof TelaController tela) {
+                if (tela instanceof CotacoesController catalogo) criptomoedas = catalogo;
                 tela.setAplicacao(this);
                 preparar.accept(tela);
                 tela.aoAbrir();
@@ -196,7 +214,15 @@ public class AplicacaoController {
         tituloPagina.setText(pagina.getTitulo());
         subtituloPagina.setText(pagina.getSubtitulo());
         paginaAtual = pagina;
+        ajustarIdentificacaoUsuario();
         botoesNavegacao.forEach((destino, botao) -> botao.pseudoClassStateChanged(PAGINA_ATIVA, destino == pagina));
+    }
+
+    private void ajustarIdentificacaoUsuario() {
+        boolean mostrar = paginaAtual != Pagina.COTACOES
+                || areaConteudo.getWidth() >= LARGURA_CABECALHO_COMPLETO_CRIPTOMOEDAS;
+        identificacaoUsuario.setManaged(mostrar);
+        identificacaoUsuario.setVisible(mostrar);
     }
 
     void definirAcoesCabecalho(Node... acoes) {
