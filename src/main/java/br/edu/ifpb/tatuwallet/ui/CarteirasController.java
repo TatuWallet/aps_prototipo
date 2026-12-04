@@ -43,6 +43,7 @@ public class CarteirasController implements TelaController {
                 d.getValue().getUsuario() != null ? d.getValue().getUsuario().getNome() : "-"));
         colunaEndereco.setCellValueFactory(d -> new ReadOnlyObjectWrapper<>(d.getValue().getEndereco()));
         colunaTipo.setCellValueFactory(d -> new ReadOnlyObjectWrapper<>(d.getValue().getTipo()));
+        Indicadores.usarEm(colunaTipo);
         colunaApelido.setCellValueFactory(d -> new ReadOnlyObjectWrapper<>(d.getValue().getApelido()));
         colunaEndereco.setCellFactory(c -> criarCelulaEndereco());
         colunaAcoes.setCellFactory(c -> criarAcoes());
@@ -224,7 +225,7 @@ public class CarteirasController implements TelaController {
             String aviso = "A carteira " + carteira.getEndereco() + " será removida.\n\nVínculos existentes: "
                     + vinculos.snapshots() + " snapshot(s) e " + vinculos.transacoes() + " transação(ões).\n"
                     + "Os registros vinculados também serão removidos. Deseja continuar?";
-            if (!Dialogos.confirmar(janela(), "Remover carteira", aviso)) {
+            if (!Dialogos.confirmarRemocao(janela(), "Remover carteira", aviso)) {
                 removendo = false;
                 atualizarEstadoBotoes();
                 status("Exclusão cancelada.", "texto-mudo");
@@ -261,11 +262,11 @@ public class CarteirasController implements TelaController {
     private TableCell<Carteira, String> criarCelulaEndereco() {
         return new TableCell<>() {
             private final Label texto = new Label();
-            private final Button copiar = new Button("Copiar");
+            private final Button copiar = Icone.COPIAR.botao("Copiar endereço");
             private final HBox caixa = new HBox(6, texto, copiar);
             {
                 texto.setMaxWidth(170);
-                texto.setStyle("-fx-text-overrun: ellipsis;");
+                texto.getStyleClass().add("monoespacado");
                 copiar.setOnAction(e -> {
                     Carteira carteira = getTableView().getItems().get(getIndex());
                     copiarParaAreaDeTransferencia(carteira.getEndereco());
@@ -311,7 +312,13 @@ public class CarteirasController implements TelaController {
     private void copiarParaAreaDeTransferencia(String texto) {
         ClipboardContent conteudo = new ClipboardContent();
         conteudo.putString(texto);
-        Clipboard.getSystemClipboard().setContent(conteudo);
+        boolean copiado = Clipboard.getSystemClipboard().setContent(conteudo);
+        if (aplicacao != null) {
+            aplicacao.notificacoes().mostrar(copiado ? Notificacoes.Tipo.SUCESSO : Notificacoes.Tipo.ERRO,
+                    copiado ? "Endereço copiado" : "Falha ao copiar",
+                    copiado ? "O endereço completo está na área de transferência."
+                            : "Tente copiar o endereço novamente.");
+        }
     }
 
     private void atualizarEstadoBotoes() {

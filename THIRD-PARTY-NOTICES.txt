@@ -24,3 +24,14 @@ O SBOM não é substituído por uma lista resumida neste arquivo.
 
 Nenhum binário Anvil, chave privada, mnemonic, estado blockchain ou artefato
 gerado de validação deve ser versionado no Git.
+
+INTER
+Inter v4.1, de Rasmus Andersson. Os quatro arquivos OTF são distribuídos sob
+SIL Open Font License 1.1. A licença está em src/main/resources/fonts/OFL-Inter.txt.
+https://github.com/rsms/inter/releases/tag/v4.1
+
+LUCIDE
+Os SVGs de Lucide v1.87.0 são distribuídos conforme o aviso ISC e o aviso
+MIT aplicável aos ícones derivados de Feather. Ambos constam em
+src/main/resources/icons/LICENSE-Lucide.txt.
+https://github.com/lucide-icons/lucide/tree/1.87.0

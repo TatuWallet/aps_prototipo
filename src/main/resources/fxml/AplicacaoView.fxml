@@ -1,87 +1,83 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.scene.layout.*?>
 
-<?import javafx.scene.control.Button?>
-<?import javafx.scene.control.Label?>
-<?import javafx.scene.image.Image?>
-<?import javafx.scene.image.ImageView?>
-<?import javafx.scene.layout.BorderPane?>
-<?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.Region?>
-<?import javafx.scene.layout.StackPane?>
-<?import javafx.scene.layout.VBox?>
-
-<BorderPane xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="br.edu.ifpb.tatuwallet.ui.AplicacaoController"
-            styleClass="raiz" stylesheets="@../css/tatu-wallet.css">
-
-    <left>
-        <VBox prefWidth="258.0" spacing="6.0" styleClass="sidebar">
-            <HBox alignment="CENTER_LEFT" spacing="12.0" styleClass="marca">
-                <ImageView fitHeight="46.0" preserveRatio="true" smooth="true" styleClass="marca-icone">
-                    <image>
-                        <Image url="@../images/tatu-wallet-icon.png"/>
-                    </image>
-                </ImageView>
-                <VBox spacing="2.0">
-                    <Label styleClass="marca-titulo" text="Tatu Wallet"/>
-                    <Label styleClass="marca-subtitulo" text="Carteira Ethereum"/>
+<StackPane xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="br.edu.ifpb.tatuwallet.ui.AplicacaoController"
+           styleClass="raiz" stylesheets="@../css/tatu-wallet.css">
+    <ScrollPane fx:id="acesso" fitToWidth="true" fitToHeight="true"/>
+    <BorderPane fx:id="estruturaInterna" visible="false" managed="false">
+        <left>
+            <ScrollPane styleClass="sidebar" prefWidth="240" fitToWidth="true" fitToHeight="true" hbarPolicy="NEVER">
+                <VBox spacing="6" styleClass="sidebar-conteudo">
+                    <HBox styleClass="marca" alignment="CENTER_LEFT" spacing="10">
+                        <ImageView fitWidth="48" fitHeight="52" preserveRatio="true" smooth="true">
+                            <image><Image url="@../images/tatu-wallet-icon.png"/></image>
+                        </ImageView>
+                        <VBox spacing="3">
+                            <Label text="Tatu Wallet" styleClass="marca-titulo"/>
+                            <Label text="CARTEIRA ETHEREUM" styleClass="marca-subtitulo"/>
+                        </VBox>
+                    </HBox>
+                    <Button fx:id="botaoDashboard" text="Início" styleClass="nav-botao" maxWidth="Infinity"/>
+                    <Button fx:id="botaoCarteiras" text="Carteiras" styleClass="nav-botao" maxWidth="Infinity"/>
+                    <Button fx:id="botaoTransacoes" text="Transações" styleClass="nav-botao" maxWidth="Infinity"/>
+                    <Button fx:id="botaoCotacoes" text="Criptomoedas" styleClass="nav-botao" maxWidth="Infinity"/>
+                    <Button fx:id="botaoMovimentacoes" text="Movimentações Fiat" styleClass="nav-botao"
+                            maxWidth="Infinity" wrapText="true"/>
+                    <Separator/>
+                    <Button fx:id="botaoSaldos" text="Saldos" styleClass="nav-botao" maxWidth="Infinity"/>
+                    <Button fx:id="botaoFavoritos" text="Favoritos" styleClass="nav-botao" maxWidth="Infinity"/>
+                    <Region VBox.vgrow="ALWAYS"/>
+                    <VBox spacing="6" styleClass="sidebar-rodape">
+                        <HBox spacing="8" alignment="CENTER_LEFT">
+                            <VBox spacing="3" HBox.hgrow="ALWAYS">
+                                <Label text="Rede local" styleClass="rodape-titulo"/>
+                                <HBox spacing="6" alignment="CENTER_LEFT">
+                                    <Region fx:id="pontoAnvil" styleClass="indicador"/>
+                                    <Label fx:id="rotuloAnvil" text="Verificando" styleClass="status-texto"/>
+                                </HBox>
+                            </VBox>
+                            <Button fx:id="botaoVerificarConexoes" styleClass="btn-icone"
+                                    onAction="#aoVerificarConexoes" accessibleText="Verificar conexões"/>
+                        </HBox>
+                        <Label fx:id="detalheAnvil" styleClass="status-detalhe" wrapText="true"/>
+                        <HBox spacing="6" alignment="CENTER_LEFT">
+                            <Region fx:id="pontoBanco" styleClass="indicador"/>
+                            <Label fx:id="rotuloBanco" text="PostgreSQL · Verificando" styleClass="status-detalhe"/>
+                        </HBox>
+                    </VBox>
                 </VBox>
-            </HBox>
-
-            <Label styleClass="sidebar-rotulo" text="MENU"/>
-
-            <Button fx:id="botaoDashboard" maxWidth="Infinity" styleClass="nav-botao" text="Dashboard"/>
-            <Button fx:id="botaoUsuarios" maxWidth="Infinity" styleClass="nav-botao" text="Usuários"/>
-            <Button fx:id="botaoCarteiras" maxWidth="Infinity" styleClass="nav-botao" text="Carteiras"/>
-            <Button fx:id="botaoSaldos" maxWidth="Infinity" styleClass="nav-botao" text="Saldos"/>
-            <Button fx:id="botaoTransacoes" maxWidth="Infinity" styleClass="nav-botao" text="Transações"/>
-            <Button fx:id="botaoCotacoes" maxWidth="Infinity" styleClass="nav-botao" text="Cotações"/>
-            <Button fx:id="botaoMovimentacoes" maxWidth="Infinity" styleClass="nav-botao" text="Movimentações Fiat"/>
-            <Button fx:id="botaoFavoritos" maxWidth="Infinity" styleClass="nav-botao" text="Favoritos"/>
-
-            <Region VBox.vgrow="ALWAYS"/>
-
-            <VBox spacing="4.0" styleClass="sidebar-rodape">
-                <Label styleClass="rodape-titulo" text="Carteira Ethereum"/>
-                <Label styleClass="rodape-texto" text="Rede local conectada"
-                       wrapText="true"/>
-            </VBox>
-        </VBox>
-    </left>
-
-    <top>
-        <HBox alignment="CENTER_LEFT" spacing="12.0" styleClass="cabecalho">
-            <VBox spacing="2.0" HBox.hgrow="ALWAYS">
-                <Label fx:id="tituloPagina" styleClass="titulo-pagina" text="Dashboard"/>
-                <Label fx:id="subtituloPagina" styleClass="subtitulo-pagina" text="Visão geral do Tatu Wallet"/>
-            </VBox>
-            <Label styleClass="badge-ambiente" text="Ambiente local"/>
-            <VBox alignment="CENTER_RIGHT" spacing="2.0">
-                <Label fx:id="usuarioAtivo" styleClass="nome-usuario-ativo" text=""/>
-                <Button onAction="#aoTrocarConta" styleClass="btn-ghost" text="Trocar conta"/>
-            </VBox>
-        </HBox>
-    </top>
-
-    <center>
-        <StackPane fx:id="areaConteudo" styleClass="area-conteudo"/>
-    </center>
-
-    <bottom>
-        <HBox alignment="CENTER_LEFT" spacing="20.0" styleClass="barra-status">
-            <HBox alignment="CENTER_LEFT" spacing="8.0">
-                <Region fx:id="pontoBanco" styleClass="indicador"/>
-                <Label fx:id="rotuloBanco" styleClass="status-texto" text="PostgreSQL: verificando..."/>
-            </HBox>
-            <HBox alignment="CENTER_LEFT" spacing="8.0">
-                <Region fx:id="pontoAnvil" styleClass="indicador"/>
-                <Label fx:id="rotuloAnvil" styleClass="status-texto" text="Anvil: verificando..."/>
-            </HBox>
-            <Region HBox.hgrow="ALWAYS"/>
-            <Label fx:id="detalheAnvil" styleClass="status-detalhe" text="Nó Anvil"/>
-            <Button fx:id="botaoVerificarConexoes" onAction="#aoVerificarConexoes"
-                    styleClass="botao-secundario" text="Verificar conexões"/>
-        </HBox>
-    </bottom>
-
-</BorderPane>
+            </ScrollPane>
+        </left>
+        <center>
+            <BorderPane>
+                <top>
+                    <HBox alignment="CENTER_LEFT" spacing="14" styleClass="cabecalho">
+                        <VBox spacing="3" HBox.hgrow="ALWAYS" minWidth="0">
+                            <Label fx:id="subtituloPagina" styleClass="subtitulo-pagina"/>
+                            <Label fx:id="tituloPagina" styleClass="titulo-pagina" wrapText="true"/>
+                        </VBox>
+                        <HBox fx:id="acoesCabecalho" alignment="CENTER_RIGHT" spacing="8" visible="false" managed="false"/>
+                        <Button fx:id="botaoUsuarios" styleClass="perfil" accessibleText="Gerenciar usuários">
+                            <graphic>
+                                <HBox spacing="9" alignment="CENTER_LEFT">
+                                    <Label fx:id="avatarUsuario" styleClass="perfil-avatar"/>
+                                    <VBox spacing="2" alignment="CENTER_LEFT" maxWidth="190" minWidth="0">
+                                        <Label fx:id="nomeUsuario" styleClass="perfil-nome"/>
+                                        <Label fx:id="emailUsuario" styleClass="perfil-email"/>
+                                    </VBox>
+                                </HBox>
+                            </graphic>
+                        </Button>
+                        <Button onAction="#aoTrocarConta" text="Trocar conta" styleClass="btn-secondary"/>
+                    </HBox>
+                </top>
+                <center><StackPane fx:id="areaConteudo" styleClass="area-conteudo"/></center>
+            </BorderPane>
+        </center>
+    </BorderPane>
+    <VBox fx:id="areaNotificacoes" spacing="8" pickOnBounds="false" maxWidth="340"
+          styleClass="notificacoes" StackPane.alignment="TOP_RIGHT"/>
+</StackPane>

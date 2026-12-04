@@ -50,16 +50,9 @@ public class MovimentacoesFiatController implements TelaController {
             }
         });
         colunaNatureza.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().getNatureza().name()));
+        Indicadores.usarEm(colunaNatureza);
         colunaDataHora.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(formatarData(c.getValue().getDataHora())));
         colunaAcoes.setCellFactory(c -> criarAcoes());
-        tabelaMovimentacoes.setRowFactory(t -> new TableRow<>() {
-            @Override protected void updateItem(MovimentacaoFiat m, boolean vazio) {
-                super.updateItem(m, vazio);
-                getStyleClass().removeAll("mov-aporte", "mov-retirada");
-                if (!vazio && m != null && m.getNatureza() != null)
-                    getStyleClass().add(m.getNatureza() == NaturezaMovimentacao.APORTE ? "mov-aporte" : "mov-retirada");
-            }
-        });
     }
 
     @Override public void setAplicacao(AplicacaoController aplicacao) { this.aplicacao = aplicacao; }

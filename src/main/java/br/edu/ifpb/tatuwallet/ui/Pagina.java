@@ -11,7 +11,7 @@ import java.util.List;
 public enum Pagina {
 
     DASHBOARD(
-            "Dashboard",
+            "Início",
             "Visão geral do Tatu Wallet",
             "/fxml/DashboardView.fxml",
             null,
@@ -51,7 +51,7 @@ public enum Pagina {
             List.of("Enviar transação", "Histórico de transações", "Atualizar status", "Atualizar pendentes")
     ),
     COTACOES(
-            "Cotações",
+            "Criptomoedas",
             "Registre preços das criptomoedas",
             "/fxml/CotacoesView.fxml",
             "UC-17 a UC-20",

@@ -49,6 +49,7 @@ public class TransacoesController implements TelaController {
     @Override public void aoAbrir() { configurarTabela(); carregarCarteirasEHistorico(); }
 
     private void configurarTabela() {
+        campoDestino.getStyleClass().add("monoespacado");
         seletorOrigem.setConverter(new javafx.util.StringConverter<>() {
             @Override public String toString(Carteira carteira) { return rotuloCarteira(carteira); }
             @Override public Carteira fromString(String texto) { return null; }
@@ -59,6 +60,8 @@ public class TransacoesController implements TelaController {
         });
         colunaHash.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(abreviar(c.getValue().getHash())));
         colunaHash.setCellFactory(c -> new TableCell<>() {
+            { getStyleClass().add("monoespacado"); }
+
             @Override protected void updateItem(String texto, boolean vazio) {
                 super.updateItem(texto, vazio);
                 Transacao t = vazio ? null : getTableRow().getItem();
@@ -74,6 +77,8 @@ public class TransacoesController implements TelaController {
         colunaDataHora.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().getDataHora() == null ? "—" : DATA.format(c.getValue().getDataHora())));
         colunaStatus.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().getStatus().name()));
         colunaPapel.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().identificarPapel(carteirasDoHistorico).name()));
+        Indicadores.usarEm(colunaStatus);
+        Indicadores.usarEm(colunaPapel);
         colunaAcoes.setCellFactory(c -> criarAcaoRemover());
         filtroCarteira.setOnAction(e -> carregarHistorico());
     }

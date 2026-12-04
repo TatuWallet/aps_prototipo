@@ -95,6 +95,11 @@ final class Dialogos {
         return resposta.isPresent() && resposta.get() == ButtonType.OK;
     }
 
+    static boolean confirmarRemocao(Window dono, String titulo, String mensagem) {
+        return Modal.confirmar(dono, titulo, null, Modal.rotulo(mensagem, "modal-mensagem"),
+                "Remover", true);
+    }
+
     /**
      * Traduz exceções conhecidas do backend para mensagens em português. As exceções de
      * negócio já carregam mensagens em português e são reaproveitadas.

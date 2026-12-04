@@ -29,6 +29,7 @@ class UiRecursosTest {
             "/fxml/DashboardView.fxml",
             "/fxml/PlaceholderView.fxml",
             "/fxml/UsuariosView.fxml",
+            "/fxml/CarteirasView.fxml",
             "/fxml/SaldosView.fxml",
             "/fxml/TransacoesView.fxml",
             "/fxml/CotacoesView.fxml",
@@ -55,6 +56,12 @@ class UiRecursosTest {
                 "Ícone ausente.");
         assertNotNull(getClass().getResourceAsStream("/images/tatu-wallet-banner.png"),
                 "Banner ausente.");
+        for (String peso : List.of("Regular", "Medium", "SemiBold", "Bold")) {
+            assertNotNull(getClass().getResource("/fonts/Inter-" + peso + ".otf"));
+        }
+        assertNotNull(getClass().getResource("/fonts/OFL-Inter.txt"));
+        assertNotNull(getClass().getResource("/icons/house.svg"));
+        assertNotNull(getClass().getResource("/icons/LICENSE-Lucide.txt"));
     }
 
     @Test
@@ -177,16 +184,19 @@ class UiRecursosTest {
 
     @Test
     void cssDeveConterPaletaEClassesPrincipais() throws Exception {
-        try (InputStream entrada = getClass().getResourceAsStream("/css/tatu-wallet.css")) {
-            assertNotNull(entrada, "CSS principal ausente.");
-            String css = new String(entrada.readAllBytes(), StandardCharsets.UTF_8);
-
-            assertTrue(css.contains("#12091F"), "Paleta: cor de fundo ausente.");
-            assertTrue(css.contains("#8549E8"), "Paleta: cor primária ausente.");
-            assertTrue(css.contains(".sidebar"), "Classe .sidebar ausente.");
-            assertTrue(css.contains(".nav-botao-ativo"), "Classe .nav-botao-ativo ausente.");
-            assertTrue(css.contains(".card"), "Classe .card ausente.");
-            assertTrue(css.contains(".botao-primario"), "Classe .botao-primario ausente.");
+        String css = ler("/css/tatu-wallet.css");
+        for (String arquivo : List.of("theme.css", "components.css", "layout.css", "dialogs.css")) {
+            assertTrue(css.contains("@import \"" + arquivo + "\""), "Importação ausente: " + arquivo);
         }
+        String tema = ler("/css/theme.css");
+        assertTrue(tema.contains("tatu-fundo: #0E0B16"));
+        assertTrue(tema.contains("tatu-primaria: #894CF5"));
+        String layout = ler("/css/layout.css");
+        assertTrue(layout.contains(".sidebar"));
+        assertTrue(layout.contains(":pagina-ativa"));
+        String componentes = ler("/css/components.css");
+        assertTrue(componentes.contains(".card"));
+        assertTrue(componentes.contains(".btn-primary"));
+        assertTrue(ler("/css/dialogs.css").contains(".modal-tatu"));
     }
 }
