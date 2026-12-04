@@ -61,7 +61,7 @@ public enum Pagina {
     ),
     MOVIMENTACOES_FIAT(
             "Movimentações Fiat",
-            "Controle entradas e saídas em moeda fiduciária",
+            "Controle em reais (BRL)",
             "/fxml/MovimentacoesFiatView.fxml",
             "UC-21 a UC-24",
             "Registro de movimentações fiduciárias vinculadas aos usuários, com natureza e valor.",

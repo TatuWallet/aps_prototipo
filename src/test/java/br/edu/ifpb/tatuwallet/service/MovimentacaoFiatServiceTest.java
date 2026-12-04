@@ -104,6 +104,23 @@ class MovimentacaoFiatServiceTest {
     }
 
     @Test
+    void persisteDataInformadaEPreservaDataEPerfilNaEdicao() {
+        Usuario perfil = criarUsuario();
+        Usuario outroPerfil = criarUsuario();
+        var dataHora = LocalDateTime.of(2025, 3, 4, 17, 35);
+        var valor = new BigDecimal("999999999999999999.99");
+        var registro = service.inserir(perfil.getId(), valor, NaturezaMovimentacao.RETIRADA, dataHora);
+        assertEquals(dataHora, registro.getDataHora());
+        assertEquals(valor, service.listar(perfil.getId(), null, dataHora, dataHora).get(0).getValor());
+        assertTrue(service.listar(outroPerfil.getId(), null, dataHora, dataHora).isEmpty());
+
+        service.alterar(registro.getId(), new BigDecimal("123.45"), NaturezaMovimentacao.APORTE);
+        var atualizado = movimentacaoFiatDAO.buscarPorId(registro.getId()).orElseThrow();
+        assertEquals(perfil.getId(), atualizado.getUsuario().getId());
+        assertEquals(dataHora, atualizado.getDataHora());
+    }
+
+    @Test
     void deveRejeitarAlteracaoDeMovimentacaoInexistente() {
         assertThrows(RegistroNaoEncontradoException.class, () -> service.alterar(
                 999999999L, new BigDecimal("10.00"), NaturezaMovimentacao.APORTE));

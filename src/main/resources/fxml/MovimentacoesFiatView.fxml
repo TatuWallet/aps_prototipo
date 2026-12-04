@@ -1,55 +1,90 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<?import javafx.scene.control.Button?>
-<?import javafx.scene.control.ComboBox?>
-<?import javafx.scene.control.Label?>
-<?import javafx.scene.control.TableColumn?>
-<?import javafx.scene.control.TableView?>
-<?import javafx.scene.control.TextField?>
-<?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.Region?>
-<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
 
-<VBox xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
-      fx:controller="br.edu.ifpb.tatuwallet.ui.MovimentacoesFiatController" spacing="16.0" styleClass="pagina">
-    <HBox alignment="CENTER_LEFT" spacing="12.0">
-        <VBox spacing="4.0" HBox.hgrow="ALWAYS">
+<ScrollPane fx:id="rolagem" fitToWidth="true" hbarPolicy="NEVER" stylesheets="@../css/movimentacoes-fiat.css"
+            xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="br.edu.ifpb.tatuwallet.ui.MovimentacoesFiatController">
+    <VBox spacing="18" styleClass="pagina">
+        <HBox alignment="CENTER_LEFT" spacing="12">
+            <VBox spacing="3" HBox.hgrow="ALWAYS">
+                <Label fx:id="tituloResumo" text="Resumo financeiro" styleClass="secao-titulo"/>
+                <Label fx:id="escopoResumo" text="Todos os registros do perfil" styleClass="texto-mudo" wrapText="true"/>
+            </VBox>
+            <Button fx:id="botaoNova" onAction="#aoNova" styleClass="btn-primary" text="Nova movimentação"/>
+        </HBox>
+
+        <GridPane fx:id="resumo" hgap="14" vgap="10">
+            <VBox spacing="10" styleClass="card,fiat-aportes">
+                <Label fx:id="tituloAportes" text="Aportes" styleClass="campo-rotulo" maxWidth="Infinity"/>
+                <Label fx:id="totalAportes" text="—" styleClass="card-valor" wrapText="true"/>
+            </VBox>
+            <VBox spacing="10" styleClass="card,fiat-retiradas">
+                <Label fx:id="tituloRetiradas" text="Retiradas" styleClass="campo-rotulo" maxWidth="Infinity"/>
+                <Label fx:id="totalRetiradas" text="—" styleClass="card-valor" wrapText="true"/>
+            </VBox>
+            <VBox spacing="10" styleClass="card,fiat-liquido">
+                <Label fx:id="tituloLiquido" text="Saldo líquido" styleClass="campo-rotulo" maxWidth="Infinity"/>
+                <Label fx:id="saldoLiquido" text="—" styleClass="card-valor" wrapText="true"/>
+            </VBox>
+        </GridPane>
+
+        <VBox fx:id="formulario" spacing="12" styleClass="card">
             <Label styleClass="secao-titulo" text="Registrar movimentação"/>
-            <Label styleClass="texto-mudo" text="Movimentações em moeda fiduciária vinculadas aos usuários." wrapText="true"/>
+            <GridPane fx:id="camposRegistro" hgap="12" vgap="10">
+                <VBox spacing="5">
+                    <Label styleClass="campo-rotulo" text="Tipo"/>
+                    <ComboBox fx:id="seletorNatureza" maxWidth="Infinity"/>
+                </VBox>
+                <VBox spacing="5">
+                    <Label styleClass="campo-rotulo" text="Valor (R$)"/>
+                    <TextField prefColumnCount="10" fx:id="campoValor" promptText="0,00"/>
+                </VBox>
+                <VBox spacing="5">
+                    <Label styleClass="campo-rotulo" text="Data"/>
+                    <TextField prefColumnCount="10" fx:id="campoData" promptText="dd/mm/aaaa"/>
+                </VBox>
+                <VBox spacing="5">
+                    <Label styleClass="campo-rotulo" text="Hora"/>
+                    <TextField prefColumnCount="10" fx:id="campoHora" promptText="HH:mm"/>
+                </VBox>
+                <Button fx:id="botaoSalvar" onAction="#aoSalvar" styleClass="btn-primary" text="Salvar"
+                        maxWidth="Infinity" GridPane.valignment="BOTTOM"/>
+            </GridPane>
+            <Label fx:id="retornoFormulario" wrapText="true" styleClass="texto-erro"/>
         </VBox>
-        <Button fx:id="botaoRecarregar" onAction="#aoRecarregar" styleClass="btn-secondary" text="Atualizar lista"/>
-    </HBox>
 
-    <VBox spacing="12.0" styleClass="card">
-        <HBox spacing="12.0">
-            <VBox spacing="6.0" prefWidth="180.0">
-                <Label styleClass="campo-rotulo" text="Valor (R$)"/>
-                <TextField fx:id="campoValor" promptText="0,00"/>
-            </VBox>
-            <VBox spacing="6.0" prefWidth="190.0">
-                <Label styleClass="campo-rotulo" text="Natureza"/>
-                <ComboBox fx:id="seletorNatureza" maxWidth="Infinity" promptText="Selecione"/>
-            </VBox>
-        </HBox>
-        <HBox alignment="CENTER_LEFT" spacing="12.0">
-            <Label styleClass="texto-mudo" text="A data e hora são registradas pelo sistema ao inserir." wrapText="true" HBox.hgrow="ALWAYS"/>
-            <Button fx:id="botaoSalvar" onAction="#aoSalvar" styleClass="btn-primary" text="Registrar aporte/retirada"/>
-            <Button fx:id="botaoCancelarEdicao" onAction="#aoCancelarEdicao" styleClass="btn-secondary" text="Cancelar edição" visible="false" managed="false"/>
-        </HBox>
-        <Label fx:id="rotuloStatus" styleClass="texto-mudo" text="" wrapText="true"/>
+        <VBox spacing="12" styleClass="card">
+            <Label styleClass="secao-titulo" text="Histórico de movimentações"/>
+            <GridPane fx:id="camposFiltro" hgap="10" vgap="10">
+                <VBox spacing="5">
+                    <Label styleClass="campo-rotulo" text="Tipo"/>
+                    <ComboBox fx:id="filtroTipo" maxWidth="Infinity" onAction="#aoFiltrar"/>
+                </VBox>
+                <VBox spacing="5">
+                    <Label styleClass="campo-rotulo" text="Data inicial"/>
+                    <TextField prefColumnCount="10" fx:id="filtroInicio" promptText="dd/mm/aaaa" onAction="#aoFiltrar"/>
+                </VBox>
+                <VBox spacing="5">
+                    <Label styleClass="campo-rotulo" text="Data final"/>
+                    <TextField prefColumnCount="10" fx:id="filtroFim" promptText="dd/mm/aaaa" onAction="#aoFiltrar"/>
+                </VBox>
+                <FlowPane hgap="6" vgap="6" GridPane.valignment="BOTTOM">
+                    <Button onAction="#aoFiltrar" styleClass="btn-secondary" text="Aplicar filtros"/>
+                    <Button onAction="#aoLimparFiltros" styleClass="btn-ghost" text="Limpar filtros"/>
+                    <Button fx:id="botaoRecarregar" onAction="#aoRecarregar" styleClass="btn-ghost" text="Recarregar histórico"/>
+                </FlowPane>
+            </GridPane>
+            <Label fx:id="retornoFiltros" wrapText="true" styleClass="texto-erro"/>
+            <TableView fx:id="tabelaMovimentacoes" styleClass="tabela,fiat-tabela" prefHeight="300" accessibleText="Histórico de movimentações">
+                <columns>
+                    <TableColumn fx:id="colunaNatureza" minWidth="95" prefWidth="120" text="Tipo" sortable="false"/>
+                    <TableColumn fx:id="colunaValor" minWidth="205" prefWidth="205" text="Valor" sortable="false"/>
+                    <TableColumn fx:id="colunaDataHora" minWidth="172" prefWidth="172" text="Data e hora" sortable="false"/>
+                    <TableColumn fx:id="colunaAcoes" minWidth="145" prefWidth="162" text="Ações" sortable="false"/>
+                </columns>
+                <placeholder><Label fx:id="estadoHistorico" wrapText="true" styleClass="texto-mudo"/></placeholder>
+            </TableView>
+        </VBox>
     </VBox>
-
-    <HBox alignment="CENTER_LEFT" spacing="10.0">
-        <Label styleClass="secao-titulo" text="Histórico de movimentações"/>
-        <Region HBox.hgrow="ALWAYS"/>
-        <Label fx:id="rotuloResumo" styleClass="texto-mudo" text=""/>
-    </HBox>
-    <TableView fx:id="tabelaMovimentacoes" VBox.vgrow="ALWAYS">
-        <columns>
-            <TableColumn fx:id="colunaValor" prefWidth="130.0" text="Valor (R$)"/>
-            <TableColumn fx:id="colunaNatureza" prefWidth="120.0" text="Natureza"/>
-            <TableColumn fx:id="colunaDataHora" prefWidth="170.0" text="Data e hora"/>
-            <TableColumn fx:id="colunaAcoes" prefWidth="170.0" text="Ações"/>
-        </columns>
-        <placeholder><Label styleClass="texto-mudo" text="Nenhuma movimentação encontrada."/></placeholder>
-    </TableView>
-</VBox>
+</ScrollPane>
