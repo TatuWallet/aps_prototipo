@@ -151,7 +151,28 @@ $env:ANVIL_URL = 'http://127.0.0.1:18545'
 
 O controle do PostgreSQL é feito pelos scripts e pelos binários preparados, não por Docker nem por um serviço Windows. A porta padrão é 15433; `initialize-postgresql.ps1` e `start-postgresql.ps1` aceitam `-Port` para uma porta explícita alternativa. O início valida disponibilidade, identidade do banco, autenticação e diretório de dados; a parada usa `pg_ctl` em modo controlado e preserva os dados. O diretório de validação desta etapa fica em `target\validation\` e não deve ser tratado como diretório de instalação do usuário.
 
-A compatibilidade oficial consultada para PostgreSQL 18 lista Windows Server 2022/2025 e Windows 11; este ambiente de validação é Windows 10, portanto não está na matriz de suporte publicada. Os executáveis preparados iniciaram aqui, mas isso não comprova suporte em Windows limpo. A verificação completa das dependências nativas Microsoft Visual C++ ainda deve ser confirmada na validação da distribuição final. Os arquivos de licença e avisos incluídos no ZIP EDB são preservados integralmente. O Anvil portátil e o ciclo de vida conjunto dos serviços ficam para a Etapa J e etapas posteriores; a aplicação continua dependente desse serviço para operações de blockchain.
+O Windows 10 usado na validação não está na matriz de suporte publicada para PostgreSQL 18 (Windows 11 e Windows Server 2022/2025). Os executáveis preparados iniciaram aqui, mas isso não comprova suporte em uma instalação Windows limpa. A verificação completa das dependências nativas Microsoft Visual C++ ainda deve ser confirmada na distribuição final. Os arquivos de licença e avisos do ZIP EDB são preservados integralmente.
+
+### 4.1 Anvil portátil
+
+O Anvil nativo da release oficial Foundry v1.10.1 para Windows x64 é preparado localmente; não é instalado globalmente e não depende de Docker. O pacote oficial tem 129.719.657 bytes e o executável extraído tem 45.521.920 bytes. `prepare-anvil.ps1` compara o arquivo com o SHA-256 publicado pela release antes de extrair somente `anvil.exe`; também preserva o checksum, a attestation, o bundle Sigstore, o SBOM SPDX e os textos de licença. Os sidecars e o binário preparados são ignorados pelo Git. A cópia runtime final deve incluir esses arquivos legais ao lado do executável.
+
+```powershell
+.\distribution\windows\services\anvil\prepare-anvil.ps1
+$base = Join-Path $env:LOCALAPPDATA 'TatuWallet'
+.\distribution\windows\services\postgresql\initialize-postgresql.ps1 -BaseDirectory $base
+.\distribution\windows\services\postgresql\start-postgresql.ps1 -BaseDirectory $base
+.\distribution\windows\services\anvil\initialize-anvil.ps1 -BaseDirectory $base
+.\distribution\windows\services\anvil\start-anvil.ps1 -BaseDirectory $base
+.\distribution\windows\services\anvil\stop-anvil.ps1 -BaseDirectory $base
+.\distribution\windows\services\postgresql\stop-postgresql.ps1 -BaseDirectory $base
+```
+
+A primeira inicialização do Anvil exige que o PostgreSQL portátil esteja ativo e não contenha usuários, carteiras ou transações. Ela fixa dez contas por padrão, chain ID 31337 e registra os endereços ordenados, o hash do bloco gênese, a versão e um identificador da instalação. A quantidade de contas pode ser escolhida por `-Accounts` antes da primeira inicialização. Depois do marcador criado, a identidade é imutável por esses scripts. Uma nova chain não é criada se faltar o estado. O endereço RPC é `http://127.0.0.1:18545`, mineração automática, saldo local de demonstração e nenhum fork ou endpoint público.
+
+O estado fica em `data\anvil\state.json`, fora da pasta de instalação. `--state-interval 20` grava snapshots periódicos e ao encerrar; `--preserve-historical-states` pede que o Anvil preserve snapshots históricos para consultas por hash de bloco. `stop-anvil.ps1` valida PID, horário de criação, executável, porta e caminho de estado registrados, além do RPC, chain ID, contas e gênese. Então envia CTRL_BREAK e verifica que o processo terminou e o JSON foi atualizado. A inicialização seguinte recarrega o estado e valida a mesma identidade. Um estado ausente, incompatível, inválido ou uma falha no encerramento interrompe a operação sem apagar arquivos. Estas rotinas protegem contra perda/troca evidente; a coordenação de recuperação dos dois serviços continua para a Etapa K.
+
+As contas Anvil são determinísticas e controladas por um nó de desenvolvimento. O saldo fictício não representa fundos e as chaves da pool não são seguras para uso real. O RPC só escuta loopback; não exponha a porta 18545 à rede. A distribuição continua sem inicializador unificado.
 
 ## 5. Como rodar os testes
 
