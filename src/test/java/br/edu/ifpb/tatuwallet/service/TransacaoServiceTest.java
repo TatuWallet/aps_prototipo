@@ -13,16 +13,27 @@ import br.edu.ifpb.tatuwallet.model.StatusTransacao;
 import br.edu.ifpb.tatuwallet.model.TipoCarteira;
 import br.edu.ifpb.tatuwallet.model.Transacao;
 import br.edu.ifpb.tatuwallet.model.Usuario;
+import com.google.gson.Gson;
+import com.google.gson.JsonNull;
+import com.google.gson.JsonObject;
+import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
+import java.io.IOException;
+import java.io.OutputStream;
+import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -44,15 +55,50 @@ class TransacaoServiceTest {
 
     private final TransacaoService service = new TransacaoService(carteiraDAO, transacaoDAO, anvil);
     private final List<Long> usuariosCriados = new ArrayList<>();
+    private final List<HttpServer> servidores = new ArrayList<>();
 
     @AfterEach
     void limpar() {
+        for (HttpServer servidor : servidores) {
+            servidor.stop(0);
+        }
+        servidores.clear();
         for (Long id : usuariosCriados) {
             if (usuarioDAO.buscarPorId(id).isPresent()) {
                 usuarioDAO.remover(id);
             }
         }
         usuariosCriados.clear();
+    }
+
+    private AnvilClient anvilSimulado(List<String> contas, AtomicInteger chamadas, String resultado) throws IOException {
+        HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        server.createContext("/", exchange -> {
+            chamadas.incrementAndGet();
+            String requestBody = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
+            String metodo = new Gson().fromJson(requestBody, JsonObject.class).get("method").getAsString();
+            Object rpcResult = switch (metodo) {
+                case "eth_accounts" -> contas;
+                case "eth_getBalance" -> "0xde0b6b3a7640000";
+                case "eth_sendTransaction" -> resultado;
+                case "eth_getTransactionReceipt" -> JsonNull.INSTANCE;
+                default -> throw new IllegalArgumentException("Método RPC inesperado: " + metodo);
+            };
+            byte[] body = new Gson().toJson(Map.of("jsonrpc", "2.0", "id", 1, "result", rpcResult))
+                    .getBytes(StandardCharsets.UTF_8);
+            exchange.getResponseHeaders().add("Content-Type", "application/json");
+            exchange.sendResponseHeaders(200, body.length);
+            try (OutputStream output = exchange.getResponseBody()) {
+                output.write(body);
+            }
+        });
+        server.start();
+        servidores.add(server);
+        return new AnvilClient("http://127.0.0.1:" + server.getAddress().getPort());
+    }
+
+    private AnvilClient anvilSimulado(List<String> contas, AtomicInteger chamadas) throws IOException {
+        return anvilSimulado(contas, chamadas, null);
     }
 
     private Carteira criarCarteira(String endereco) {
@@ -63,6 +109,20 @@ class TransacaoServiceTest {
     }
 
     private void exigirAnvil() {
+        if (!Boolean.getBoolean("tatuwallet.test")) {
+            throw new AssertionError("Operação blockchain de integração exige o marcador tatuwallet.test do Surefire.");
+        }
+        try {
+            java.net.URI uri = java.net.URI.create(anvil.getRpcUrl());
+            String host = uri.getHost();
+            boolean loopback = "localhost".equalsIgnoreCase(host) || "::1".equals(host)
+                    || "127.0.0.1".equals(host);
+            if (!"http".equalsIgnoreCase(uri.getScheme()) || !loopback || uri.getPort() != 8546) {
+                throw new AssertionError("Operação blockchain exige exclusivamente HTTP loopback na porta 8546.");
+            }
+        } catch (IllegalArgumentException erro) {
+            throw new AssertionError("URL de teste inválida para operação blockchain.", erro);
+        }
         Assumptions.assumeTrue(anvil.estaDisponivel(), "Anvil indisponível em " + anvil.getRpcUrl());
     }
 
@@ -143,6 +203,64 @@ class TransacaoServiceTest {
         assertTrue(erro.getMessage().contains("pool"),
                 "A mensagem deve explicar que o Anvil só assina contas da própria pool: " + erro.getMessage());
         assertTrue(transacaoDAO.listarPorCarteira(origem).isEmpty(), "Nada deve ser persistido");
+    }
+
+    @Test
+    void deveRejeitarCarteiraImportadaAntesDeSaldoEnvioOuPersistencia() throws IOException {
+        Usuario usuario = usuarioDAO.inserir(new Usuario(null, "Importada", "importada-"
+                + UUID.randomUUID().toString().substring(0, 8) + "@tatu.edu.br"));
+        usuariosCriados.add(usuario.getId());
+        Carteira importadaNaPool = carteiraDAO.inserir(new Carteira(
+                null, CONTA_ANVIL_0, TipoCarteira.IMPORTADA, "Importada na pool", usuario));
+        Carteira importadaForaDaPool = carteiraDAO.inserir(new Carteira(
+                null, CONTA_FORA_DA_POOL, TipoCarteira.IMPORTADA, "Importada externa", usuario));
+        AtomicInteger chamadasRpc = new AtomicInteger();
+        TransacaoService serviceSimulado = new TransacaoService(carteiraDAO, transacaoDAO,
+                anvilSimulado(List.of(CONTA_ANVIL_0), chamadasRpc));
+
+        ValidacaoException naPool = assertThrows(ValidacaoException.class,
+                () -> serviceSimulado.enviar(importadaNaPool.getId(), CONTA_ANVIL_1, new BigDecimal("0.1")));
+        assertEquals("Carteiras importadas não podem enviar transações.", naPool.getMessage());
+        assertEquals(0, chamadasRpc.get(), "A rejeição pelo tipo deve ocorrer antes de qualquer chamada RPC.");
+
+        ValidacaoException foraDaPool = assertThrows(ValidacaoException.class,
+                () -> serviceSimulado.enviar(importadaForaDaPool.getId(), CONTA_ANVIL_1, new BigDecimal("0.1")));
+        assertEquals("Carteiras importadas não podem enviar transações.", foraDaPool.getMessage());
+        assertEquals(0, chamadasRpc.get());
+        assertTrue(transacaoDAO.listarPorCarteira(importadaNaPool).isEmpty());
+        assertTrue(transacaoDAO.listarPorCarteira(importadaForaDaPool).isEmpty());
+    }
+
+    @Test
+    void carteiraCriadaNaPoolProssegueNoFluxoDeEnvioSimulado() throws IOException {
+        Carteira origem = criarCarteira(CONTA_ANVIL_0);
+        AtomicInteger chamadasRpc = new AtomicInteger();
+        TransacaoService serviceSimulado = new TransacaoService(carteiraDAO, transacaoDAO,
+                anvilSimulado(List.of(CONTA_ANVIL_0), chamadasRpc, "0x" + "a".repeat(64)));
+
+        Transacao enviada = assertDoesNotThrow(
+                () -> serviceSimulado.enviar(origem.getId(), CONTA_ANVIL_1, new BigDecimal("0.1")));
+        assertNotNull(enviada.getId());
+        assertEquals("0x" + "a".repeat(64), enviada.getHash());
+        assertEquals(StatusTransacao.PENDENTE, enviada.getStatus());
+        assertTrue(chamadasRpc.get() >= 4,
+                "A carteira CRIADA na pool deve prosseguir para pool, saldo, envio e consulta de recibo.");
+        assertEquals(1, transacaoDAO.listarPorCarteira(origem).size());
+    }
+
+    @Test
+    void carteiraCriadaForaDaPoolContinuaRejeitada() throws IOException {
+        Carteira origem = criarCarteira(CONTA_FORA_DA_POOL);
+        AtomicInteger chamadasRpc = new AtomicInteger();
+        TransacaoService serviceSimulado = new TransacaoService(carteiraDAO, transacaoDAO,
+                anvilSimulado(List.of(CONTA_ANVIL_0), chamadasRpc));
+
+        ValidacaoException erro = assertThrows(ValidacaoException.class,
+                () -> serviceSimulado.enviar(origem.getId(), CONTA_ANVIL_1, new BigDecimal("0.1")));
+
+        assertTrue(erro.getMessage().contains("pool"));
+        assertEquals(1, chamadasRpc.get(), "A única chamada permitida é a listagem da pool.");
+        assertTrue(transacaoDAO.listarPorCarteira(origem).isEmpty());
     }
 
     @Test

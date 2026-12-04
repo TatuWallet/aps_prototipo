@@ -1,142 +1,29 @@
 # Tatu Wallet
 
-Aplicação de console em Java para gerenciar carteiras Ethereum em ambiente local de desenvolvimento. O sistema permite cadastrar usuários, carteiras, registrar snapshots de saldo consultados on-chain no nó Anvil, enviar transações, acompanhar cotações manuais de criptomoedas, registrar movimentações fiduciárias e gerenciar favoritos. É um projeto didático, sem autenticação e sem chaves privadas: a assinatura das transações é delegada à pool de contas do Anvil via JSON-RPC.
+Carteira Ethereum local criada como protótipo acadêmico para demonstrar programação orientada a objetos, persistência relacional e integração com uma blockchain de desenvolvimento. A aplicação oferece interface gráfica JavaFX e interface de terminal, ambas sobre os mesmos serviços de negócio.
 
-## 1. Requisitos
+O projeto permite cadastrar usuários e carteiras, consultar e registrar snapshots de saldo, enviar transações por meio da pool local do Anvil, consultar histórico, registrar cotações manualmente, acompanhar movimentações fiat e manter favoritos.
 
-- Java 17+
-- Maven 3.9+
-- Docker (para PostgreSQL e Anvil)
+> O ambiente blockchain usa ETH fictício em uma rede local. O Tatu Wallet é didático, não oferece autenticação real nem custódia segura de chaves e não deve ser usado com ativos ou serviços de produção.
 
-## 2. Preparar o ambiente (Windows PowerShell)
+## Executar a distribuição portátil
 
-### 2.1 Subir o PostgreSQL 18
+A distribuição Windows x64 está em **preview** e ainda não foi publicada como release. Quando o ZIP for disponibilizado pelo responsável pelo projeto, confira seu SHA-256, extraia a pasta inteira e abra `Iniciar-TatuWallet.bat` (gráfico) ou `Iniciar-TatuWallet-Console.bat` (terminal). O primeiro uso prepara a instalação local; os dados ficam em `%LOCALAPPDATA%\TatuWallet`. Consulte [Guia do usuário e professor](docs/GUIA-USUARIO.md) e [Distribuição Windows](docs/DISTRIBUICAO-WINDOWS.md).
 
-```powershell
-docker run -d --name tatu-pg -e POSTGRES_PASSWORD=tatu123 -p 5433:5432 postgres:18
-```
+## Executar em desenvolvimento
 
-Aguardar alguns segundos até o container ficar pronto e criar os bancos:
+Requer JDK compatível com Java 17, Maven 3.9+, Docker com PostgreSQL e Anvil locais. O README documenta os comandos de preparação e execução em [Guia do desenvolvedor](docs/GUIA-DESENVOLVEDOR.md). A visão das classes e responsabilidades está em [Arquitetura](docs/ARQUITETURA.md); evidências e limites de validação estão em [Validação e testes](docs/VALIDACAO-E-TESTES.md).
 
-```powershell
-docker exec -it tatu-pg psql -U postgres -c "CREATE DATABASE tatuwallet_aps;"
-docker exec -it tatu-pg psql -U postgres -c "CREATE DATABASE tatuwallet_test;"
-```
+## Tecnologias
 
-Aplicar o schema e o seed no banco da aplicação:
+Java com target 17, JavaFX 21.0.6, Maven, PostgreSQL JDBC, PostgreSQL, Gson, `HttpClient`, Anvil/Foundry e JUnit 5. O empacotamento Windows da preview usa runtime Java 21.0.8, PostgreSQL 18.7-2 e Anvil v1.10.1. Detalhes de versão e licenças estão nos guias e nos avisos de terceiros.
 
-```powershell
-Get-Content .\src\main\resources\sql\01_schema.sql | docker exec -i tatu-pg psql -U postgres -d tatuwallet_aps
-Get-Content .\src\main\resources\sql\02_seed.sql   | docker exec -i tatu-pg psql -U postgres -d tatuwallet_aps
-```
+## Estado e limitações
 
-Aplicar o schema no banco de testes:
+A Etapa L gerou uma distribuição candidata e validou fluxos integrados em Windows 10. A validação em uma instalação limpa do Windows 11 continua pendente; Windows 10 foi usado nos ensaios, mas está fora da matriz oficial indicada para PostgreSQL 18. Veja as [limitações conhecidas](docs/VALIDACAO-E-TESTES.md#limita%C3%A7%C3%B5es-e-pend%C3%AAncias).
 
-```powershell
-Get-Content .\src\main\resources\sql\01_schema.sql | docker exec -i tatu-pg psql -U postgres -d tatuwallet_test
-Get-Content .\src\main\resources\sql\02_seed.sql   | docker exec -i tatu-pg psql -U postgres -d tatuwallet_test
-```
+A seleção de um usuário na aplicação não é autenticação. O Anvil local controla as contas e assina as transações; carteiras importadas servem para consulta e recebimento, mas não enviam transações. Transações enviadas não podem ser desfeitas na blockchain local. Use somente ETH fictício.
 
-> Observação: a senha `tatu123` é **somente para desenvolvimento local**. Não use em produção.
+## Créditos e licenças
 
-### 2.2 Subir o Anvil (Foundry)
-
-```powershell
-docker run -d --name anvil -p 8545:8545 --entrypoint anvil ghcr.io/foundry-rs/foundry --host 0.0.0.0
-```
-
-## 3. Variáveis de ambiente
-
-| Variável | Padrão | Descrição |
-|---|---|---|
-| `DB_URL` | `jdbc:postgresql://localhost:5433/tatuwallet_aps` | URL JDBC do PostgreSQL |
-| `DB_USER` | `postgres` | Usuário do banco |
-| `DB_PASSWORD` | `tatu123` | Senha do banco (apenas dev local) |
-| `ANVIL_URL` | `http://127.0.0.1:8545` | URL do nó Anvil JSON-RPC |
-
-Exemplo de configuração no PowerShell:
-
-```powershell
-$env:DB_URL="jdbc:postgresql://localhost:5433/tatuwallet_aps"
-$env:DB_USER="postgres"
-$env:DB_PASSWORD="tatu123"
-$env:ANVIL_URL="http://127.0.0.1:8545"
-```
-
-## 4. Como rodar a aplicação
-
-Compilar e executar pelo Maven:
-
-```powershell
-mvn -q compile exec:java
-```
-
-## 5. Como rodar os testes
-
-Testes da UI (rápidos, sem depender do Anvil):
-
-```powershell
-mvn -Dtest=ConsoleTest,MenuPrincipalSmokeTest test
-```
-
-Todos os testes (alguns testes de blockchain são pulados automaticamente se o Anvil não estiver disponível):
-
-```powershell
-mvn test
-```
-
-> O `maven-surefire-plugin` está configurado para apontar os testes para `jdbc:postgresql://localhost:5433/tatuwallet_test` com usuário `postgres` e senha `tatu123`.
-
-## 6. Estrutura de pacotes
-
-| Pacote | Responsabilidade |
-|---|---|
-| `br.edu.ifpb.tatuwallet.model` | Entidades de domínio e enums (`Usuario`, `Carteira`, `Saldo`, `Transacao`, `Criptomoeda`, `PrecoHistorico`, `MovimentacaoFiat`, `Favorito`) |
-| `br.edu.ifpb.tatuwallet.dao` | Interface genérica `Dao<T>`, utilitários JDBC e implementações por entidade |
-| `br.edu.ifpb.tatuwallet.service` | Regras de negócio e casos de uso (validação, orquestração, vínculos) |
-| `br.edu.ifpb.tatuwallet.blockchain` | Cliente JSON-RPC do Anvil, conversão Wei/ETH e recibo de transação |
-| `br.edu.ifpb.tatuwallet.exception` | Exceções de domínio, persistência e blockchain |
-| `br.edu.ifpb.tatuwallet.util` | Validadores e utilitários (`ValidadorEndereco`, `ValidadorSaldo`) |
-| `br.edu.ifpb.tatuwallet.ui` | Interface de console: `Console`, menus por caso de uso e `MenuPrincipal` |
-| `br.edu.ifpb.tatuwallet.config` | Fábrica de conexões JDBC (`ConnectionFactory`) |
-
-## 7. Rastreabilidade UC-01..UC-28
-
-| UC | Descrição | Menu | Método do service |
-|---|---|---|---|
-| UC-01 | Cadastrar usuário | `MenuUsuarios` | `UsuarioService.inserir` |
-| UC-02 | Listar usuários | `MenuUsuarios` | `UsuarioService.listar` |
-| UC-03 | Alterar usuário | `MenuUsuarios` | `UsuarioService.alterar` |
-| UC-04 | Remover usuário | `MenuUsuarios` | `UsuarioService.vinculos`, `UsuarioService.remover` |
-| UC-05 | Inserir carteira | `MenuCarteiras` | `CarteiraService.inserir` |
-| UC-06 | Listar carteiras | `MenuCarteiras` | `CarteiraService.listar` |
-| UC-07 | Alterar carteira | `MenuCarteiras` | `CarteiraService.alterar` |
-| UC-08 | Remover carteira | `MenuCarteiras` | `CarteiraService.vinculos`, `CarteiraService.remover` |
-| UC-09 | Registrar snapshot de saldo | `MenuSaldos` | `SaldoService.registrarSnapshot` |
-| UC-10 | Consultar saldo on-chain | `MenuSaldos` | `SaldoService.consultarSaldoOnChain` |
-| UC-11 | Listar snapshots | `MenuSaldos` | `SaldoService.listar` |
-| UC-12 | Alterar snapshot | `MenuSaldos` | `SaldoService.alterar` |
-| UC-13 | Enviar transação | `MenuTransacoes` | `TransacaoService.enviar` |
-| UC-14 | Histórico de transações | `MenuTransacoes` | `TransacaoService.listarHistorico` |
-| UC-15 | Atualizar status de transação | `MenuTransacoes` | `TransacaoService.atualizarStatus` (chamado pelo envio/atualização) |
-| UC-16 | Atualizar transações pendentes | `MenuTransacoes` | `TransacaoService.atualizarPendentes` |
-| UC-17 | Inserir cotação | `MenuCotacoes` | `CotacaoService.inserir` |
-| UC-18 | Listar cotações | `MenuCotacoes` | `CotacaoService.listarHistorico` |
-| UC-19 | Alterar cotação | `MenuCotacoes` | `CotacaoService.alterar` |
-| UC-20 | Remover cotação | `MenuCotacoes` | `CotacaoService.remover` |
-| UC-21 | Inserir movimentação fiat | `MenuMovimentacoesFiat` | `MovimentacaoFiatService.inserir` |
-| UC-22 | Listar movimentações fiat | `MenuMovimentacoesFiat` | `MovimentacaoFiatService.listar` |
-| UC-23 | Alterar movimentação fiat | `MenuMovimentacoesFiat` | `MovimentacaoFiatService.alterar` |
-| UC-24 | Remover movimentação fiat | `MenuMovimentacoesFiat` | `MovimentacaoFiatService.remover` |
-| UC-25 | Inserir favorito | `MenuFavoritos` | `FavoritoService.inserir` |
-| UC-26 | Listar favoritos | `MenuFavoritos` | `FavoritoService.listarPorUsuario` |
-| UC-27 | Alterar favorito | `MenuFavoritos` | `FavoritoService.alterar` |
-| UC-28 | Remover favorito | `MenuFavoritos` | `FavoritoService.remover` |
-
-## 8. Decisões de projeto
-
-- **Exclusão em cascata**: a remoção de usuário apaga carteiras, favoritos e movimentações fiat vinculadas; a remoção de carteira apaga snapshots de saldo e transações. A UI sempre informa os vínculos e pede confirmação antes de excluir.
-- **Cotações manuais**: preços de criptomoedas são inseridos manualmente pelo operador, sem integração com API externa.
-- **Pool do Anvil**: apenas carteiras cujos endereços pertencem à pool de contas do Anvil podem enviar transações on-chain; o Anvil assina via `eth_sendTransaction`, sem chaves privadas na aplicação.
-- **Sem autenticação**: o console é de uso local/didático e não possui login ou controle de sessão.
-- **Transação on-chain irreversível**: remover um registro de transação apaga apenas o espelho local no banco; a transação já enviada na blockchain não pode ser desfeita.
+Consulte [avisos de terceiros](THIRD-PARTY-NOTICES.txt), `distribution/windows/packaging/THIRD-PARTY-NOTICES.txt` e os arquivos de licença e origem incluídos na distribuição. O SQL de referência existente foi preservado em `docs/referencia-api/01_schema_existente.sql`.

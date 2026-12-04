@@ -1,0 +1,23 @@
+Tatu Wallet includes the following third-party components:
+
+PostgreSQL JDBC Driver 42.7.5
+License: BSD 2-Clause (the driver JAR retains META-INF/LICENSE and bundled notices).
+Project: https://jdbc.postgresql.org/
+
+Gson 2.12.1
+License: Apache License 2.0.
+Project: https://github.com/google/gson
+License text: https://www.apache.org/licenses/LICENSE-2.0
+
+JavaFX 21.0.6
+License: GNU General Public License, version 2, with the Classpath Exception.
+The license terms are available from the OpenJFX project site.
+Project: https://openjfx.io/
+
+PostgreSQL 18.7-2 Windows x64 binaries (EDB distribution; prepared separately
+under services/postgresql in the eventual Windows distribution).
+License: PostgreSQL License. Retain server_license.txt and all package-provided
+third-party and product license files from the official EDB ZIP, including the
+pgAdmin 4 and StackBuilder license notices, if those components are redistributed.
+Project: https://www.postgresql.org/
+Binary source: https://www.enterprisedb.com/download-postgresql-binaries

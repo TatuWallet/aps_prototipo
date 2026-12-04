@@ -40,6 +40,7 @@ public class CotacoesController implements TelaController {
     private AplicacaoController aplicacao;
     private List<Criptomoeda> criptomoedas = List.of();
     private boolean carregando;
+    private boolean salvando;
 
     @FXML
     public void initialize() {
@@ -58,7 +59,7 @@ public class CotacoesController implements TelaController {
 
     @Override
     public void aoAbrir() {
-        if (aplicacao == null || carregando) return;
+        if (aplicacao == null || ocupado()) return;
         carregando = true;
         definirStatus("Carregando cotações do PostgreSQL...", "texto-mudo");
         Task<ResultadoInicial> tarefa = new Task<>() {
@@ -92,9 +93,11 @@ public class CotacoesController implements TelaController {
     @FXML private void aoCadastrar() { abrirFormulario(null); }
 
     private void carregarFiltradas() {
-        if (carregando || aplicacao == null) return;
+        if (ocupado() || aplicacao == null) return;
         LocalDateTime de = filtroDe.getValue() == null ? null : filtroDe.getValue().atStartOfDay();
         LocalDateTime ate = filtroAte.getValue() == null ? null : filtroAte.getValue().atTime(LocalTime.MAX);
+        Criptomoeda selecionada = filtroCriptomoeda.getValue();
+        Long criptomoedaId = selecionada == null ? null : selecionada.getId();
         if (de != null && ate != null && de.isAfter(ate)) {
             definirStatus("A data inicial deve ser anterior à data final.", "texto-erro");
             return;
@@ -102,9 +105,8 @@ public class CotacoesController implements TelaController {
         carregando = true;
         Task<List<PrecoHistorico>> tarefa = new Task<>() {
             @Override protected List<PrecoHistorico> call() {
-                Criptomoeda selecionada = filtroCriptomoeda.getValue();
                 return aplicacao.getContexto().getCotacaoService().listarHistorico(
-                        selecionada == null ? null : selecionada.getId(), de, ate);
+                        criptomoedaId, de, ate);
             }
         };
         tarefa.setOnSucceeded(e -> {
@@ -134,34 +136,54 @@ public class CotacoesController implements TelaController {
     }
 
     private void salvar(PrecoHistorico dados, boolean edicao) {
-        try {
-            if (edicao) {
-                aplicacao.getContexto().getCotacaoService().alterar(dados.getId(), dados.getPreco(), dados.getDataHora());
-                definirStatus("Cotação atualizada com sucesso.", "texto-ok");
-            } else {
-                PrecoHistorico criada = aplicacao.getContexto().getCotacaoService().inserir(
+        if (ocupado() || aplicacao == null) return;
+        salvando = true;
+        atualizarControles(true);
+        definirStatus(edicao ? "Atualizando cotação..." : "Cadastrando cotação...", "texto-mudo");
+        Task<PrecoHistorico> tarefa = new Task<>() {
+            @Override protected PrecoHistorico call() {
+                if (edicao) {
+                    return aplicacao.getContexto().getCotacaoService()
+                            .alterar(dados.getId(), dados.getPreco(), dados.getDataHora());
+                }
+                return aplicacao.getContexto().getCotacaoService().inserir(
                         dados.getCriptomoeda().getId(), dados.getPreco(), dados.getDataHora());
-                definirStatus("Cotação " + criada.getId() + " cadastrada com sucesso.", "texto-ok");
             }
-        } catch (Exception erro) {
-            Dialogos.erro(janela(), "Falha ao salvar cotação", erro);
-            definirStatus(Dialogos.mensagemDeErro(erro), "texto-erro");
-        }
-        carregarFiltradas();
+        };
+        tarefa.setOnSucceeded(e -> {
+            salvando = false;
+            atualizarControles(false);
+            PrecoHistorico resultado = tarefa.getValue();
+            definirStatus(edicao ? "Cotação atualizada com sucesso."
+                    : "Cotação " + resultado.getId() + " cadastrada com sucesso.", "texto-ok");
+            carregarFiltradas();
+        });
+        tarefa.setOnFailed(e -> falhaEscrita("Falha ao salvar cotação", tarefa.getException()));
+        iniciar(tarefa, "cotacoes-salvar");
     }
 
     private void excluir(PrecoHistorico cotacao) {
+        if (ocupado()) return;
         String simbolo = cotacao.getCriptomoeda() == null ? "-" : cotacao.getCriptomoeda().getSimbolo();
         if (!Dialogos.confirmar(janela(), "Remover cotação", "Remover a cotação " + cotacao.getId()
                 + " de " + simbolo + " no valor de " + cotacao.getPreco() + "?")) return;
-        try {
-            aplicacao.getContexto().getCotacaoService().remover(cotacao.getId());
+        salvando = true;
+        atualizarControles(true);
+        definirStatus("Removendo cotação...", "texto-mudo");
+        Task<Void> tarefa = new Task<>() {
+            @Override protected Void call() {
+                aplicacao.getContexto().getCotacaoService().remover(cotacao.getId());
+                return null;
+            }
+        };
+        tarefa.setOnSucceeded(e -> {
+            salvando = false;
+            atualizarControles(false);
             definirStatus("Cotação removida com sucesso.", "texto-ok");
-        } catch (Exception erro) {
-            Dialogos.erro(janela(), "Falha ao remover cotação", erro);
-            definirStatus(Dialogos.mensagemDeErro(erro), "texto-erro");
-        }
-        carregarFiltradas();
+            carregarFiltradas();
+        });
+        tarefa.setOnFailed(e -> falhaEscrita("Falha ao remover cotação", tarefa.getException()));
+        iniciar(tarefa, "cotacoes-remover");
     }
 
     private TableCell<PrecoHistorico, Void> criarCelulaAcoes() {
@@ -206,16 +228,32 @@ public class CotacoesController implements TelaController {
     }
 
     private void iniciar(Task<?> tarefa, String nome) {
-        botaoNova.setDisable(true);
-        botaoFiltrar.setDisable(true);
+        atualizarControles(true);
         Thread thread = new Thread(tarefa, nome);
         thread.setDaemon(true);
         thread.start();
     }
 
     private void finalizarTarefa() {
-        botaoNova.setDisable(false);
-        botaoFiltrar.setDisable(false);
+        atualizarControles(false);
+    }
+
+    private boolean ocupado() { return carregando || salvando; }
+
+    private void atualizarControles(boolean desabilitado) {
+        botaoNova.setDisable(desabilitado);
+        botaoFiltrar.setDisable(desabilitado);
+        tabelaCotacoes.setDisable(desabilitado);
+        filtroCriptomoeda.setDisable(desabilitado);
+        filtroDe.setDisable(desabilitado);
+        filtroAte.setDisable(desabilitado);
+    }
+
+    private void falhaEscrita(String titulo, Throwable erro) {
+        salvando = false;
+        atualizarControles(false);
+        Dialogos.erro(janela(), titulo, erro);
+        definirStatus(Dialogos.mensagemDeErro(erro), "texto-erro");
     }
 
     private void definirStatus(String texto, String classe) {

@@ -1,0 +1,25 @@
+Tatu Wallet portátil — origens e avisos
+
+Java 21.0.8 (Oracle JDK) — os termos NFTC, os avisos e os direitos autorais
+dos módulos da imagem original estão em runtime\legal. A Oracle permite
+redistribuição gratuita da imagem produzida pelo jlink nos termos da NFTC.
+https://www.oracle.com/java/technologies/javase/jdk-faqs.html
+
+OpenJFX 21.0.6 — GPL v2 com Classpath Exception. Os textos e avisos dos módulos
+incluídos estão em javafx. Código-fonte correspondente, inclusive código
+nativo, e instruções de build na tag oficial 21.0.6+0 do projeto OpenJFX:
+https://github.com/openjdk/jfx21u/tree/21.0.6%2B0
+https://github.com/openjdk/jfx21u/archive/refs/tags/21.0.6%2B0.zip
+
+Gson 2.12.1 — Apache License 2.0, texto em gson\LICENSE.
+https://github.com/google/gson/tree/gson-parent-2.12.1
+
+PostgreSQL JDBC 42.7.5 — BSD 2-Clause e licenças de dependências no JAR do driver,
+em META-INF/LICENSE e META-INF/licenses.
+https://jdbc.postgresql.org/
+
+PostgreSQL 18.7-2 — PostgreSQL License e avisos EDB em services\postgresql\pgsql.
+https://www.enterprisedb.com/download-postgresql-binaries
+
+Anvil v1.10.1 — MIT e Apache-2.0, com SBOM SPDX e origem em anvil.
+https://github.com/foundry-rs/foundry/releases/tag/v1.10.1

@@ -60,6 +60,7 @@ class SaldoServiceTest {
 
     @Test
     void deveRegistrarSnapshotComSaldoOnChainEListarCronologicamente() {
+        validarEndpointTeste();
         Assumptions.assumeTrue(anvil.estaDisponivel(), "Anvil indisponível em " + anvil.getRpcUrl());
 
         Carteira carteira = criarCarteira(CONTA_ANVIL_0);
@@ -88,6 +89,24 @@ class SaldoServiceTest {
                 "A listagem deve vir em ordem cronológica");
 
         assertTrue(service.listar(999999999L, null, null, null).isEmpty());
+    }
+
+    private void validarEndpointTeste() {
+        if (!Boolean.getBoolean("tatuwallet.test")) {
+            throw new AssertionError("Operação blockchain de integração exige o marcador tatuwallet.test do Surefire.");
+        }
+        java.net.URI uri;
+        try {
+            uri = java.net.URI.create(anvil.getRpcUrl());
+        } catch (IllegalArgumentException erro) {
+            throw new AssertionError("URL de teste inválida para operação blockchain.", erro);
+        }
+        String host = uri.getHost();
+        boolean loopback = "localhost".equalsIgnoreCase(host) || "::1".equals(host)
+                || "127.0.0.1".equals(host);
+        if (!"http".equalsIgnoreCase(uri.getScheme()) || !loopback || uri.getPort() != 8546) {
+            throw new AssertionError("Operação blockchain exige exclusivamente HTTP loopback na porta 8546.");
+        }
     }
 
     @Test

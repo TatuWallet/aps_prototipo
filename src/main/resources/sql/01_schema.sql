@@ -15,6 +15,8 @@ CREATE TABLE carteira (
     CONSTRAINT uk_carteira_usuario_endereco UNIQUE (usuario_id, endereco)
 );
 
+CREATE UNIQUE INDEX uk_carteira_endereco_lower ON carteira (LOWER(endereco));
+
 CREATE TABLE saldo (
     id          BIGSERIAL      PRIMARY KEY,
     carteira_id BIGINT         NOT NULL REFERENCES carteira (id) ON DELETE CASCADE,

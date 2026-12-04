@@ -1,6 +1,7 @@
 package br.edu.ifpb.tatuwallet.ui;
 
 import br.edu.ifpb.tatuwallet.config.ConnectionFactory;
+import br.edu.ifpb.tatuwallet.config.ConfiguracaoAplicacao;
 import javafx.animation.FadeTransition;
 import javafx.animation.ParallelTransition;
 import javafx.animation.TranslateTransition;
@@ -72,7 +73,8 @@ public class AplicacaoController {
     @FXML
     private Button botaoVerificarConexoes;
 
-    private ContextoAplicacao contexto = new ContextoAplicacao();
+    private final ConfiguracaoAplicacao configuracao = ConfiguracaoAplicacao.carregar();
+    private ContextoAplicacao contexto = new ContextoAplicacao(configuracao);
     private final Map<Pagina, Button> botoesNavegacao = new EnumMap<>(Pagina.class);
 
     private Pagina paginaAtual;

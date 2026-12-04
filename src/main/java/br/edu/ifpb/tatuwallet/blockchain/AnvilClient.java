@@ -3,6 +3,7 @@ package br.edu.ifpb.tatuwallet.blockchain;
 import br.edu.ifpb.tatuwallet.exception.AnvilIndisponivelException;
 import br.edu.ifpb.tatuwallet.exception.BlockchainException;
 import br.edu.ifpb.tatuwallet.exception.RpcException;
+import br.edu.ifpb.tatuwallet.config.ConfiguracaoAplicacao;
 import br.edu.ifpb.tatuwallet.model.StatusTransacao;
 import br.edu.ifpb.tatuwallet.util.ValidadorEndereco;
 import com.google.gson.Gson;
@@ -32,7 +33,6 @@ import java.util.concurrent.atomic.AtomicLong;
  */
 public class AnvilClient {
 
-    private static final String DEFAULT_URL = "http://127.0.0.1:8545";
     private static final Duration TIMEOUT = Duration.ofSeconds(5);
 
     private final HttpClient httpClient;
@@ -42,7 +42,7 @@ public class AnvilClient {
     private final AtomicLong requestId = new AtomicLong(0);
 
     public AnvilClient() {
-        this(resolverUrl());
+        this(ConfiguracaoAplicacao.carregar().getAnvilUrl());
     }
 
     public AnvilClient(String rpcUrl) {
@@ -188,15 +188,4 @@ public class AnvilClient {
         return jsonResponse.get("result");
     }
 
-    private static String resolverUrl() {
-        String prop = System.getProperty("ANVIL_URL");
-        if (prop != null && !prop.isBlank()) {
-            return prop;
-        }
-        String env = System.getenv("ANVIL_URL");
-        if (env != null && !env.isBlank()) {
-            return env;
-        }
-        return DEFAULT_URL;
-    }
 }

@@ -1,7 +1,6 @@
 package br.edu.ifpb.tatuwallet.ui;
 
 import br.edu.ifpb.tatuwallet.model.Carteira;
-import br.edu.ifpb.tatuwallet.model.TipoCarteira;
 import br.edu.ifpb.tatuwallet.model.Usuario;
 import br.edu.ifpb.tatuwallet.service.CarteiraService;
 import br.edu.ifpb.tatuwallet.service.UsuarioService;
@@ -48,11 +47,30 @@ public class MenuCarteiras {
         if (usuario == null) {
             return;
         }
-        String endereco = console.lerTexto("Endereço Ethereum (0x...):");
-        TipoCarteira tipo = selecionarTipo();
-        String apelido = console.lerTextoOpcional("Apelido (Enter para deixar vazio):");
-        Carteira criada = carteiraService.inserir(usuario.getId(), endereco, tipo, apelido);
-        console.getOut().println("Carteira cadastrada com ID " + criada.getId() + ".");
+        int opcaoTipo = console.escolherOpcao("Tipo da carteira", List.of(
+                "CRIADA — utilizar uma conta disponível do Anvil.",
+                "IMPORTADA — informar endereço Ethereum manualmente."
+        ));
+
+        Carteira cadastrada;
+        if (opcaoTipo == 1) {
+            String apelido = console.lerTextoOpcional("Apelido (Enter para deixar vazio):");
+            cadastrada = carteiraService.criarCarteiraAnvil(usuario.getId(), apelido);
+        } else {
+            String endereco = console.lerTexto("Endereço Ethereum (0x...):");
+            String apelido = console.lerTextoOpcional("Apelido (Enter para deixar vazio):");
+            cadastrada = carteiraService.importarCarteira(usuario.getId(), endereco, apelido);
+        }
+
+        exibirResumoCadastro(cadastrada, usuario);
+    }
+
+    private void exibirResumoCadastro(Carteira carteira, Usuario usuario) {
+        console.getOut().println("Carteira cadastrada com sucesso (ID " + carteira.getId() + ").");
+        console.getOut().println("  Proprietário: " + usuario.getNome() + " (" + usuario.getEmail() + ")");
+        console.getOut().println("  Apelido: " + (carteira.getApelido() != null ? carteira.getApelido() : "-"));
+        console.getOut().println("  Tipo: " + carteira.getTipo().name());
+        console.getOut().println("  Endereço: " + carteira.getEndereco());
     }
 
     private void listar() {
@@ -78,9 +96,8 @@ public class MenuCarteiras {
             return;
         }
         console.getOut().println("O endereço é imutável: " + carteira.getEndereco());
-        TipoCarteira tipo = selecionarTipo();
         String apelido = console.lerTextoOpcional("Novo apelido (Enter para deixar vazio):");
-        Carteira alterada = carteiraService.alterar(carteira.getId(), tipo, apelido);
+        Carteira alterada = carteiraService.alterar(carteira.getId(), apelido);
         console.getOut().println("Carteira " + alterada.getId() + " alterada com sucesso.");
     }
 
@@ -136,8 +153,4 @@ public class MenuCarteiras {
         return carteiras.get(indice - 1);
     }
 
-    private TipoCarteira selecionarTipo() {
-        int indice = console.escolherOpcao("Tipo da carteira", List.of("CRIADA", "IMPORTADA"));
-        return TipoCarteira.values()[indice - 1];
-    }
 }
