@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 pg_root(){ cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P; }
+
+PG_NATIVE_LIB="$(pg_root)/services/postgresql/lib"
+export LD_LIBRARY_PATH="$PG_NATIVE_LIB"
+
 pg_fail(){ printf 'PostgreSQL portátil: %s\n' "$*" >&2; exit 1; }
 pg_prepare_paths(){
   : "${TATUWALLET_DATA_DIR:=${XDG_DATA_HOME:-$HOME/.local/share}/tatuwallet}"

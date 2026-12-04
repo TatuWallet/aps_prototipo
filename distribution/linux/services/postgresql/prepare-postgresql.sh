@@ -15,7 +15,7 @@ curl -fL --retry 3 -o "postgresql-${VERSION}.tar.bz2.sha256" "$BASE/postgresql-$
 sha256sum -c "postgresql-${VERSION}.tar.bz2.sha256" || fail 'Checksum oficial PostgreSQL inválido.'
 tar -xjf "postgresql-${VERSION}.tar.bz2"
 cd "postgresql-${VERSION}"
-./configure --prefix=/opt/tatuwallet-postgresql --with-openssl --with-icu --without-readline --without-zlib
+./configure --prefix=/opt/tatuwallet-postgresql --with-openssl --without-icu --without-readline --without-zlib
 make -j"$(getconf _NPROCESSORS_ONLN)" world-bin
 make DESTDIR="$WORK/stage" install-world-bin
 [[ ! -e "$DEST" ]] || fail "Destino já existe; escolha uma pasta nova. Nada foi substituído: $DEST"

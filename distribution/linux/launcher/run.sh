@@ -30,6 +30,7 @@ PY
 export TATUWALLET_DATA_DIR="$BASE" TW_PG_PORT="$PG_PORT" TW_ANVIL_PORT="$ANVIL_PORT"
 export TATUWALLET_MODE=portable TATUWALLET_SERVICES_READY=1
 PG="$ROOT/services/postgresql/bin"; PGDATA="$DATA/postgres"; PGLOG="$LOGS/postgresql.log"
+export LD_LIBRARY_PATH="$ROOT/services/postgresql/lib"
 ANVIL="$ROOT/services/anvil/anvil"; STATE="$DATA/anvil/state.json"; IDENTITY="$CONFIG/anvil-identity.json"; PROC="$CONFIG/anvil-process"
 APP_PID=""; PG_OWN=0; ANVIL_OWN=0; FAILED=0; ANVIL_STARTED=""
 log(){ printf '%s %s\n' "$(date -Is)" "$*" >> "$LOGS/launcher.log"; }
@@ -118,11 +119,11 @@ else
 fi
 
 if [[ -e "$PROC" ]]; then lw_fail 'Marcador Anvil anterior existe; examine processo e snapshot antes da recuperação.'; fi
-if [[ -s "$IDENTITY" ]]; then
-  "$ANVIL" --host 127.0.0.1 --port "$ANVIL_PORT" --chain-id 31337 --accounts 10 --state "$STATE" --state-interval 1 --preserve-historical-states --quiet >>"$LOGS/anvil.log" 2>&1 &
-else
-  "$ANVIL" --host 127.0.0.1 --port "$ANVIL_PORT" --chain-id 31337 --accounts 10 --state-interval 1 --preserve-historical-states --quiet >>"$LOGS/anvil.log" 2>&1 &
-fi
+"$ANVIL" --host 127.0.0.1 --port "$ANVIL_PORT" \
+  --chain-id 31337 --accounts 10 \
+  --state "$STATE" --state-interval 1 \
+  --preserve-historical-states --quiet \
+  >>"$LOGS/anvil.log" 2>&1 &
 ANVIL_PID=$!; ANVIL_OWN=1; ANVIL_STARTED="$ANVIL_PID"
 ANVIL_START="$(proc_start_ticks "$ANVIL_PID")" || lw_fail 'Não foi possível registrar a identidade do processo Anvil.'
 printf '%s %s %s\n' "$ANVIL_PID" "$(readlink -f "$ANVIL")" "$ANVIL_START" > "$PROC"; chmod 600 "$PROC"
@@ -159,6 +160,12 @@ fi
 export DB_URL="jdbc:postgresql://127.0.0.1:$PG_PORT/tatuwallet_portable" DB_USER=tatuwallet_app DB_PASSWORD="$TW_PG_APP_PASSWORD" ANVIL_URL="http://127.0.0.1:$ANVIL_PORT"
 if [[ "$MODE" == graphical ]]; then APP="$ROOT/application/TatuWallet/bin/TatuWallet"; else APP="$ROOT/application/TatuWallet/bin/TatuWalletConsole"; fi
 log "Serviços validados; abrindo modo $MODE."
-"$APP" "$@" & APP_PID=$!
+if [[ "$MODE" == console ]]; then
+  "$APP" "$@" <&0 &
+  APP_PID=$!
+else
+  "$APP" "$@" &
+  APP_PID=$!
+fi
 set +e; wait "$APP_PID"; app_rc=$?; set -e
 APP_PID=""; exit "$app_rc"
