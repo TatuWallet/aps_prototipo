@@ -13,6 +13,10 @@
 hs_err_pid*
 replay_pid*
 
+# Backups locais de banco de dados
+/backups/
+*.dump
+
 ### Maven ###
 target/
 pom.xml.tag

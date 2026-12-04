@@ -17,6 +17,7 @@
         <gson.version>2.12.1</gson.version>
         <junit.version>5.11.4</junit.version>
         <javafx.version>21.0.6</javafx.version>
+        <anvil.test.url>http://127.0.0.1:8546</anvil.test.url>
     </properties>
 
     <dependencies>
@@ -71,6 +72,8 @@
                         <DB_URL>jdbc:postgresql://localhost:5433/tatuwallet_test</DB_URL>
                         <DB_USER>postgres</DB_USER>
                         <DB_PASSWORD>tatu123</DB_PASSWORD>
+                        <ANVIL_URL>${anvil.test.url}</ANVIL_URL>
+                        <tatuwallet.test>true</tatuwallet.test>
                     </systemPropertyVariables>
                 </configuration>
             </plugin>

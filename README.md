@@ -73,19 +73,42 @@ mvn -q compile exec:java
 
 ## 5. Como rodar os testes
 
-Testes da UI (rápidos, sem depender do Anvil):
+### 5.1 Ambientes de teste isolados
+
+O desenvolvimento usa o PostgreSQL `tatuwallet_aps` e o Anvil `http://127.0.0.1:8545`. Os testes usam o PostgreSQL `tatuwallet_test` e, por padrão, o Anvil independente `http://127.0.0.1:8546`. O Surefire define `ANVIL_URL` como propriedade de sistema, que tem precedência sobre a variável de ambiente homônima; portanto, um `ANVIL_URL` de desenvolvimento não redireciona os testes para a porta 8545.
+
+Inicie um container descartável de testes com a mesma imagem Foundry usada acima, sem compartilhar volumes ou estado e expondo a porta somente no loopback:
+
+```powershell
+docker run -d --name tatu-anvil-test -p 127.0.0.1:8546:8545 --entrypoint anvil ghcr.io/foundry-rs/foundry --host 0.0.0.0
+```
+
+Confirme que o container `tatu-anvil-test` e a porta 8546 estão livres antes de iniciar. O comando não monta volumes; o estado em memória é descartável e distinto do container `anvil` de desenvolvimento. Para usar outro endpoint exclusivamente de teste, passe `-Danvil.test.url=http://127.0.0.1:PORTA` ao Maven. Nunca configure essa propriedade para `localhost:8545`.
+
+Os testes `AnvilClientTest`, `SaldoServiceTest` e parte de `TransacaoServiceTest` consultam um Anvil real; o teste de envio e os fluxos reais de transação alteram saldos/blocos. Os testes de `CarteiraServiceAnvilTest`, testes simulados de `TransacaoServiceTest` e os testes JavaFX que iniciam `HttpServer` local não precisam de nó real. Uma proteção nos testes reais falha caso o endpoint efetivo seja a porta 8545.
+
+Encerre apenas o container de testes quando terminar:
+
+```powershell
+docker stop tatu-anvil-test
+docker rm tatu-anvil-test
+```
+
+Não pare nem remova o container `anvil`. Os testes Maven também estão configurados para o banco `tatuwallet_test`; confirme essa configuração antes de executar testes que gravam no banco.
+
+### 5.2 Testes da UI (sem depender do Anvil real)
 
 ```powershell
 mvn -Dtest=ConsoleTest,MenuPrincipalSmokeTest test
 ```
 
-Todos os testes (alguns testes de blockchain são pulados automaticamente se o Anvil não estiver disponível):
+Todos os testes (testes que dependem do Anvil real são pulados automaticamente se o endpoint isolado não estiver disponível):
 
 ```powershell
 mvn test
 ```
 
-> O `maven-surefire-plugin` está configurado para apontar os testes para `jdbc:postgresql://localhost:5433/tatuwallet_test` com usuário `postgres` e senha `tatu123`.
+> O `maven-surefire-plugin` aponta para `jdbc:postgresql://localhost:5433/tatuwallet_test` e configura o Anvil de testes em `http://127.0.0.1:8546`.
 
 ## 6. Estrutura de pacotes
 

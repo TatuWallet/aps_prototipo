@@ -47,6 +47,8 @@ public class UsuariosController implements TelaController {
 
     private AplicacaoController aplicacao;
     private boolean carregando;
+    private boolean salvando;
+    private boolean removendo;
 
     @FXML
     public void initialize() {
@@ -129,21 +131,32 @@ public class UsuariosController implements TelaController {
     }
 
     private void salvar(Usuario dados) {
-        try {
-            if (dados.getId() == null) {
-                aplicacao.getContexto().getUsuarioService()
-                        .inserir(dados.getNome(), dados.getEmail());
-                informarSucesso("Usuário \"" + dados.getNome() + "\" cadastrado com sucesso.");
-            } else {
-                aplicacao.getContexto().getUsuarioService()
-                        .alterar(dados.getId(), dados.getNome(), dados.getEmail());
-                informarSucesso("Usuário \"" + dados.getNome() + "\" atualizado com sucesso.");
+        if (salvando || removendo || carregando || aplicacao == null) return;
+        salvando = true;
+        atualizarControles();
+        Task<Usuario> tarefa = new Task<>() {
+            @Override protected Usuario call() {
+                return dados.getId() == null
+                        ? aplicacao.getContexto().getUsuarioService().inserir(dados.getNome(), dados.getEmail())
+                        : aplicacao.getContexto().getUsuarioService().alterar(dados.getId(), dados.getNome(), dados.getEmail());
             }
-        } catch (Exception e) {
-            Dialogos.erro(janela(), "Falha ao salvar usuário", e);
-            definirStatus(Dialogos.mensagemDeErro(e), "texto-erro");
-        }
-        carregarUsuarios();
+        };
+        tarefa.setOnSucceeded(e -> {
+            salvando = false;
+            atualizarControles();
+            informarSucesso(dados.getId() == null
+                    ? "Usuário \"" + dados.getNome() + "\" cadastrado com sucesso."
+                    : "Usuário \"" + dados.getNome() + "\" atualizado com sucesso.");
+            carregarUsuarios();
+        });
+        tarefa.setOnFailed(e -> {
+            salvando = false;
+            atualizarControles();
+            Throwable erro = tarefa.getException();
+            Dialogos.erro(janela(), "Falha ao salvar usuário", erro);
+            definirStatus(Dialogos.mensagemDeErro(erro), "texto-erro");
+        });
+        iniciar(tarefa, "usuarios-salvar");
     }
 
     /* ------------------------------------------------------------------
@@ -151,23 +164,54 @@ public class UsuariosController implements TelaController {
        ------------------------------------------------------------------ */
 
     private void confirmarExclusao(Usuario usuario) {
-        if (carregando || aplicacao == null) {
+        if (carregando || salvando || removendo || aplicacao == null) {
             return;
         }
-        try {
-            VinculosUsuario vinculos = aplicacao.getContexto().getUsuarioService()
-                    .vinculos(usuario.getId());
+        removendo = true;
+        atualizarControles();
+        definirStatus("Consultando vínculos do usuário...", "texto-mudo");
+        Task<VinculosUsuario> tarefaVinculos = new Task<>() {
+            @Override protected VinculosUsuario call() {
+                return aplicacao.getContexto().getUsuarioService().vinculos(usuario.getId());
+            }
+        };
+        tarefaVinculos.setOnSucceeded(evento -> {
+            VinculosUsuario vinculos = tarefaVinculos.getValue();
             String aviso = montarAvisoExclusao(usuario, vinculos);
             if (!Dialogos.confirmar(janela(), "Remover usuário", aviso)) {
+                removendo = false;
+                atualizarControles();
+                definirStatus("Exclusão cancelada.", "texto-mudo");
                 return;
             }
-            aplicacao.getContexto().getUsuarioService().remover(usuario.getId());
+            executarRemocaoUsuario(usuario);
+        });
+        tarefaVinculos.setOnFailed(e -> falhaRemocao(tarefaVinculos.getException()));
+        iniciar(tarefaVinculos, "usuarios-vinculos");
+    }
+
+    private void executarRemocaoUsuario(Usuario usuario) {
+        Task<Void> tarefa = new Task<>() {
+            @Override protected Void call() {
+                aplicacao.getContexto().getUsuarioService().remover(usuario.getId());
+                return null;
+            }
+        };
+        tarefa.setOnSucceeded(e -> {
+            removendo = false;
+            atualizarControles();
             informarSucesso("Usuário \"" + usuario.getNome() + "\" removido com sucesso.");
-        } catch (Exception e) {
-            Dialogos.erro(janela(), "Falha ao remover usuário", e);
-            definirStatus(Dialogos.mensagemDeErro(e), "texto-erro");
-        }
-        carregarUsuarios();
+            carregarUsuarios();
+        });
+        tarefa.setOnFailed(e -> falhaRemocao(tarefa.getException()));
+        iniciar(tarefa, "usuarios-remover");
+    }
+
+    private void falhaRemocao(Throwable erro) {
+        removendo = false;
+        atualizarControles();
+        Dialogos.erro(janela(), "Falha ao remover usuário", erro);
+        definirStatus(Dialogos.mensagemDeErro(erro), "texto-erro");
     }
 
     private String montarAvisoExclusao(Usuario usuario, VinculosUsuario vinculos) {
@@ -216,6 +260,18 @@ public class UsuariosController implements TelaController {
         rotuloStatus.getStyleClass().removeAll("texto-erro", "texto-ok", "texto-mudo");
         rotuloStatus.getStyleClass().add(classe);
         rotuloStatus.setText(mensagem);
+    }
+
+    private void atualizarControles() {
+        boolean ocupado = carregando || salvando || removendo;
+        botaoNovo.setDisable(ocupado);
+        tabelaUsuarios.setDisable(ocupado);
+    }
+
+    private void iniciar(Task<?> tarefa, String nome) {
+        Thread thread = new Thread(tarefa, nome);
+        thread.setDaemon(true);
+        thread.start();
     }
 
     private Window janela() {

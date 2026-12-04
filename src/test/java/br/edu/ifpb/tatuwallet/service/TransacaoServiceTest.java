@@ -109,6 +109,10 @@ class TransacaoServiceTest {
     }
 
     private void exigirAnvil() {
+        if (Boolean.getBoolean("tatuwallet.test")
+                && anvil.getRpcUrl().equalsIgnoreCase("http://127.0.0.1:8545")) {
+            throw new AssertionError("Teste blockchain não pode usar o Anvil de desenvolvimento: " + anvil.getRpcUrl());
+        }
         Assumptions.assumeTrue(anvil.estaDisponivel(), "Anvil indisponível em " + anvil.getRpcUrl());
     }
 

@@ -46,6 +46,7 @@ class AnvilClientTest {
     @Test
     void deveEnviarUmEthEntreContasEConfirmarRecibo() {
         AnvilClient client = new AnvilClient();
+        assertEndpointAnvilDeTeste(client);
         Assumptions.assumeTrue(client.estaDisponivel(), "Anvil indisponível em " + client.getRpcUrl());
 
         List<String> contas = client.listarContas();
@@ -69,5 +70,12 @@ class AnvilClientTest {
 
         BigDecimal saldoDestinoDepois = client.obterSaldoEth(destino);
         assertEquals(0, saldoDestinoAntes.add(BigDecimal.ONE).compareTo(saldoDestinoDepois));
+    }
+
+    private static void assertEndpointAnvilDeTeste(AnvilClient client) {
+        if (Boolean.getBoolean("tatuwallet.test")
+                && client.getRpcUrl().equalsIgnoreCase("http://127.0.0.1:8545")) {
+            fail("Teste blockchain de escrita não pode usar o Anvil de desenvolvimento: " + client.getRpcUrl());
+        }
     }
 }
