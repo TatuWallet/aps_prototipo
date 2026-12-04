@@ -1,344 +1,495 @@
 package br.edu.ifpb.tatuwallet.ui;
 
+import br.edu.ifpb.tatuwallet.exception.AnvilIndisponivelException;
 import br.edu.ifpb.tatuwallet.model.Carteira;
+import br.edu.ifpb.tatuwallet.model.Saldo;
 import br.edu.ifpb.tatuwallet.model.TipoCarteira;
 import br.edu.ifpb.tatuwallet.model.Usuario;
-import br.edu.ifpb.tatuwallet.service.CarteiraService;
-import br.edu.ifpb.tatuwallet.service.VinculosCarteira;
-import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.concurrent.Task;
+import javafx.css.PseudoClass;
 import javafx.fxml.FXML;
-import javafx.scene.control.Alert;
+import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.control.Button;
-import javafx.scene.control.ButtonType;
+import javafx.scene.control.ButtonBase;
 import javafx.scene.control.Label;
-import javafx.scene.control.TableCell;
-import javafx.scene.control.TableColumn;
-import javafx.scene.control.TableView;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.control.TextField;
 import javafx.scene.control.Tooltip;
 import javafx.scene.input.Clipboard;
 import javafx.scene.input.ClipboardContent;
+import javafx.scene.input.MouseButton;
+import javafx.scene.layout.ColumnConstraints;
+import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.VBox;
 import javafx.stage.Window;
 
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.concurrent.Callable;
 import java.util.function.Consumer;
 
 public class CarteirasController implements TelaController {
-    @FXML private TableView<Carteira> tabelaCarteiras;
-    @FXML private TableColumn<Carteira, String> colunaProprietario, colunaEndereco, colunaApelido;
-    @FXML private TableColumn<Carteira, TipoCarteira> colunaTipo;
-    @FXML private TableColumn<Carteira, Void> colunaAcoes;
-    @FXML private Label rotuloResumo, rotuloStatus;
-    @FXML private Button botaoNovo;
+    private static final DateTimeFormatter DATA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
+    private static final PseudoClass SELECIONADA = PseudoClass.getPseudoClass("selecionada");
 
+    @FXML private ScrollPane pagina, rolagemCarteiras;
+    @FXML private GridPane colunas;
+    @FXML private VBox lista, detalhes, snapshots;
+    @FXML private Label resumo, estadoLista, apelido, endereco, tipo, valorOnChain, detalheOnChain, estadoHistorico;
+    @FXML private Button atualizar, copiarEndereco, consultar;
+
+    private final Button botaoNovo = new Button("Nova carteira");
+    private final List<Carteira> carteiras = new ArrayList<>();
+    private final Map<Long, Consulta> consultas = new HashMap<>();
     private AplicacaoController aplicacao;
+    private ContextoAplicacao contexto;
+    private Usuario perfil;
+    private Carteira selecionada;
+    private boolean telaRemovida;
     private boolean carregando;
     private boolean salvando;
-    private boolean removendo;
+    private boolean abrirCadastroAoCarregar;
+    private long versaoHistorico;
+
+    private record Consulta(BigDecimal valor, LocalDateTime horario, boolean carregando, String erro) { }
 
     @FXML
-    public void initialize() {
-        colunaProprietario.setCellValueFactory(d -> new ReadOnlyObjectWrapper<>(
-                d.getValue().getUsuario() != null ? d.getValue().getUsuario().getNome() : "-"));
-        colunaEndereco.setCellValueFactory(d -> new ReadOnlyObjectWrapper<>(d.getValue().getEndereco()));
-        colunaTipo.setCellValueFactory(d -> new ReadOnlyObjectWrapper<>(d.getValue().getTipo()));
-        colunaApelido.setCellValueFactory(d -> new ReadOnlyObjectWrapper<>(d.getValue().getApelido()));
-        colunaEndereco.setCellFactory(c -> criarCelulaEndereco());
-        colunaAcoes.setCellFactory(c -> criarAcoes());
+    private void initialize() {
+        botaoNovo.setId("nova-carteira");
+        botaoNovo.getStyleClass().add("btn-primary");
+        botaoNovo.setGraphic(Icone.ADICIONAR.criar());
+        botaoNovo.setOnAction(e -> abrirCarteira(null));
+        atualizar.setGraphic(Icone.ATUALIZAR.criar());
+        atualizar.setTooltip(new Tooltip("Atualizar carteiras e histórico"));
+        copiarEndereco.setOnAction(e -> copiar(selecionada.getEndereco()));
+        pagina.viewportBoundsProperty().addListener((obs, antes, depois) -> ajustarColunas(depois.getWidth()));
+        pagina.sceneProperty().addListener((obs, antes, depois) -> {
+            if (antes != null && depois == null) telaRemovida = true;
+        });
+        ajustarColunas(1000);
+        mostrar(detalhes, false);
+        mostrar(rolagemCarteiras, false);
+    }
+
+    private void ajustarColunas(double largura) {
+        boolean empilhar = largura < 800;
+        if (colunas.getColumnConstraints().size() == (empilhar ? 1 : 2)) return;
+        ColumnConstraints esquerda = new ColumnConstraints();
+        esquerda.setPercentWidth(empilhar ? 100 : 38);
+        ColumnConstraints direita = new ColumnConstraints();
+        direita.setPercentWidth(62);
+        colunas.getColumnConstraints().setAll(esquerda);
+        if (!empilhar) colunas.getColumnConstraints().add(direita);
+        GridPane.setConstraints(detalhes, empilhar ? 0 : 1, empilhar ? 1 : 0);
+        if (empilhar) rolagemCarteiras.setMaxHeight(245);
+        else rolagemCarteiras.setMaxHeight(535);
     }
 
     @Override
     public void setAplicacao(AplicacaoController aplicacao) {
         this.aplicacao = aplicacao;
+        contexto = aplicacao.getContexto();
+        perfil = contexto.getUsuarioAtivo();
+    }
+
+    void prepararCadastro() {
+        abrirCadastroAoCarregar = true;
     }
 
     @Override
     public void aoAbrir() {
-        carregar();
-    }
-
-    private void carregar() {
-        if (carregando || aplicacao == null) {
-            return;
-        }
-        carregando = true;
-        atualizarEstadoBotoes();
-        rotuloResumo.setText("Carregando carteiras do PostgreSQL...");
-
-        Task<List<Carteira>> tarefa = new Task<>() {
-            @Override
-            protected List<Carteira> call() {
-                return aplicacao.getContexto().getCarteiraService()
-                        .listarPorUsuario(aplicacao.getContexto().getUsuarioAtivo().getId());
-            }
-        };
-        tarefa.setOnSucceeded(e -> {
-            carregando = false;
-            atualizarEstadoBotoes();
-            List<Carteira> itens = tarefa.getValue();
-            tabelaCarteiras.getItems().setAll(itens);
-            rotuloResumo.setText(itens.isEmpty()
-                    ? "Nenhuma carteira cadastrada."
-                    : itens.size() + " carteira(s) cadastrada(s).");
-        });
-        tarefa.setOnFailed(e -> {
-            carregando = false;
-            atualizarEstadoBotoes();
-            rotuloResumo.setText("Falha ao carregar carteiras.");
-            status(Dialogos.mensagemDeErro(tarefa.getException()), "texto-erro");
-        });
-        iniciarThread(tarefa, "carteiras-listagem");
+        aplicacao.definirAcoesCabecalho(botaoNovo);
+        carregarCarteiras();
     }
 
     @FXML
-    private void aoCadastrar() {
-        abrirDialogo(null);
-    }
-
-    private void abrirDialogo(Carteira existente) {
-        if (carregando || salvando || aplicacao == null) {
-            return;
-        }
-        if (existente != null) {
-            new CarteiraDialog(janela(), existente, List.of(existente.getUsuario()))
-                    .showAndWait()
-                    .ifPresent(dados -> salvar(existente, dados));
-            return;
-        }
-
+    private void carregarCarteiras() {
+        if (!telaAtual() || carregando) return;
         carregando = true;
-        atualizarEstadoBotoes();
-        status("Carregando proprietários cadastrados...", "texto-mudo");
-
-        Task<List<Usuario>> tarefa = new Task<>() {
-            @Override
-            protected List<Usuario> call() {
-                return aplicacao.getContexto().getUsuarioService().listar();
-            }
-        };
-        tarefa.setOnSucceeded(e -> {
-            carregando = false;
-            atualizarEstadoBotoes();
-            List<Usuario> usuarios = tarefa.getValue();
-            if (usuarios.isEmpty()) {
-                Alert alerta = new Alert(Alert.AlertType.INFORMATION,
-                        "Cadastre um usuário antes de criar uma carteira.", ButtonType.OK);
-                alerta.setTitle("Nenhum usuário");
-                if (janela() != null) {
-                    alerta.initOwner(janela());
-                }
-                alerta.showAndWait();
-                return;
-            }
-            status("", "texto-mudo");
-            Usuario ativo = aplicacao.getContexto().getUsuarioAtivo();
-            new CarteiraDialog(janela(), null, usuarios, ativo)
-                    .showAndWait()
-                    .ifPresent(dados -> salvar(null, dados));
+        atualizar.setDisable(true);
+        botaoNovo.setDisable(true);
+        estado(estadoLista, "Carregando carteiras…", false);
+        executar("listar", () -> contexto.getCarteiraService().listarPorUsuario(perfil.getId()), itens -> {
+            carteiras.clear();
+            carteiras.addAll(itens);
+            atualizarLista(selecionada == null ? null : selecionada.getId(), true);
+            finalizarCarregamento();
+        }, erro -> {
+            estado(estadoLista, Dialogos.mensagemDeErro(erro), true);
+            finalizarCarregamento();
         });
-        tarefa.setOnFailed(e -> {
-            carregando = false;
-            atualizarEstadoBotoes();
-            Dialogos.erro(janela(), "Falha ao carregar usuários", tarefa.getException());
-            status(Dialogos.mensagemDeErro(tarefa.getException()), "texto-erro");
-        });
-        iniciarThread(tarefa, "carteiras-usuarios");
     }
 
-    void salvar(Carteira existente, CarteiraDialog.Dados dados) {
-        salvar(existente, dados, null, null);
+    private void finalizarCarregamento() {
+        carregando = false;
+        atualizar.setDisable(false);
+        botaoNovo.setDisable(false);
+        if (abrirCadastroAoCarregar) {
+            abrirCadastroAoCarregar = false;
+            abrirCarteira(null);
+        }
+    }
+
+    private void atualizarLista(Long id, boolean recarregarHistorico) {
+        Carteira escolha = carteiras.stream().filter(c -> c.getId().equals(id)).findFirst()
+                .orElse(carteiras.isEmpty() ? null : carteiras.get(0));
+        lista.getChildren().setAll(carteiras.stream().map(this::cartaoCarteira).toList());
+        resumo.setText(carteiras.size() + (carteiras.size() == 1 ? " carteira" : " carteiras"));
+        estado(estadoLista, carteiras.isEmpty() ? "Nenhuma carteira cadastrada." : "", false);
+        mostrar(rolagemCarteiras, !carteiras.isEmpty());
+        selecionar(escolha, recarregarHistorico);
+    }
+
+    private VBox cartaoCarteira(Carteira carteira) {
+        Button escolher = botao(nome(carteira), "carteira-escolher");
+        escolher.setTooltip(new Tooltip(nome(carteira)));
+        escolher.setMaxWidth(Double.MAX_VALUE);
+        escolher.setOnAction(e -> selecionar(carteira, false));
+        HBox.setHgrow(escolher, Priority.ALWAYS);
+        Label tipoCarteira = Indicadores.criar(carteira.getTipo());
+        Button opcoes = Icone.OPCOES.botao("Gerenciar " + nome(carteira));
+        opcoes.getStyleClass().add("carteira-opcoes");
+        opcoes.setOnAction(e -> abrirCarteira(carteira));
+        Label codigo = codigo(carteira);
+        HBox.setHgrow(codigo, Priority.ALWAYS);
+        codigo.setMaxWidth(Double.MAX_VALUE);
+        VBox cartao = new VBox(6, linha(escolher, tipoCarteira, opcoes),
+                linha(codigo, botaoCopiar(carteira)));
+        cartao.setUserData(carteira.getId());
+        cartao.getStyleClass().add("carteira-item");
+        cartao.setOnMouseClicked(evento -> {
+            if (!evento.isStillSincePress() || evento.getButton() != MouseButton.PRIMARY) return;
+            Node alvo = evento.getPickResult().getIntersectedNode();
+            while (alvo != null && alvo != cartao) {
+                if (alvo instanceof ButtonBase) return;
+                alvo = alvo.getParent();
+            }
+            selecionar(carteira, false);
+        });
+        return cartao;
+    }
+
+    private void selecionar(Carteira carteira, boolean recarregarHistorico) {
+        boolean mudou = !Objects.equals(selecionada, carteira);
+        selecionada = carteira;
+        Long id = carteira == null ? null : carteira.getId();
+        for (Node cartao : lista.getChildren()) {
+            cartao.pseudoClassStateChanged(SELECIONADA, Objects.equals(cartao.getUserData(), id));
+        }
+        mostrar(detalhes, carteira != null);
+        if (mudou) snapshots.getChildren().clear();
+        if (carteira == null) {
+            versaoHistorico++;
+            return;
+        }
+        apelido.setText(nome(carteira));
+        apelido.setTooltip(new Tooltip(nome(carteira)));
+        endereco.setText(abreviar(carteira.getEndereco()));
+        endereco.setTooltip(new Tooltip(carteira.getEndereco()));
+        Indicadores.configurar(tipo, carteira.getTipo());
+        mostrarConsulta();
+        if (mudou || recarregarHistorico) carregarHistorico(carteira);
+    }
+
+    private void abrirCarteira(Carteira carteira) {
+        if (!telaAtual() || carregando || salvando) return;
+        boolean nova = carteira == null;
+        Button excluir = nova ? null : botao("Excluir carteira", "btn-danger");
+        if (excluir != null) excluir.setOnAction(e -> confirmarExclusao(carteira, excluir.getScene().getWindow()));
+        CarteiraDialog formulario = new CarteiraDialog(perfil, carteira, nova ? null : botaoCopiar(carteira));
+        Modal.formulario(janela(), nova ? "Nova carteira" : "Editar carteira",
+                nova ? "Adicionar carteira" : "Gerenciar carteira", formulario,
+                nova ? "Salvar carteira" : "Salvar apelido", false, excluir, resposta -> {
+                    try {
+                        salvar(carteira, formulario.dados(), resultado -> {
+                            resposta.concluir();
+                            notificar(nova ? (resultado.getTipo() == TipoCarteira.CRIADA
+                                    ? "Carteira criada" : "Carteira importada") : "Apelido atualizado", "");
+                        }, erro -> resposta.falhar(Dialogos.mensagemDeErro(erro)));
+                    } catch (IllegalArgumentException erro) {
+                        resposta.falhar(erro.getMessage());
+                    }
+                });
     }
 
     void salvar(Carteira existente, CarteiraDialog.Dados dados,
                 Consumer<Carteira> aoConcluir, Consumer<Throwable> aoFalhar) {
-        if (salvando || aplicacao == null) {
-            return;
-        }
+        if (!telaAtual() || salvando || carregando) return;
         salvando = true;
-        atualizarEstadoBotoes();
-        status(existente == null && dados.tipo() == TipoCarteira.CRIADA
-                ? "Consultando Anvil e cadastrando carteira..."
-                : "Salvando carteira...", "texto-mudo");
-
-        CarteiraService carteiraService = aplicacao.getContexto().getCarteiraService();
-        Task<Carteira> tarefa = new Task<>() {
-            @Override
-            protected Carteira call() {
-                if (existente == null) {
-                    if (dados.tipo() == TipoCarteira.CRIADA) {
-                        return carteiraService.criarCarteiraAnvil(dados.usuario().getId(), dados.apelido());
-                    }
-                    return carteiraService.importarCarteira(
-                            dados.usuario().getId(), dados.endereco(), dados.apelido());
-                }
-                return carteiraService.alterar(existente.getId(), dados.apelido());
+        var servico = contexto.getCarteiraService();
+        executar("salvar", () -> {
+            if (existente != null) return servico.alterar(existente.getId(), dados.apelido());
+            if (dados.tipo() == TipoCarteira.CRIADA) {
+                return servico.criarCarteiraAnvil(perfil.getId(), dados.apelido());
             }
+            return servico.importarCarteira(perfil.getId(), dados.endereco(), dados.apelido());
+        }, resultado -> {
+            salvando = false;
+            int indice = carteiras.indexOf(resultado);
+            if (indice < 0) carteiras.add(resultado);
+            else carteiras.set(indice, resultado);
+            Long selecao = existente == null || selecionada == null ? resultado.getId() : selecionada.getId();
+            atualizarLista(selecao, false);
+            if (existente == null) rolagemCarteiras.setVvalue(1);
+            aoConcluir.accept(resultado);
+        }, erro -> {
+            salvando = false;
+            aoFalhar.accept(erro);
+        });
+    }
+
+    private void confirmarExclusao(Carteira carteira, Window gerenciamento) {
+        VBox conteudo = new VBox(10, Modal.rotulo(nome(carteira), "secao-titulo"),
+                Modal.rotulo(carteira.getEndereco(), "monoespacado"));
+        Label vinculos = Modal.rotulo("Consultando vínculos no PostgreSQL…", "modal-mensagem");
+        conteudo.getChildren().add(vinculos);
+        final boolean[] carregados = {false};
+        executar("vinculos",
+                () -> contexto.getCarteiraService().vinculos(carteira.getId()), resultado -> {
+                    carregados[0] = true;
+                    vinculos.setText("A exclusão remove " + resultado.snapshots() + " snapshot(s) e "
+                            + resultado.transacoes() + " transação(ões) cujo envio partiu desta carteira. "
+                            + "A conta e o saldo no Anvil permanecem disponíveis na rede.");
+                }, erro -> vinculos.setText(Dialogos.mensagemDeErro(erro)));
+        Modal.formulario(gerenciamento, "Excluir carteira", null, conteudo, "Excluir carteira",
+                true, null, resposta -> {
+                    if (!carregados[0]) {
+                        resposta.falhar("A exclusão exige uma consulta de vínculos bem-sucedida.");
+                        return;
+                    }
+                    executar("excluir", () -> {
+                        contexto.getCarteiraService().remover(carteira.getId());
+                        return carteira.getId();
+                    }, id -> {
+                        carteiras.remove(carteira);
+                        consultas.remove(id);
+                        atualizarLista(selecionada == null ? null : selecionada.getId(), false);
+                        resposta.concluir();
+                        gerenciamento.hide();
+                        notificar("Carteira excluída", "");
+                    }, erro -> resposta.falhar(Dialogos.mensagemDeErro(erro)));
+                });
+    }
+
+    @FXML
+    private void consultar() {
+        Carteira carteira = selecionada;
+        if (carteira == null || !telaAtual() || consultar.isDisabled()) return;
+        Long id = carteira.getId();
+        Consulta anterior = consultas.get(id);
+        BigDecimal ultimoValor = anterior == null ? null : anterior.valor();
+        LocalDateTime ultimoHorario = anterior == null ? null : anterior.horario();
+        consultas.put(id, new Consulta(ultimoValor, ultimoHorario, true, null));
+        mostrarConsulta();
+        executar("saldo", () -> contexto.getSaldoService().consultarSaldoOnChain(id), valor -> {
+            atualizarConsulta(carteira, new Consulta(valor, LocalDateTime.now(), false, null));
+        }, erro -> {
+            String mensagem = erro instanceof AnvilIndisponivelException
+                    ? "Anvil indisponível. Verifique se o nó está em execução e tente novamente."
+                    : "Falha ao consultar o saldo. " + Dialogos.mensagemDeErro(erro);
+            atualizarConsulta(carteira, new Consulta(ultimoValor, ultimoHorario, false, mensagem));
+        });
+    }
+
+    private void atualizarConsulta(Carteira carteira, Consulta resultado) {
+        if (!carteiras.contains(carteira)) return;
+        consultas.put(carteira.getId(), resultado);
+        if (carteira.equals(selecionada)) mostrarConsulta();
+    }
+
+    private void mostrarConsulta() {
+        Consulta consulta = consultas.get(selecionada.getId());
+        consultar.setDisable(consulta != null && consulta.carregando());
+        BigDecimal valor = consulta == null ? null : consulta.valor();
+        valorOnChain.setText(valor == null ? "— ETH" : SaldosUi.resumir(valor) + " ETH");
+        SaldosUi.indicarValorExato(valorOnChain, valor);
+        String legenda = consulta == null ? "Saldo ainda não consultado."
+                : consulta.carregando() ? "Consultando a rede…"
+                : consulta.erro() == null ? "" : consulta.erro();
+        if (consulta != null && consulta.horario() != null) {
+            legenda = (legenda.isBlank() ? "" : legenda + "\n")
+                    + "Última consulta bem-sucedida em " + DATA.format(consulta.horario()) + ".";
+        }
+        estado(detalheOnChain, legenda, consulta != null && consulta.erro() != null);
+    }
+
+    private void carregarHistorico(Carteira carteira) {
+        long versao = ++versaoHistorico;
+        estado(estadoHistorico, "Carregando snapshots…", false);
+        executar("historico", () -> contexto.getSaldoService().listar(carteira.getId(), null, null, null), saldos -> {
+            if (versao != versaoHistorico) return;
+            List<Saldo> recentes = new ArrayList<>(saldos);
+            Collections.reverse(recentes);
+            snapshots.getChildren().setAll(recentes.stream().map(this::linhaSnapshot).toList());
+            estado(estadoHistorico, recentes.isEmpty() ? "Nenhum snapshot registrado." : "", false);
+        }, erro -> {
+            if (versao == versaoHistorico) estado(estadoHistorico, Dialogos.mensagemDeErro(erro), true);
+        });
+    }
+
+    private HBox linhaSnapshot(Saldo saldo) {
+        Label valor = Modal.rotulo(saldo.getValorEth().stripTrailingZeros().toPlainString()
+                .replace('.', ',') + " " + saldo.getAtivo(), "campo-rotulo");
+        Label data = Modal.rotulo(data(saldo), "texto-mudo");
+        VBox informacoes = new VBox(4, valor, data);
+        HBox.setHgrow(informacoes, Priority.ALWAYS);
+        Button editar = botao("Editar", "btn-ghost");
+        editar.setOnAction(e -> editarSnapshot(saldo));
+        Button remover = botao("Remover", "btn-ghost");
+        remover.getStyleClass().add("snapshot-remover");
+        remover.setOnAction(e -> removerSnapshot(saldo));
+        HBox linha = linha(informacoes, editar, remover);
+        linha.getStyleClass().add("snapshot-item");
+        return linha;
+    }
+
+    @FXML
+    private void registrarSnapshot() {
+        Carteira carteira = selecionada;
+        if (carteira == null || !telaAtual()) return;
+        VBox conteudo = new VBox(8, Modal.rotulo(nome(carteira), "secao-titulo"), codigo(carteira),
+                Modal.rotulo("O saldo atual será lido no Anvil e gravado como um novo snapshot no PostgreSQL.",
+                        "modal-mensagem"));
+        Modal.formulario(janela(), "Registrar snapshot", "Histórico de snapshots", conteudo,
+                "Registrar snapshot", false, null, resposta -> alterarHistorico(carteira,
+                        () -> contexto.getSaldoService().registrarSnapshot(carteira.getId()),
+                        "Snapshot registrado", resposta));
+    }
+
+    private void editarSnapshot(Saldo saldo) {
+        Carteira carteira = selecionada;
+        TextField entrada = new TextField(saldo.getValorEth().toPlainString());
+        entrada.setId("valor-snapshot");
+        VBox conteudo = new VBox(10, Modal.rotulo(nome(carteira) + " · " + data(saldo), "texto-mudo"),
+                CarteiraDialog.campo("Valor em ETH", entrada));
+        Modal.formulario(janela(), "Editar snapshot", "Histórico de snapshots", conteudo,
+                "Salvar valor", false, null, resposta -> {
+                    BigDecimal valor;
+                    try {
+                        valor = new BigDecimal(entrada.getText().trim().replace(',', '.'));
+                    } catch (NumberFormatException erro) {
+                        resposta.falhar("Informe um valor em ETH com ponto ou vírgula decimal.");
+                        return;
+                    }
+                    alterarHistorico(carteira, () -> contexto.getSaldoService().alterar(saldo.getId(), valor),
+                            "Snapshot atualizado", resposta);
+                });
+    }
+
+    private void removerSnapshot(Saldo saldo) {
+        Carteira carteira = selecionada;
+        Label aviso = Modal.rotulo("Remover do PostgreSQL o snapshot de " + data(saldo)
+                + " da carteira " + nome(carteira) + "?", "modal-mensagem");
+        Modal.formulario(janela(), "Remover snapshot", "Histórico de snapshots", aviso,
+                "Remover snapshot", true, null, resposta -> alterarHistorico(carteira, () -> {
+                    contexto.getSaldoService().remover(saldo.getId());
+                    return null;
+                }, "Snapshot removido", resposta));
+    }
+
+    private void alterarHistorico(Carteira carteira, Callable<?> operacao, String mensagem, Modal.Resposta resposta) {
+        executar("snapshot", operacao, resultado -> {
+            if (carteira.equals(selecionada)) carregarHistorico(carteira);
+            resposta.concluir();
+            notificar(mensagem, "Histórico local no PostgreSQL.");
+        }, erro -> resposta.falhar(Dialogos.mensagemDeErro(erro)));
+    }
+
+    private <T> void executar(String nome, Callable<T> operacao, Consumer<T> sucesso, Consumer<Throwable> falha) {
+        Task<T> tarefa = new Task<>() {
+            @Override protected T call() throws Exception { return operacao.call(); }
         };
         tarefa.setOnSucceeded(e -> {
-            salvando = false;
-            atualizarEstadoBotoes();
-            Carteira resultado = tarefa.getValue();
-            if (aoConcluir != null) {
-                aoConcluir.accept(resultado);
-            } else if (existente == null && resultado.getTipo() == TipoCarteira.CRIADA) {
-                Dialogos.sucessoCarteiraCriada(janela(), resultado, dados.usuario());
-                status("Carteira CRIADA cadastrada: " + resultado.getEndereco(), "texto-ok");
-            } else {
-                status(existente == null
-                        ? "Carteira importada com sucesso."
-                        : "Carteira atualizada com sucesso.", "texto-ok");
-            }
-            carregar();
+            if (telaAtual()) sucesso.accept(tarefa.getValue());
         });
         tarefa.setOnFailed(e -> {
-            salvando = false;
-            atualizarEstadoBotoes();
-            Throwable erro = tarefa.getException();
-            if (aoFalhar != null) {
-                aoFalhar.accept(erro);
-            } else {
-                Dialogos.erro(janela(), "Falha ao salvar carteira", erro);
-            }
-            status(Dialogos.mensagemDeErro(erro), "texto-erro");
+            if (telaAtual()) falha.accept(tarefa.getException());
         });
-        iniciarThread(tarefa, "carteiras-salvar");
+        Thread thread = new Thread(tarefa, "carteiras-" + nome);
+        thread.setDaemon(true);
+        thread.start();
     }
 
-    private void remover(Carteira carteira) {
-        if (carregando || salvando || removendo || aplicacao == null) {
-            return;
-        }
-        removendo = true;
-        atualizarEstadoBotoes();
-        status("Consultando vínculos da carteira...", "texto-mudo");
-
-        Task<VinculosCarteira> tarefaVinculos = new Task<>() {
-            @Override
-            protected VinculosCarteira call() {
-                return aplicacao.getContexto().getCarteiraService().vinculos(carteira.getId());
-            }
-        };
-        tarefaVinculos.setOnSucceeded(evento -> {
-            VinculosCarteira vinculos = tarefaVinculos.getValue();
-            String aviso = "A carteira " + carteira.getEndereco() + " será removida.\n\nVínculos existentes: "
-                    + vinculos.snapshots() + " snapshot(s) e " + vinculos.transacoes() + " transação(ões).\n"
-                    + "Os registros vinculados também serão removidos. Deseja continuar?";
-            if (!Dialogos.confirmar(janela(), "Remover carteira", aviso)) {
-                removendo = false;
-                atualizarEstadoBotoes();
-                status("Exclusão cancelada.", "texto-mudo");
-                return;
-            }
-
-            Task<Void> tarefaRemocao = new Task<>() {
-                @Override
-                protected Void call() {
-                    aplicacao.getContexto().getCarteiraService().remover(carteira.getId());
-                    return null;
-                }
-            };
-            tarefaRemocao.setOnSucceeded(e -> {
-                removendo = false;
-                atualizarEstadoBotoes();
-                status("Carteira removida com sucesso.", "texto-ok");
-                carregar();
-            });
-            tarefaRemocao.setOnFailed(e -> finalizarFalhaRemocao(tarefaRemocao.getException()));
-            iniciarThread(tarefaRemocao, "carteiras-remocao");
-        });
-        tarefaVinculos.setOnFailed(evento -> finalizarFalhaRemocao(tarefaVinculos.getException()));
-        iniciarThread(tarefaVinculos, "carteiras-vinculos");
+    private boolean telaAtual() {
+        return perfil != null && !telaRemovida && aplicacao.getContexto() == contexto
+                && contexto.getUsuarioAtivo() == perfil;
     }
 
-    private void finalizarFalhaRemocao(Throwable erro) {
-        removendo = false;
-        atualizarEstadoBotoes();
-        Dialogos.erro(janela(), "Falha ao remover carteira", erro);
-        status(Dialogos.mensagemDeErro(erro), "texto-erro");
+    private Button botaoCopiar(Carteira carteira) {
+        Button copiar = botao("Copiar", "btn-ghost");
+        copiar.setTooltip(new Tooltip("Copiar endereço completo"));
+        copiar.setOnAction(e -> copiar(carteira.getEndereco()));
+        return copiar;
     }
 
-    private TableCell<Carteira, String> criarCelulaEndereco() {
-        return new TableCell<>() {
-            private final Label texto = new Label();
-            private final Button copiar = new Button("Copiar");
-            private final HBox caixa = new HBox(6, texto, copiar);
-            {
-                texto.setMaxWidth(170);
-                texto.setStyle("-fx-text-overrun: ellipsis;");
-                copiar.setOnAction(e -> {
-                    Carteira carteira = getTableView().getItems().get(getIndex());
-                    copiarParaAreaDeTransferencia(carteira.getEndereco());
-                });
-            }
-
-            @Override
-            protected void updateItem(String valor, boolean vazio) {
-                super.updateItem(valor, vazio);
-                if (vazio || valor == null) {
-                    setGraphic(null);
-                } else {
-                    texto.setText(valor);
-                    texto.setTooltip(new Tooltip(valor));
-                    setGraphic(caixa);
-                }
-            }
-        };
-    }
-
-    private TableCell<Carteira, Void> criarAcoes() {
-        Button editar = new Button("Editar");
-        Button excluir = new Button("Excluir");
-        editar.getStyleClass().addAll("btn-secondary", "botao-acao");
-        excluir.getStyleClass().addAll("btn-danger", "botao-perigoso");
-        HBox botoes = new HBox(8, editar, excluir);
-        return new TableCell<>() {
-            @Override
-            protected void updateItem(Void item, boolean vazio) {
-                super.updateItem(item, vazio);
-                Carteira c = vazio ? null : getTableRow().getItem();
-                if (c == null) {
-                    setGraphic(null);
-                } else {
-                    editar.setOnAction(e -> abrirDialogo(c));
-                    excluir.setOnAction(e -> remover(c));
-                    setGraphic(botoes);
-                }
-            }
-        };
-    }
-
-    private void copiarParaAreaDeTransferencia(String texto) {
+    private void copiar(String codigo) {
         ClipboardContent conteudo = new ClipboardContent();
-        conteudo.putString(texto);
-        Clipboard.getSystemClipboard().setContent(conteudo);
-    }
-
-    private void atualizarEstadoBotoes() {
-        if (botaoNovo != null) {
-            botaoNovo.setDisable(carregando || salvando || removendo);
+        conteudo.putString(codigo);
+        if (Clipboard.getSystemClipboard().setContent(conteudo)) {
+            notificar("Endereço copiado", "O endereço completo está na área de transferência.");
+        } else {
+            aplicacao.notificacoes().mostrar(Notificacoes.Tipo.ERRO, "Falha ao copiar", "Tente novamente.");
         }
     }
 
-    private void status(String texto, String classe) {
-        if (rotuloStatus == null) {
-            return;
-        }
-        rotuloStatus.getStyleClass().removeAll("texto-erro", "texto-ok", "texto-mudo");
-        rotuloStatus.getStyleClass().add(classe);
-        rotuloStatus.setText(texto);
+    private void notificar(String titulo, String mensagem) {
+        aplicacao.notificacoes().mostrar(Notificacoes.Tipo.SUCESSO, titulo, mensagem);
     }
 
     private Window janela() {
-        return tabelaCarteiras == null || tabelaCarteiras.getScene() == null
-                ? null
-                : tabelaCarteiras.getScene().getWindow();
+        return pagina.getScene().getWindow();
     }
 
-    private void iniciarThread(Task<?> tarefa, String nome) {
-        Thread thread = new Thread(tarefa, nome);
-        thread.setDaemon(true);
-        thread.start();
+    private static Label codigo(Carteira carteira) {
+        Label codigo = Modal.rotulo(abreviar(carteira.getEndereco()), "monoespacado");
+        codigo.setTooltip(new Tooltip(carteira.getEndereco()));
+        return codigo;
+    }
+
+    private static String abreviar(String valor) {
+        return valor.length() <= 18 ? valor : valor.substring(0, 9) + "…" + valor.substring(valor.length() - 7);
+    }
+
+    private static String nome(Carteira carteira) {
+        return carteira.getApelido() == null || carteira.getApelido().isBlank() ? "Carteira" : carteira.getApelido();
+    }
+
+    private static String data(Saldo saldo) {
+        return saldo.getDataHora() == null ? "Data indisponível" : DATA.format(saldo.getDataHora());
+    }
+
+    private static Button botao(String texto, String classe) {
+        Button botao = new Button(texto);
+        botao.getStyleClass().add(classe);
+        return botao;
+    }
+
+    private static HBox linha(Node... nos) {
+        HBox caixa = new HBox(8, nos);
+        caixa.setAlignment(Pos.CENTER_LEFT);
+        return caixa;
+    }
+
+    private static void estado(Label rotulo, String texto, boolean erro) {
+        rotulo.getStyleClass().removeAll("texto-mudo", "texto-erro");
+        rotulo.getStyleClass().add(erro ? "texto-erro" : "texto-mudo");
+        rotulo.setText(texto);
+        mostrar(rotulo, !texto.isEmpty());
+    }
+
+    private static void mostrar(Node no, boolean visivel) {
+        no.setVisible(visivel);
+        no.setManaged(visivel);
     }
 
     boolean isSalvando() {

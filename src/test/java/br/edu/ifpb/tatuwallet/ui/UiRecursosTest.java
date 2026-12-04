@@ -12,6 +12,8 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Set;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -29,17 +31,17 @@ class UiRecursosTest {
             "/fxml/DashboardView.fxml",
             "/fxml/PlaceholderView.fxml",
             "/fxml/UsuariosView.fxml",
+            "/fxml/CarteirasView.fxml",
             "/fxml/SaldosView.fxml",
             "/fxml/TransacoesView.fxml",
             "/fxml/CotacoesView.fxml",
-            "/fxml/MovimentacoesFiatView.fxml",
-            "/fxml/FavoritosView.fxml"
+            "/fxml/MovimentacoesFiatView.fxml"
     );
 
     private static final List<String> TELAS_COM_CONTROLLERS = List.of(
             "/fxml/AplicacaoView.fxml", "/fxml/LoginView.fxml", "/fxml/DashboardView.fxml", "/fxml/UsuariosView.fxml",
             "/fxml/CarteirasView.fxml", "/fxml/SaldosView.fxml", "/fxml/TransacoesView.fxml",
-            "/fxml/CotacoesView.fxml", "/fxml/MovimentacoesFiatView.fxml", "/fxml/FavoritosView.fxml",
+            "/fxml/CotacoesView.fxml", "/fxml/MovimentacoesFiatView.fxml",
             "/fxml/PlaceholderView.fxml"
     );
 
@@ -55,6 +57,12 @@ class UiRecursosTest {
                 "Ícone ausente.");
         assertNotNull(getClass().getResourceAsStream("/images/tatu-wallet-banner.png"),
                 "Banner ausente.");
+        for (String peso : List.of("Regular", "Medium", "SemiBold", "Bold")) {
+            assertNotNull(getClass().getResource("/fonts/Inter-" + peso + ".otf"));
+        }
+        assertNotNull(getClass().getResource("/fonts/OFL-Inter.txt"));
+        assertNotNull(getClass().getResource("/icons/house.svg"));
+        assertNotNull(getClass().getResource("/icons/LICENSE-Lucide.txt"));
     }
 
     @Test
@@ -106,7 +114,7 @@ class UiRecursosTest {
         DocumentBuilderFactory fabrica = DocumentBuilderFactory.newInstance();
         fabrica.setNamespaceAware(true);
         for (String caminho : List.of("/fxml/SaldosView.fxml", "/fxml/TransacoesView.fxml",
-                "/fxml/CotacoesView.fxml", "/fxml/MovimentacoesFiatView.fxml")) {
+                "/fxml/MovimentacoesFiatView.fxml")) {
             try (InputStream entrada = getClass().getResourceAsStream(caminho)) {
                 Document documento = fabrica.newDocumentBuilder().parse(entrada);
                 NodeList tabelas = documento.getElementsByTagName("TableView");
@@ -149,10 +157,21 @@ class UiRecursosTest {
     }
 
     @Test
-    void favoritosDeveUsarTelaRealEControllerRegistrado() {
-        assertTrue(Pagina.FAVORITOS.getRecursoFxml().endsWith("FavoritosView.fxml"));
-        assertTrue(FavoritosController.class.getName().equals(
-                "br.edu.ifpb.tatuwallet.ui.FavoritosController"));
+    void favoritosDeveUsarCatalogoSemItemSeparadoNaSidebar() throws Exception {
+        assertEquals(Pagina.COTACOES.getRecursoFxml(), Pagina.FAVORITOS.getRecursoFxml());
+        assertFalse(ler("/fxml/AplicacaoView.fxml").contains("text=\"Favoritos\""));
+    }
+
+    @Test
+    void cabecalhoAbrePerfilESidebarMantemSomenteAsCincoSecoesPrincipais() throws Exception {
+        String aplicacao = ler("/fxml/AplicacaoView.fxml");
+        assertTrue(aplicacao.contains("fx:id=\"botaoPerfil\""));
+        assertFalse(aplicacao.contains("fx:id=\"botaoUsuarios\""));
+        assertTrue(aplicacao.contains("text=\"Início\""));
+        assertTrue(aplicacao.contains("text=\"Carteiras\""));
+        assertTrue(aplicacao.contains("text=\"Transações\""));
+        assertTrue(aplicacao.contains("text=\"Criptomoedas\""));
+        assertTrue(aplicacao.contains("text=\"Movimentações Fiat\""));
     }
 
     @Test void telaDeAcessoDeveSerInicialEAreasDeUsuarioNaoExporSeletoresTecnicos() throws Exception {
@@ -161,7 +180,7 @@ class UiRecursosTest {
         assertTrue(login.contains("fx:controller=\"br.edu.ifpb.tatuwallet.ui.LoginController\""));
         assertTrue(login.contains("tatu-wallet-banner.png"));
         for (String caminho : List.of("/fxml/CarteirasView.fxml", "/fxml/SaldosView.fxml",
-                "/fxml/TransacoesView.fxml", "/fxml/MovimentacoesFiatView.fxml", "/fxml/FavoritosView.fxml")) {
+                "/fxml/TransacoesView.fxml", "/fxml/MovimentacoesFiatView.fxml", "/fxml/CotacoesView.fxml")) {
             String conteudo = ler(caminho);
             assertTrue(!conteudo.contains("text=\"ID\""), caminho + " não deve expor ID técnico");
             assertTrue(!conteudo.contains("fx:id=\"seletorUsuario\""), caminho + " não deve escolher outro usuário");
@@ -177,16 +196,19 @@ class UiRecursosTest {
 
     @Test
     void cssDeveConterPaletaEClassesPrincipais() throws Exception {
-        try (InputStream entrada = getClass().getResourceAsStream("/css/tatu-wallet.css")) {
-            assertNotNull(entrada, "CSS principal ausente.");
-            String css = new String(entrada.readAllBytes(), StandardCharsets.UTF_8);
-
-            assertTrue(css.contains("#12091F"), "Paleta: cor de fundo ausente.");
-            assertTrue(css.contains("#8549E8"), "Paleta: cor primária ausente.");
-            assertTrue(css.contains(".sidebar"), "Classe .sidebar ausente.");
-            assertTrue(css.contains(".nav-botao-ativo"), "Classe .nav-botao-ativo ausente.");
-            assertTrue(css.contains(".card"), "Classe .card ausente.");
-            assertTrue(css.contains(".botao-primario"), "Classe .botao-primario ausente.");
+        String css = ler("/css/tatu-wallet.css");
+        for (String arquivo : List.of("theme.css", "components.css", "layout.css", "dialogs.css")) {
+            assertTrue(css.contains("@import \"" + arquivo + "\""), "Importação ausente: " + arquivo);
         }
+        String tema = ler("/css/theme.css");
+        assertTrue(tema.contains("tatu-fundo: #0E0B16"));
+        assertTrue(tema.contains("tatu-primaria: #894CF5"));
+        String layout = ler("/css/layout.css");
+        assertTrue(layout.contains(".sidebar"));
+        assertTrue(layout.contains(":pagina-ativa"));
+        String componentes = ler("/css/components.css");
+        assertTrue(componentes.contains(".card"));
+        assertTrue(componentes.contains(".btn-primary"));
+        assertTrue(ler("/css/dialogs.css").contains(".modal-tatu"));
     }
 }

@@ -6,6 +6,7 @@ Este guia descreve a distribuição portátil preview do Tatu Wallet para Window
 
 - Windows 11 x64 é o alvo da preview.
 - Microsoft Visual C++ Redistributable v14 x64, necessário ao PostgreSQL e ao Anvil incluídos.
+- Windows PowerShell 5.1 e .NET Framework 4.x, componentes incluídos no Windows 11.
 - A pasta completa da distribuição extraída e mantida junta.
 - Permissão de execução conforme a política PowerShell vigente no computador.
 
@@ -16,21 +17,27 @@ Não há garantia de funcionamento em qualquer computador Windows. A validação
 1. Abra o PowerShell e confira o arquivo recebido. Substitua os nomes abaixo pelos caminhos reais:
 
    ```powershell
-   Get-FileHash -Algorithm SHA256 -LiteralPath 'C:\caminho\TatuWallet-Portable-Windows-x64-preview.zip'
-   Get-Content -LiteralPath 'C:\caminho\TatuWallet-Portable-Windows-x64-preview.zip.sha256'
+   Get-FileHash -Algorithm SHA256 -LiteralPath 'C:\caminho\TatuWallet-Portable-Windows-x64-O1-validacao-preview.zip'
+   Get-Content -LiteralPath 'C:\caminho\TatuWallet-Portable-Windows-x64-O1-validacao-preview.zip.sha256'
    ```
 
    Os valores precisam corresponder. Se não corresponderem, não extraia nem execute o pacote e informe o responsável.
 
 2. Use **Extrair Tudo** e mantenha a pasta `TatuWallet` inteira. Em discos sem nomes curtos do Windows, tanto o caminho de instalação quanto o diretório-base dos dados precisam evitar acentos; veja [limitações de caminho](VALIDACAO-E-TESTES.md#limita%C3%A7%C3%B5es-e-pend%C3%AAncias).
 
-3. Na pasta extraída, abra `Iniciar-TatuWallet.bat` para a interface gráfica ou `Iniciar-TatuWallet-Console.bat` para o terminal. No primeiro uso, aguarde a preparação dos dados e serviços locais. Não abra uma segunda instância da mesma instalação enquanto a primeira estiver em uso.
+3. Na raiz extraída, abra `TatuWallet.exe` para a interface gráfica ou `TatuWalletConsole.exe` para o terminal. No primeiro uso, aguarde a preparação dos dados e serviços locais. Use os BATs para diagnóstico no terminal. Os executáveis na pasta `application/` são internos.
 
 A interface gráfica abre uma janela. No terminal, use os menus; a opção `0` do menu principal encerra a aplicação. Aguarde a mensagem de encerramento dos serviços antes de desligar o computador ou fechar a janela de inicialização.
 
-## Primeiro uso e seleção de usuário
+## Primeiro uso e gerenciamento de perfis
 
-Na tela ou menu de usuários, cadastre um usuário e selecione-o para acessar os recursos associados. Essa seleção serve para organizar os dados da demonstração. Não há senha, verificação de identidade nem autenticação segura.
+Na tela de acesso, cadastre um perfil local ou selecione um perfil existente para acessar os recursos associados. Use o menu de opções do card para editar ou excluir o perfil. A exclusão continua disponível somente nessa tela e informa os vínculos afetados antes da confirmação.
+
+Dentro da aplicação, selecione o avatar, nome ou e-mail no cabeçalho para abrir **Meu perfil**. Edite nome e e-mail do perfil ativo e salve; o cabeçalho e o avatar são atualizados sem sair da conta. **Trocar conta**, no cabeçalho ou no modal, retorna à tela de acesso. Se houver alterações digitadas no modal, a aplicação pede confirmação antes de descartá-las.
+
+Em janelas estreitas, use o avatar para abrir **Meu perfil**. O tooltip do avatar mostra o nome e o e-mail completos. Na confirmação de descarte, use **Cancelar** ou **Escape** para retornar ao formulário com o que digitou. Clique em **Descartar alterações** ou use **Espaço** com o botão em foco para trocar de conta.
+
+As cinco seções principais são **Início**, **Carteiras**, **Transações**, **Criptomoedas** e **Movimentações Fiat**. A seleção do perfil organiza os dados da demonstração; não há senha, verificação de identidade nem autenticação segura.
 
 Cadastre uma carteira escolhendo um dos tipos:
 
@@ -45,11 +52,13 @@ O tipo e o endereço são definidos no cadastro; o apelido pode ser alterado. En
 - **Enviar ETH**: selecione uma carteira `CRIADA`, informe endereço destinatário e valor positivo, e confirme. Uma transação confirmada não pode ser revertida. Use exclusivamente endereços e saldo da rede local fictícia.
 - **Receber ETH**: informe o endereço de uma carteira para receber de outra conta da pool Anvil ou de uma carteira `CRIADA`.
 - **Histórico**: consulte as transações locais associadas às carteiras. O histórico combina registros do PostgreSQL e dados de recibo do Anvil.
-- **Cotações**: cadastre preços manualmente; não existe consulta a uma API externa de cotação.
+- **Criptomoedas**. Na interface gráfica, busque uma moeda por nome ou símbolo, abra seus detalhes e registre cotações manualmente. Consulte o gráfico e o histórico da moeda ou abra **Histórico de cotações** no catálogo para consultar por moeda e período. O catálogo e as cotações são compartilhados entre os perfis. No terminal, use o menu **Cotações**.
 - **Movimentações fiat**: registre entradas e saídas em moeda fiduciária como anotações da demonstração. Elas não movimentam dinheiro.
-- **Favoritos**: associe criptomoedas disponíveis ao usuário selecionado.
+- **Favoritos**. Na interface gráfica, use a estrela em Criptomoedas ou no Dashboard e selecione **Favoritas** para ver só as moedas do perfil ativo. Para trocar a moeda associada a um favorito, abra os detalhes da moeda favoritada e use **Trocar moeda favorita**. No terminal, use o menu **Favoritos**.
 
 Os recursos disponíveis e seus filtros podem variar entre tela e terminal. Ambos usam o mesmo backend e os mesmos dados.
+
+Passe o ponteiro sobre um saldo resumido em ETH para consultar o valor exato. Nas movimentações Fiat, use horários no formato `HH:mm` ou `HH:mm:ss`, incluindo `00:00` e `23:59:59`. Para consultar a conectividade, use o ícone de atualização no rodapé da sidebar. Os indicadores de PostgreSQL e Anvil são independentes. Uma operação pode falhar mesmo com o serviço conectado.
 
 ## Dados, persistência e encerramento
 

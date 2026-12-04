@@ -1,185 +1,340 @@
 package br.edu.ifpb.tatuwallet.ui;
 
-import br.edu.ifpb.tatuwallet.config.ConnectionFactory;
 import br.edu.ifpb.tatuwallet.config.ConfiguracaoAplicacao;
-import javafx.animation.FadeTransition;
-import javafx.animation.ParallelTransition;
-import javafx.animation.TranslateTransition;
+import br.edu.ifpb.tatuwallet.config.ConnectionFactory;
+import br.edu.ifpb.tatuwallet.exception.RegistroDuplicadoException;
+import br.edu.ifpb.tatuwallet.exception.RegistroNaoEncontradoException;
+import br.edu.ifpb.tatuwallet.exception.ValidacaoException;
+import br.edu.ifpb.tatuwallet.model.Usuario;
+import javafx.application.Platform;
 import javafx.concurrent.Task;
+import javafx.css.PseudoClass;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
+import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.control.TextField;
+import javafx.scene.control.Tooltip;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
-import javafx.util.Duration;
 
 import java.io.IOException;
 import java.sql.Connection;
 import java.util.EnumMap;
+import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.Callable;
+import java.util.function.Consumer;
 
-/**
- * Controller da janela principal: mantém a sidebar fixa, o cabeçalho com o título da página,
- * a área central de conteúdo e a barra inferior com os indicadores de conexão.
- *
- * <p>A navegação é centralizada: cada clique na sidebar substitui o conteúdo central por
- * outro FXML, injeta a referência desta janela nos controllers das telas e destaca o item
- * ativo. Nenhuma regra de negócio ou acesso a banco acontece aqui — apenas a verificação
- * de disponibilidade das conexões, executada em thread separada para não bloquear a UI.</p>
- */
+/** Coordena a seleção de perfil local, a navegação e o estado das conexões. */
 public class AplicacaoController {
+    private static final PseudoClass PAGINA_ATIVA = PseudoClass.getPseudoClass("pagina-ativa");
+    private static final double LARGURA_CABECALHO_COMPLETO = 850;
 
-    private static final String ESTILO_NAV_ATIVO = "nav-botao-ativo";
-    private static final String CLASSE_INDICADOR = "indicador";
+    @FXML private ScrollPane acesso;
+    @FXML private BorderPane estruturaInterna;
+    @FXML private StackPane areaConteudo;
+    @FXML private VBox areaNotificacoes;
+    @FXML private HBox acoesCabecalho;
+    @FXML private VBox identificacaoUsuario;
+    @FXML private Label tituloPagina, subtituloPagina;
+    @FXML private Label avatarUsuario, nomeUsuario, emailUsuario;
+    @FXML private Button botaoDashboard, botaoPerfil, botaoCarteiras,
+            botaoTransacoes, botaoCotacoes, botaoMovimentacoes;
+    @FXML private Region pontoBanco, pontoAnvil;
+    @FXML private Label rotuloBanco, rotuloAnvil, detalheAnvil;
+    @FXML private Button botaoVerificarConexoes;
 
-    @FXML
-    private Label tituloPagina;
-    @FXML private Label usuarioAtivo;
-    @FXML
-    private Label subtituloPagina;
-    @FXML
-    private StackPane areaConteudo;
-
-    @FXML
-    private Button botaoDashboard;
-    @FXML
-    private Button botaoUsuarios;
-    @FXML
-    private Button botaoCarteiras;
-    @FXML
-    private Button botaoSaldos;
-    @FXML
-    private Button botaoTransacoes;
-    @FXML
-    private Button botaoCotacoes;
-    @FXML
-    private Button botaoMovimentacoes;
-    @FXML
-    private Button botaoFavoritos;
-
-    @FXML
-    private Region pontoBanco;
-    @FXML
-    private Region pontoAnvil;
-    @FXML
-    private Label rotuloBanco;
-    @FXML
-    private Label rotuloAnvil;
-    @FXML
-    private Label detalheAnvil;
-    @FXML
-    private Button botaoVerificarConexoes;
-
-    private final ConfiguracaoAplicacao configuracao = ConfiguracaoAplicacao.carregar();
-    private ContextoAplicacao contexto = new ContextoAplicacao(configuracao);
+    private ContextoAplicacao contexto = new ContextoAplicacao(ConfiguracaoAplicacao.carregar());
     private final Map<Pagina, Button> botoesNavegacao = new EnumMap<>(Pagina.class);
-
     private Pagina paginaAtual;
-    private boolean verificandoConexoes;
+    private CotacoesController criptomoedas;
+    private Task<Boolean> verificacaoAnvil, verificacaoBanco;
+    private Notificacoes notificacoes;
+    private LoginController login;
+
+    private enum Estado { VERIFICANDO, OK, ERRO }
 
     @FXML
     public void initialize() {
-        botoesNavegacao.put(Pagina.DASHBOARD, botaoDashboard);
-        botoesNavegacao.put(Pagina.USUARIOS, botaoUsuarios);
-        botoesNavegacao.put(Pagina.CARTEIRAS, botaoCarteiras);
-        botoesNavegacao.put(Pagina.SALDOS, botaoSaldos);
-        botoesNavegacao.put(Pagina.TRANSACOES, botaoTransacoes);
-        botoesNavegacao.put(Pagina.COTACOES, botaoCotacoes);
-        botoesNavegacao.put(Pagina.MOVIMENTACOES_FIAT, botaoMovimentacoes);
-        botoesNavegacao.put(Pagina.FAVORITOS, botaoFavoritos);
-
-        botoesNavegacao.forEach((pagina, botao) -> botao.setOnAction(evento -> navegar(pagina)));
-
-        detalheAnvil.setText("Nó Anvil: " + contexto.getAnvilClient().getRpcUrl());
-
-        atualizarUsuarioAtivo();
-
+        vincular(Pagina.DASHBOARD, botaoDashboard, Icone.INICIO);
+        vincular(Pagina.CARTEIRAS, botaoCarteiras, Icone.CARTEIRA);
+        vincular(Pagina.TRANSACOES, botaoTransacoes, Icone.TRANSACOES);
+        vincular(Pagina.COTACOES, botaoCotacoes, Icone.MOEDAS);
+        vincular(Pagina.MOVIMENTACOES_FIAT, botaoMovimentacoes, Icone.FIAT);
+        botaoPerfil.setOnAction(evento -> abrirMeuPerfil());
+        botaoPerfil.setTooltip(new Tooltip("Meu perfil"));
+        botaoPerfil.setAccessibleText("Meu perfil");
+        botaoVerificarConexoes.setGraphic(Icone.ATUALIZAR.criar());
+        botaoVerificarConexoes.setTooltip(new Tooltip("Verificar Anvil e PostgreSQL"));
+        notificacoes = new Notificacoes(areaNotificacoes);
+        areaConteudo.widthProperty().addListener((prop, antes, depois) -> ajustarIdentificacaoUsuario());
         exibirAcesso();
     }
 
-    public void setContexto(ContextoAplicacao contexto) { this.contexto = contexto; }
+    private void vincular(Pagina pagina, Button botao, Icone icone) {
+        botoesNavegacao.put(pagina, botao);
+        botao.setGraphic(icone.criar());
+        botao.setOnAction(evento -> navegar(pagina));
+    }
+
+    public void setContexto(ContextoAplicacao contexto) {
+        this.contexto = contexto;
+    }
 
     public ContextoAplicacao getContexto() {
         return contexto;
     }
 
-    @FXML private void aoTrocarConta() {
+    Notificacoes notificacoes() {
+        return notificacoes;
+    }
+
+    @FXML
+    private void aoTrocarConta() {
         contexto.sair();
-        atualizarUsuarioAtivo();
+        encerrar();
+        areaConteudo.getChildren().clear();
+        definirAcoesCabecalho();
+        paginaAtual = null;
+        criptomoedas = null;
         exibirAcesso();
     }
 
     private void exibirAcesso() {
+        estruturaInterna.setVisible(false);
+        estruturaInterna.setManaged(false);
+        acesso.setManaged(true);
+        acesso.setVisible(true);
         try {
             FXMLLoader carregador = new FXMLLoader(getClass().getResource("/fxml/LoginView.fxml"));
-            Parent raiz = carregador.load();
-            LoginController login = carregador.getController();
+            acesso.setContent(carregador.load());
+            login = carregador.getController();
             login.setAplicacao(this);
-            areaConteudo.getChildren().setAll(raiz);
-            tituloPagina.setText("Acesso");
-            subtituloPagina.setText("Escolha sua conta para continuar");
-            paginaAtual = null;
-            destacarItemAtivo(null);
-        } catch (IOException e) {
-            exibirFalhaAcesso(e);
+            login.aoAbrir();
+        } catch (IOException erro) {
+            Label aviso = new Label("Não foi possível abrir a tela de acesso.");
+            aviso.setWrapText(true);
+            aviso.getStyleClass().add("texto-erro");
+            acesso.setContent(new StackPane(aviso));
         }
     }
 
-    public void entrarComo(br.edu.ifpb.tatuwallet.model.Usuario usuario) {
+    public void entrarComo(Usuario usuario) {
         contexto.entrar(usuario);
+        encerrarAcesso();
         atualizarUsuarioAtivo();
+        detalheAnvil.setText(contexto.getAnvilClient().getRpcUrl());
+        acesso.setVisible(false);
+        acesso.setManaged(false);
+        acesso.setContent(null);
+        estruturaInterna.setManaged(true);
+        estruturaInterna.setVisible(true);
         atualizarIndicadoresConexao();
         navegar(Pagina.DASHBOARD);
+        botaoDashboard.requestFocus();
     }
 
-    private void atualizarUsuarioAtivo() {
-        if (usuarioAtivo != null) {
-            var usuario = contexto.getUsuarioAtivo();
-            usuarioAtivo.setText(usuario == null ? "" : usuario.getNome() + " · " + usuario.getEmail());
+    void atualizarUsuarioAtivo() {
+        Usuario usuario = contexto.getUsuarioAtivo();
+        if (usuario == null) {
+            return;
         }
+        String nome = usuario.getNome();
+        String email = usuario.getEmail();
+        avatarUsuario.setText(iniciais(nome));
+        nomeUsuario.setText(nome);
+        emailUsuario.setText(email);
+        String identificacao = "Meu perfil. " + nome + ", " + email;
+        botaoPerfil.setTooltip(new Tooltip(nome + "\n" + email + "\nAbrir Meu perfil"));
+        botaoPerfil.setAccessibleText(identificacao);
     }
 
-    private void exibirFalhaAcesso(Exception erro) {
-        Label mensagem = new Label("Não foi possível abrir a tela de acesso: " + erro.getMessage());
-        mensagem.getStyleClass().add("texto-erro");
-        areaConteudo.getChildren().setAll(mensagem);
+    static String iniciais(String nome) {
+        String[] partes = nome.replaceAll("(?U)\\s+", " ").strip().split(" ");
+        String iniciais = primeiraLetra(partes[0]);
+        if (partes.length > 1) {
+            iniciais += primeiraLetra(partes[partes.length - 1]);
+        }
+        return iniciais.toUpperCase(Locale.ROOT);
     }
 
-    /**
-     * Substitui o conteúdo central pela página informada.
-     *
-     * @param pagina página de destino; ignorada se já estiver exibida
-     */
+    private static String primeiraLetra(String texto) {
+        return texto.isEmpty() ? "" : texto.substring(0, texto.offsetByCodePoints(0, 1));
+    }
+
+    private void abrirMeuPerfil() {
+        Usuario ativo = contexto.getUsuarioAtivo();
+        if (ativo == null) return;
+
+        FormularioUsuario campos = new FormularioUsuario(ativo.getNome(), ativo.getEmail());
+        Label avatar = new Label(iniciais(ativo.getNome()));
+        avatar.getStyleClass().add("perfil-avatar");
+        Label nome = Modal.rotulo(ativo.getNome(), "perfil-nome");
+        Label email = Modal.rotulo(ativo.getEmail(), "perfil-email");
+        Label local = Modal.rotulo("Perfil local", "texto-mudo");
+        VBox identificacao = new VBox(4, nome, email, local);
+        HBox resumo = new HBox(12, avatar, identificacao);
+        resumo.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+        resumo.getStyleClass().add("perfil-resumo-modal");
+        VBox formulario = new VBox(18, resumo, campos.raiz());
+
+        Button trocar = new Button("Trocar conta");
+        trocar.getStyleClass().add("btn-ghost");
+        Modal.formulario(janela(), "Meu perfil", "Gerenciar conta", formulario,
+                "Salvar alterações", trocar, fecharModal -> {
+                    boolean alterado = !campos.nome().getText().trim().equals(ativo.getNome())
+                            || !campos.email().getText().trim().equalsIgnoreCase(ativo.getEmail());
+                    if (alterado && !Modal.confirmar(campos.raiz().getScene().getWindow(), "Descartar alterações?",
+                            "Se trocar de conta agora, os dados digitados não serão salvos.",
+                            null, "Descartar alterações", true)) {
+                        return;
+                    }
+                    fecharModal.run();
+                    Platform.runLater(this::aoTrocarConta);
+                }, resposta -> salvarPerfilAtivo(ativo, campos, resposta));
+    }
+
+    private void salvarPerfilAtivo(Usuario usuarioInicial, FormularioUsuario campos, Modal.Resposta resposta) {
+        String nome = campos.nome().getText();
+        String email = campos.email().getText();
+        if (nome.isBlank()) {
+            resposta.falhar("Informe seu nome.");
+            campos.nome().requestFocus();
+            return;
+        }
+        if (email.isBlank()) {
+            resposta.falhar("Informe seu e-mail.");
+            campos.email().requestFocus();
+            return;
+        }
+        if (nome.trim().equals(usuarioInicial.getNome())
+                && email.trim().equalsIgnoreCase(usuarioInicial.getEmail())) {
+            resposta.concluir();
+            return;
+        }
+
+        ContextoAplicacao contextoDaOperacao = contexto;
+        Long id = usuarioInicial.getId();
+        Task<Usuario> tarefa = new Task<>() {
+            @Override protected Usuario call() {
+                return contextoDaOperacao.getUsuarioService().alterar(id, nome, email);
+            }
+        };
+        tarefa.setOnSucceeded(evento -> {
+            Usuario atualizado = tarefa.getValue();
+            Usuario ativoAgora = contextoDaOperacao.getUsuarioAtivo();
+            if (contexto == contextoDaOperacao && ativoAgora != null && id.equals(ativoAgora.getId())
+                    && contextoDaOperacao.atualizarUsuarioAtivo(atualizado)) {
+                atualizarUsuarioAtivo();
+                notificacoes.mostrar(Notificacoes.Tipo.SUCESSO, "Perfil atualizado", "As alterações foram salvas.");
+            }
+            resposta.concluir();
+        });
+        tarefa.setOnFailed(evento -> {
+            Throwable falha = tarefa.getException();
+            if (falha instanceof ValidacaoException) {
+                resposta.falhar(Dialogos.mensagemDeErro(falha));
+            } else if (falha instanceof RegistroDuplicadoException) {
+                resposta.falhar("Este e-mail já está cadastrado.");
+            } else if (falha instanceof RegistroNaoEncontradoException) {
+                resposta.falhar("Este perfil não está mais disponível. Troque de conta e tente novamente.");
+            } else {
+                resposta.falhar("Não foi possível salvar as alterações. Verifique a conexão com o PostgreSQL e tente novamente.");
+            }
+        });
+        Thread thread = new Thread(tarefa, "perfil-salvar");
+        thread.setDaemon(true);
+        thread.start();
+    }
+
+    private javafx.stage.Window janela() {
+        return estruturaInterna.getScene() == null ? null : estruturaInterna.getScene().getWindow();
+    }
+
     public void navegar(Pagina pagina) {
+        if (pagina == Pagina.COTACOES && criptomoedas != null) {
+            criptomoedas.voltar();
+            return;
+        }
+        navegar(pagina, tela -> {});
+    }
+
+    void navegar(Pagina pagina, Consumer<TelaController> preparar) {
+        if (pagina == Pagina.FAVORITOS) {
+            if (criptomoedas != null) criptomoedas.mostrarFavoritas();
+            else navegar(Pagina.COTACOES, tela -> {
+                ((CotacoesController) tela).mostrarFavoritas();
+                preparar.accept(tela);
+            });
+            return;
+        }
+        if (pagina == Pagina.SALDOS) {
+            navegar(Pagina.CARTEIRAS, preparar);
+            return;
+        }
         if (contexto.getUsuarioAtivo() == null || pagina == null || pagina == paginaAtual) {
             return;
         }
+        definirAcoesCabecalho();
+        criptomoedas = null;
         try {
             FXMLLoader carregador = new FXMLLoader(getClass().getResource(pagina.getRecursoFxml()));
             Parent raiz = carregador.load();
-
-            Object controller = carregador.getController();
-            if (controller instanceof PlaceholderController placeholder) {
+            mostrarConteudo(raiz);
+            if (carregador.getController() instanceof PlaceholderController placeholder) {
                 placeholder.configurar(pagina);
             }
-            if (controller instanceof TelaController tela) {
+            if (carregador.getController() instanceof TelaController tela) {
+                if (tela instanceof CotacoesController catalogo) criptomoedas = catalogo;
                 tela.setAplicacao(this);
+                preparar.accept(tela);
                 tela.aoAbrir();
             }
-
-            areaConteudo.getChildren().setAll(raiz);
-            tituloPagina.setText(pagina.getTitulo());
-            subtituloPagina.setText(pagina.getSubtitulo());
-            paginaAtual = pagina;
-
-            destacarItemAtivo(pagina);
-            animarEntrada(raiz);
-        } catch (IOException e) {
-            exibirFalhaAoCarregar(pagina, e);
+        } catch (IOException erro) {
+            Label aviso = new Label("Não foi possível carregar a página " + pagina.getTitulo() + ".");
+            aviso.getStyleClass().add("texto-erro");
+            Label detalhe = new Label(erro.getMessage());
+            detalhe.setWrapText(true);
+            detalhe.getStyleClass().add("texto-mudo");
+            VBox caixa = new VBox(8, aviso, detalhe);
+            caixa.getStyleClass().add("card");
+            mostrarConteudo(caixa);
         }
+        tituloPagina.setText(pagina.getTitulo());
+        subtituloPagina.setText(pagina.getSubtitulo());
+        paginaAtual = pagina;
+        ajustarIdentificacaoUsuario();
+        botoesNavegacao.forEach((destino, botao) -> botao.pseudoClassStateChanged(PAGINA_ATIVA, destino == pagina));
+    }
+
+    private void ajustarIdentificacaoUsuario() {
+        boolean mostrar = areaConteudo.getWidth() >= LARGURA_CABECALHO_COMPLETO;
+        identificacaoUsuario.setManaged(mostrar);
+        identificacaoUsuario.setVisible(mostrar);
+    }
+
+    void definirAcoesCabecalho(Node... acoes) {
+        acoesCabecalho.getChildren().setAll(acoes);
+        acoesCabecalho.setManaged(acoes.length > 0);
+        acoesCabecalho.setVisible(acoes.length > 0);
+    }
+
+    private void mostrarConteudo(Parent raiz) {
+        if (raiz instanceof ScrollPane) {
+            areaConteudo.getChildren().setAll(raiz);
+            return;
+        }
+        ScrollPane rolagem = new ScrollPane(raiz);
+        rolagem.setFitToWidth(true);
+        rolagem.setFitToHeight(true);
+        areaConteudo.getChildren().setAll(rolagem);
     }
 
     @FXML
@@ -187,110 +342,77 @@ public class AplicacaoController {
         atualizarIndicadoresConexao();
     }
 
-    private void destacarItemAtivo(Pagina pagina) {
-        botoesNavegacao.values().forEach(botao -> botao.getStyleClass().remove(ESTILO_NAV_ATIVO));
-        Button ativo = botoesNavegacao.get(pagina);
-        if (ativo != null && !ativo.getStyleClass().contains(ESTILO_NAV_ATIVO)) {
-            ativo.getStyleClass().add(ESTILO_NAV_ATIVO);
-        }
-    }
-
-    private void animarEntrada(Parent raiz) {
-        FadeTransition aparecer = new FadeTransition(Duration.millis(180), raiz);
-        aparecer.setFromValue(0.0);
-        aparecer.setToValue(1.0);
-
-        TranslateTransition subir = new TranslateTransition(Duration.millis(180), raiz);
-        subir.setFromY(10);
-        subir.setToY(0);
-
-        new ParallelTransition(aparecer, subir).play();
-    }
-
-    private void exibirFalhaAoCarregar(Pagina pagina, Exception erro) {
-        Label aviso = new Label("Não foi possível carregar a página " + pagina.getTitulo() + ".");
-        aviso.getStyleClass().add("texto-erro");
-        Label detalhe = new Label(erro.getMessage() == null ? erro.toString() : erro.getMessage());
-        detalhe.getStyleClass().add("texto-mudo");
-        detalhe.setWrapText(true);
-
-        VBox caixa = new VBox(8, aviso, detalhe);
-        caixa.getStyleClass().add("card");
-        caixa.setMaxWidth(560);
-        areaConteudo.getChildren().setAll(caixa);
-        tituloPagina.setText(pagina.getTitulo());
-        subtituloPagina.setText(pagina.getSubtitulo());
-        paginaAtual = pagina;
-        destacarItemAtivo(pagina);
-    }
-
-    /**
-     * Consulta o PostgreSQL e o Anvil em segundo plano e, ao final, atualiza os indicadores
-     * da barra de status na thread da interface.
-     */
     public void atualizarIndicadoresConexao() {
-        if (verificandoConexoes) {
+        if (verificacaoAnvil != null || verificacaoBanco != null) {
             return;
         }
-        verificandoConexoes = true;
+        aplicarEstado(pontoAnvil, rotuloAnvil, "", Estado.VERIFICANDO);
+        aplicarEstado(pontoBanco, rotuloBanco, "PostgreSQL · ", Estado.VERIFICANDO);
         botaoVerificarConexoes.setDisable(true);
-        aplicarEstado(pontoBanco, rotuloBanco, "PostgreSQL", "verificando");
-        aplicarEstado(pontoAnvil, rotuloAnvil, "Anvil", "verificando");
-
-        Task<boolean[]> tarefa = new Task<>() {
-            @Override
-            protected boolean[] call() {
-                return new boolean[]{bancoDisponivel(), anvilDisponivel()};
+        verificacaoAnvil = iniciarVerificacao("verificacao-anvil", contexto.getAnvilClient()::estaDisponivel,
+                estado -> {
+                    verificacaoAnvil = null;
+                    aplicarEstado(pontoAnvil, rotuloAnvil, "", estado);
+                    botaoVerificarConexoes.setDisable(verificacaoBanco != null);
+                });
+        verificacaoBanco = iniciarVerificacao("verificacao-postgresql", () -> {
+            try (Connection conexao = ConnectionFactory.getConnectionParaVerificacao()) {
+                return conexao != null && !conexao.isClosed();
             }
-        };
-
-        tarefa.setOnSucceeded(evento -> finalizarVerificacao(tarefa.getValue()));
-        tarefa.setOnFailed(evento -> finalizarVerificacao(new boolean[]{false, false}));
-
-        Thread thread = new Thread(tarefa, "verificacao-conexoes");
-        thread.setDaemon(true);
-        thread.start();
-    }
-
-    private void finalizarVerificacao(boolean[] resultado) {
-        boolean banco = resultado != null && resultado.length > 0 && resultado[0];
-        boolean anvil = resultado != null && resultado.length > 1 && resultado[1];
-
-        aplicarEstado(pontoBanco, rotuloBanco, "PostgreSQL", banco ? "ok" : "erro");
-        aplicarEstado(pontoAnvil, rotuloAnvil, "Anvil", anvil ? "ok" : "erro");
-
-        verificandoConexoes = false;
-        botaoVerificarConexoes.setDisable(false);
-    }
-
-    private void aplicarEstado(Region ponto, Label rotulo, String nome, String estado) {
-        ponto.getStyleClass().removeAll(CLASSE_INDICADOR + "-ok",
-                CLASSE_INDICADOR + "-erro",
-                CLASSE_INDICADOR + "-verificando");
-        ponto.getStyleClass().add(CLASSE_INDICADOR + "-" + estado);
-
-        rotulo.getStyleClass().removeAll("status-ok", "status-erro", "status-verificando");
-        rotulo.getStyleClass().add("status-" + estado);
-        rotulo.setText(switch (estado) {
-            case "ok" -> nome + ": conectado";
-            case "erro" -> nome + ": indisponível";
-            default -> nome + ": verificando...";
+        }, estado -> {
+            verificacaoBanco = null;
+            aplicarEstado(pontoBanco, rotuloBanco, "PostgreSQL · ", estado);
+            botaoVerificarConexoes.setDisable(verificacaoAnvil != null);
         });
     }
 
-    private boolean bancoDisponivel() {
-        try (Connection conexao = ConnectionFactory.getConnection()) {
-            return conexao != null && !conexao.isClosed();
-        } catch (Exception e) {
-            return false;
+    private static Task<Boolean> iniciarVerificacao(String nome, Callable<Boolean> consulta, Consumer<Estado> exibir) {
+        Task<Boolean> tarefa = new Task<>() {
+            @Override
+            protected Boolean call() throws Exception {
+                return consulta.call();
+            }
+        };
+        tarefa.setOnSucceeded(evento -> exibir.accept(tarefa.getValue() ? Estado.OK : Estado.ERRO));
+        tarefa.setOnFailed(evento -> exibir.accept(Estado.ERRO));
+        tarefa.setOnCancelled(evento -> exibir.accept(Estado.ERRO));
+        Thread thread = new Thread(tarefa, nome);
+        thread.setDaemon(true);
+        thread.start();
+        return tarefa;
+    }
+
+    private static void aplicarEstado(Region ponto, Label rotulo, String prefixo, Estado estado) {
+        ponto.getStyleClass().setAll("indicador", "indicador-" + estado.name().toLowerCase(Locale.ROOT));
+        rotulo.setText(prefixo + switch (estado) {
+            case OK -> prefixo.isEmpty() ? "Conectada" : "Conectado";
+            case ERRO -> "Indisponível";
+            case VERIFICANDO -> "Verificando";
+        });
+    }
+
+    void encerrar() {
+        encerrarAcesso();
+        cancelar(verificacaoAnvil);
+        cancelar(verificacaoBanco);
+        verificacaoAnvil = null;
+        verificacaoBanco = null;
+        notificacoes.limpar();
+    }
+
+    private void encerrarAcesso() {
+        if (login != null) {
+            login.encerrar();
+            login = null;
         }
     }
 
-    private boolean anvilDisponivel() {
-        try {
-            return contexto.getAnvilClient().estaDisponivel();
-        } catch (Exception e) {
-            return false;
+    private static void cancelar(Task<?> tarefa) {
+        if (tarefa != null) {
+            tarefa.setOnSucceeded(null);
+            tarefa.setOnFailed(null);
+            tarefa.setOnCancelled(null);
+            tarefa.cancel();
         }
     }
 }

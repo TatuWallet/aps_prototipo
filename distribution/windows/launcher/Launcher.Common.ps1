@@ -3,6 +3,13 @@ $script:PgScripts = Join-Path $script:WindowsRoot 'services\postgresql'
 $script:AnvilScripts = Join-Path $script:WindowsRoot 'services\anvil'
 $script:LauncherLog = $null
 
+function Write-LauncherStatus([string] $Kind, [string] $Message) {
+    if (-not $env:TATUWALLET_LAUNCHER_STATUS) { return }
+    $line = if ($Kind -eq 'handoff') { $Kind } else { "$Kind|" + ($Message -replace '[\r\n]+', ' ') }
+    try { [IO.File]::AppendAllText($env:TATUWALLET_LAUNCHER_STATUS, $line + "`r`n") }
+    catch { Write-Warning 'Não foi possível atualizar a janela de inicialização.' }
+}
+
 function Write-LauncherLog([string] $Message) {
     $line = '{0:yyyy-MM-dd HH:mm:ss zzz} | {1}' -f [DateTimeOffset]::Now, $Message
     Write-Host $line
@@ -31,9 +38,12 @@ function Resolve-LauncherAssets([string] $AppImage, [string] $PostgresRoot, [str
     }
     . (Join-Path $script:PgScripts 'PostgreSql.Common.ps1')
     . (Join-Path $script:AnvilScripts 'Anvil.Common.ps1')
-    $packaged = Test-Path -LiteralPath (Join-Path $script:WindowsRoot 'TATUWALLET-APP-IMAGE.txt') -PathType Leaf
+    $preview = Test-Path -LiteralPath (Join-Path $script:WindowsRoot 'TATUWALLET-PORTABLE.txt') -PathType Leaf
+    $packaged = $preview -or (Test-Path -LiteralPath (Join-Path $script:WindowsRoot 'TATUWALLET-APP-IMAGE.txt') -PathType Leaf)
     if ($packaged) {
-        if (-not $AppImage) { $AppImage = $script:WindowsRoot }
+        if (-not $AppImage) {
+            $AppImage = if ($preview) { Join-Path $script:WindowsRoot 'application' } else { $script:WindowsRoot }
+        }
         if (-not $PostgresRoot) { $PostgresRoot = Join-Path $script:PgScripts 'pgsql' }
         if (-not $AnvilPath) { $AnvilPath = Join-Path $script:AnvilScripts 'anvil.exe' }
         if (-not (Test-Path -LiteralPath (Join-Path $script:PgScripts 'sql') -PathType Container)) {
@@ -43,7 +53,10 @@ function Resolve-LauncherAssets([string] $AppImage, [string] $PostgresRoot, [str
     if (-not $AppImage) {
         $AppImage = Join-Path $script:WindowsRoot 'TatuWallet'
         if (-not (Test-Path -LiteralPath $AppImage -PathType Container)) {
-            $AppImage = Join-Path $script:ProjectRoot 'target\distribution\TatuWallet'
+            $AppImage = Join-Path $script:ProjectRoot 'target\distribution\o1\TatuWallet'
+            if (-not (Test-Path -LiteralPath $AppImage -PathType Container)) {
+                $AppImage = Join-Path $script:ProjectRoot 'target\distribution\TatuWallet'
+            }
         }
     }
     $image = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($AppImage)
@@ -144,6 +157,7 @@ function Invoke-AnvilLifecycleScript($Assets, [string] $Name, [string[]] $Parame
     $start.FileName = $Assets.WindowsPowerShell
     $start.Arguments = "-NoLogo -NoProfile -NonInteractive -EncodedCommand $encoded"
     $start.UseShellExecute = $false
+    if ($env:TATUWALLET_LAUNCHER_STATUS) { $start.WindowStyle = 'Hidden' }
     $start.EnvironmentVariables.Remove('PGPASSWORD')
     $start.EnvironmentVariables.Remove('DB_PASSWORD')
     $worker = [Diagnostics.Process]::Start($start)
@@ -183,6 +197,7 @@ function Start-PortableApp($Assets, [string] $Mode, $Credentials, [int] $PgPort,
         $start.EnvironmentVariables.Remove($name)
     }
     $start.EnvironmentVariables['TATUWALLET_MODE'] = 'portable'
+    $start.EnvironmentVariables['TATUWALLET_SERVICES_READY'] = '1'
     $start.EnvironmentVariables['DB_URL'] = "jdbc:postgresql://127.0.0.1:$PgPort/tatuwallet_portable"
     $start.EnvironmentVariables['DB_USER'] = $Credentials.appUser
     $start.EnvironmentVariables['DB_PASSWORD'] = $Credentials.appPassword

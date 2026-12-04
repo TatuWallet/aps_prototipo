@@ -1,0 +1,42 @@
+.dialogo-tatu, .modal-tatu {
+    -fx-background-color: tatu-modal;
+    -fx-border-color: tatu-borda-ativa;
+}
+.dialogo-tatu > .header-panel { -fx-background-color: tatu-roxo; }
+.dialogo-tatu > .header-panel .label { -fx-font-weight: 700; }
+.dialogo-tatu .button.cancel-button { -fx-background-color: tatu-roxo; -fx-text-fill: tatu-lilas; }
+.dialogo-tatu .button.cancel-button:hover { -fx-background-color: tatu-selecao; }
+.modal-tatu {
+    -fx-background-radius: 22;
+    -fx-border-radius: 22;
+    -fx-padding: 24;
+}
+.modal-titulo { -fx-font-size: 23px; -fx-font-weight: 700; }
+.modo-carteira {
+    -fx-background-color: transparent;
+    -fx-background-radius: 12;
+    -fx-border-color: tatu-borda;
+    -fx-border-radius: 12;
+    -fx-text-fill: tatu-suave;
+    -fx-padding: 11 8;
+    -fx-font-family: "Inter SemiBold";
+    -fx-cursor: hand;
+}
+.modo-carteira:selected { -fx-background-color: tatu-roxo; -fx-border-color: tatu-borda-ativa; -fx-text-fill: tatu-lilas; }
+.modo-carteira:focused { -fx-border-color: tatu-lilas; }
+.modal-mensagem { -fx-line-spacing: 3; }
+.notificacoes { -fx-padding: 0 20 20 0; }
+.notificacao {
+    -fx-background-color: tatu-modal;
+    -fx-background-radius: 12;
+    -fx-border-color: tatu-icone tatu-borda-ativa tatu-borda-ativa tatu-borda-ativa;
+    -fx-border-radius: 12;
+    -fx-padding: 10 10 10 12;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.45), 13, 0.2, 0, 3);
+}
+.notificacao-tipo { -fx-font-size: 11px; -fx-text-fill: tatu-icone; }
+.notificacao-titulo { -fx-font-weight: 700; }
+.notificacao-sucesso { tatu-icone: tatu-sucesso; }
+.notificacao-informacao { tatu-icone: tatu-info; }
+.notificacao-atencao { tatu-icone: tatu-atencao; }
+.notificacao-erro { tatu-icone: tatu-erro; }

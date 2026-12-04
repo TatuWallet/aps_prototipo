@@ -1,0 +1,28 @@
+Tatu Wallet portátil para Linux x86_64
+
+Execução gráfica: abra um terminal na pasta extraída e execute ./TatuWallet
+Execução em terminal: ./TatuWalletConsole
+O inicializador resolve os arquivos pela própria localização; o diretório atual pode ser outro.
+
+O primeiro uso cria PostgreSQL 18.7 e Anvil 1.10.1 em loopback. O aplicativo é
+local e didático, usa ETH fictício e não deve conectar a ativos reais.
+
+Dados persistentes: ${XDG_DATA_HOME:-$HOME/.local/share}/tatuwallet
+Para escolher outro diretório absoluto, defina TATUWALLET_DATA_DIR antes de abrir.
+Configuração/credenciais: config/ (modo 700/arquivos 600)
+Dados PostgreSQL: data/postgres/
+Snapshot Anvil: data/anvil/state.json
+Logs: logs/launcher.log, logs/postgresql.log e logs/anvil.log
+
+Feche a janela/terminal normalmente para persistir o snapshot e encerrar os
+serviços. SIGINT e SIGTERM são tratados. SIGKILL, queda de energia ou falha do
+sistema podem deixar processo/snapshot parcial; não apague PG_VERSION, state.json,
+marcadores ou credenciais para “recomeçar”. Preserve a pasta e procure suporte.
+
+Requisitos no computador final (Ubuntu 24.04 x86_64): glibc e bibliotecas GTK 3,
+X11/Wayland para a GUI. Java, Maven, Docker, PostgreSQL e Foundry não são
+necessários para executar o pacote.
+
+Verifique o arquivo .sha256 antes de extrair. A distribuição é candidata de
+validação e ainda requer ensaio manual completo em Ubuntu 24.04.
+Consulte docs/DISTRIBUICAO-LINUX.md no repositório para build, recuperação e limites.

@@ -1,0 +1,116 @@
+.acesso-fundo {
+    -fx-padding: 24;
+    -fx-background-color:
+        derive(tatu-fundo, -12%),
+        radial-gradient(center 6% 10%, radius 48%, rgba(91, 35, 175, 0.20), transparent 70%),
+        radial-gradient(center 97% 100%, radius 45%, rgba(100, 27, 124, 0.13), transparent 72%);
+}
+
+.acesso-painel {
+    -fx-background-color: tatu-fundo;
+    -fx-background-radius: 32;
+    -fx-border-color: tatu-borda;
+    -fx-border-radius: 32;
+}
+
+.acesso-marca {
+    -fx-padding: 42 56 44;
+    -fx-background-color:
+        derive(tatu-sidebar, 2%),
+        radial-gradient(center 36% 62%, radius 56%, rgba(119, 57, 230, 0.17), transparent 85%);
+    -fx-background-radius: 31 0 0 31, 31 0 0 31;
+    -fx-border-color: transparent tatu-borda transparent transparent;
+}
+
+.acesso-espaco-logo { -fx-min-height: 60; }
+.acesso-selo {
+    -fx-background-color: derive(tatu-roxo, -24%);
+    -fx-background-radius: 18;
+    -fx-border-color: tatu-borda-ativa;
+    -fx-border-radius: 18;
+    -fx-padding: 6 14;
+}
+.acesso-selo .label {
+    -fx-text-fill: tatu-lilas;
+    -fx-font-family: "Inter SemiBold";
+    -fx-font-size: 11px;
+}
+.acesso-selo-ponto {
+    -fx-min-width: 6;
+    -fx-min-height: 6;
+    -fx-max-width: 6;
+    -fx-max-height: 6;
+    -fx-background-color: tatu-lilas;
+    -fx-background-radius: 6;
+    -fx-effect: dropshadow(gaussian, tatu-lilas, 9, 0.25, 0, 0);
+}
+.acesso-slogan { -fx-padding: 20 0 0; }
+.acesso-slogan-linha { -fx-font-family: "Inter SemiBold"; -fx-font-size: 41px; }
+.acesso-texto-lilas { -fx-text-fill: tatu-lilas; }
+.acesso-apresentacao { -fx-padding: 18 0 0; -fx-font-size: 14px; -fx-line-spacing: 6; }
+.acesso-banner { -fx-background-color: tatu-campo; -fx-background-radius: 16; }
+
+.acesso-conta { -fx-padding: 40 55 40 56; }
+.acesso-introducao { -fx-spacing: 12; -fx-padding: 0 0 32; }
+.acesso-boas-vindas { -fx-font-size: 13px; }
+.acesso-titulo { -fx-font-family: "Inter SemiBold"; -fx-font-weight: 400; -fx-font-size: 29px; }
+.acesso-card-titulo { -fx-font-size: 14px; }
+.acesso-legenda { -fx-text-fill: tatu-suave; -fx-font-size: 11px; }
+.acesso-separacao { -fx-padding: 20 0; }
+.acesso-separacao .label { -fx-font-family: "Inter SemiBold"; }
+.acesso-entrar, .acesso-criar { -fx-font-size: 13px; -fx-background-radius: 12; -fx-border-radius: 12; }
+.acesso-entrar { -fx-effect: dropshadow(gaussian, rgba(137, 76, 245, 0.27), 22, 0.12, 0, 6); }
+.acesso-entrar:disabled { -fx-effect: null; }
+.acesso-criar { -fx-background-color: derive(tatu-roxo, -18%); }
+.acesso-card .text-field { -fx-min-height: 44; -fx-font-size: 12px; }
+.acesso-erro { -fx-font-size: 12px; }
+
+.acesso-perfil {
+    -fx-alignment: center-left;
+    -fx-background-color: derive(tatu-card, -7%);
+    -fx-border-color: tatu-borda;
+    -fx-background-radius: 12;
+    -fx-border-radius: 12;
+    -fx-padding: 8 34 8 12;
+}
+.acesso-perfil:hover { -fx-background-color: tatu-roxo; }
+.acesso-perfil:selected { -fx-background-color: tatu-selecao; -fx-border-color: tatu-borda-ativa; }
+.acesso-perfil:pressed { -fx-background-color: tatu-roxo; }
+.acesso-perfil:focused { -fx-border-color: tatu-lilas; -fx-border-style: dashed; }
+.acesso-perfil .perfil-avatar { -fx-min-width: 36; -fx-min-height: 36; -fx-font-size: 11px; }
+.acesso-cartao-perfil:alternado .perfil-avatar {
+    -fx-background-color: linear-gradient(to bottom right, tatu-lilas, tatu-primaria);
+}
+.acesso-perfil .perfil-email { -fx-font-family: "Inter"; }
+.acesso-perfil-opcoes {
+    -fx-background-color: transparent;
+    -fx-background-radius: 8;
+    -fx-border-color: transparent;
+    -fx-border-radius: 8;
+    -fx-padding: 0;
+    -fx-cursor: hand;
+    tatu-icone: tatu-suave;
+}
+.acesso-perfil-opcoes:hover, .acesso-perfil-opcoes:showing { -fx-background-color: tatu-roxo; tatu-icone: tatu-lilas; }
+.acesso-perfil-opcoes:focused { -fx-border-color: tatu-lilas; }
+.acesso-menu {
+    -fx-background-color: tatu-modal;
+    -fx-background-radius: 10;
+    -fx-border-color: tatu-borda-ativa;
+    -fx-border-radius: 10;
+    -fx-padding: 4;
+}
+.acesso-menu .menu-item { -fx-padding: 8 10; }
+.acesso-menu .menu-item:focused { -fx-background-color: tatu-selecao; -fx-background-radius: 6; }
+.acesso-menu .acesso-excluir { tatu-icone: tatu-erro; }
+.acesso-menu .acesso-excluir > .label { -fx-text-fill: tatu-erro; }
+
+.acesso-fundo:compacto { -fx-padding: 16; }
+.acesso-fundo:compacto .acesso-marca { -fx-padding: 26 32; }
+.acesso-fundo:compacto .acesso-conta { -fx-padding: 26 30; }
+.acesso-fundo:compacto .acesso-espaco-logo { -fx-min-height: 18; }
+.acesso-fundo:compacto .acesso-slogan { -fx-padding: 14 0 0; }
+.acesso-fundo:compacto .acesso-slogan-linha { -fx-font-size: 36px; }
+.acesso-fundo:compacto .acesso-apresentacao { -fx-padding: 12 0 0; }
+.acesso-fundo:compacto .acesso-introducao { -fx-spacing: 8; -fx-padding: 0 0 20; }
+.acesso-fundo:compacto .acesso-separacao { -fx-padding: 12 0; }

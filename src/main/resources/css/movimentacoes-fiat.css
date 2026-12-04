@@ -1,0 +1,11 @@
+.fiat-aportes .campo-rotulo, .fiat-aportes .card-valor { -fx-text-fill: tatu-sucesso; }
+.fiat-retiradas .campo-rotulo, .fiat-retiradas .card-valor { -fx-text-fill: tatu-atencao; }
+.fiat-liquido .campo-rotulo, .fiat-liquido .card-valor { -fx-text-fill: tatu-lilas; }
+.fiat-aportes .campo-rotulo { tatu-icone: tatu-sucesso; }
+.fiat-retiradas .campo-rotulo { tatu-icone: tatu-atencao; }
+.fiat-liquido .campo-rotulo { tatu-icone: tatu-lilas; }
+.fiat-tabela .table-row-cell { -fx-cell-size: 44; }
+.fiat-tabela .table-cell { -fx-alignment: center-left; }
+.fiat-tabela .fiat-data { -fx-text-fill: tatu-suave; }
+.fiat-tabela .estado { -fx-padding: 4 5; }
+.fiat-tabela .botao-acao { -fx-padding: 4 7; }

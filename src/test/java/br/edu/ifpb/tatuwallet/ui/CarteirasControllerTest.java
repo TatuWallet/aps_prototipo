@@ -12,9 +12,11 @@ import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
-import javafx.scene.control.TableView;
+import javafx.scene.control.TextField;
+import javafx.scene.control.ToggleButton;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -40,6 +42,7 @@ class CarteirasControllerTest {
     private final Gson gson = new Gson();
     private final List<Long> usuariosCriados = new ArrayList<>();
     private final List<HttpServer> servidores = new ArrayList<>();
+    private String anvilUrlOriginal;
 
     @BeforeAll
     static void iniciarJavaFx() {
@@ -50,9 +53,18 @@ class CarteirasControllerTest {
         }
     }
 
+    @BeforeEach
+    void guardarAnvilUrl() {
+        anvilUrlOriginal = System.getProperty("ANVIL_URL");
+    }
+
     @AfterEach
     void limpar() {
-        System.clearProperty("ANVIL_URL");
+        if (anvilUrlOriginal == null) {
+            System.clearProperty("ANVIL_URL");
+        } else {
+            System.setProperty("ANVIL_URL", anvilUrlOriginal);
+        }
         for (HttpServer servidor : servidores) {
             servidor.stop(0);
         }
@@ -137,37 +149,38 @@ class CarteirasControllerTest {
     void dialogoDeveAlternarEntreCriadaEImportadaOcultandoOuExigindoEndereco() throws Exception {
         Usuario u = new Usuario(1L, "Ana", "ana@tatu.edu.br");
         noFx(() -> {
-            CarteiraDialog dialog = new CarteiraDialog(null, null, List.of(u), u);
-            assertEquals(TipoCarteira.CRIADA, dialog.getTipoCombo().getValue());
-            assertFalse(dialog.getEnderecoField().isVisible());
-            assertFalse(dialog.getEnderecoField().isManaged());
-            assertTrue(dialog.getExplicacaoAnvilLabel().isVisible());
+            CarteiraDialog dialog = new CarteiraDialog(u, null, null);
+            assertEquals(TipoCarteira.CRIADA, dialog.dados().tipo());
+            assertNull(dialog.lookup("#endereco-carteira"));
 
-            dialog.getTipoCombo().setValue(TipoCarteira.IMPORTADA);
-            assertTrue(dialog.getEnderecoField().isVisible());
-            assertTrue(dialog.getEnderecoField().isManaged());
-            assertFalse(dialog.getExplicacaoAnvilLabel().isVisible());
+            ((ToggleButton) dialog.lookup("#modo-importar")).fire();
+            TextField endereco = (TextField) dialog.lookup("#endereco-carteira");
+            assertTrue(endereco.isVisible());
+            assertThrows(IllegalArgumentException.class, dialog::dados);
+            endereco.setText(novoEndereco());
+            assertEquals(TipoCarteira.IMPORTADA, dialog.dados().tipo());
+            assertEquals(endereco.getText(), dialog.dados().endereco());
 
-            dialog.getTipoCombo().setValue(TipoCarteira.CRIADA);
-            assertFalse(dialog.getEnderecoField().isVisible());
-            assertTrue(dialog.getExplicacaoAnvilLabel().isVisible());
+            ((ToggleButton) dialog.lookup("#modo-criar")).fire();
+            assertNull(dialog.lookup("#endereco-carteira"));
+            assertNull(dialog.dados().endereco());
             return null;
         });
     }
 
     @Test
-    void dialogoDeEdicaoDeveManterTipoDesabilitado() throws Exception {
+    void dialogoDeEdicaoDevePermitirSomenteApelido() throws Exception {
         Usuario usuario = new Usuario(1L, "Ana", "ana@tatu.edu.br");
         Carteira criada = new Carteira(1L, novoEndereco(), TipoCarteira.CRIADA, "Principal", usuario);
         Carteira importada = new Carteira(2L, novoEndereco(), TipoCarteira.IMPORTADA, "Externa", usuario);
         noFx(() -> {
-            CarteiraDialog dialogCriada = new CarteiraDialog(null, criada, List.of(usuario));
-            assertTrue(dialogCriada.getTipoCombo().isDisabled());
-            assertEquals(TipoCarteira.CRIADA, dialogCriada.getTipoCombo().getValue());
-
-            CarteiraDialog dialogImportada = new CarteiraDialog(null, importada, List.of(usuario));
-            assertTrue(dialogImportada.getTipoCombo().isDisabled());
-            assertEquals(TipoCarteira.IMPORTADA, dialogImportada.getTipoCombo().getValue());
+            for (Carteira carteira : List.of(criada, importada)) {
+                CarteiraDialog dialog = new CarteiraDialog(usuario, carteira, new Button("Copiar"));
+                assertNull(dialog.lookup("#endereco-carteira"));
+                assertNull(dialog.lookup("#modo-importar"));
+                assertEquals(carteira.getTipo(), dialog.dados().tipo());
+                assertEquals(carteira.getApelido(), ((TextField) dialog.lookup("#apelido-carteira")).getText());
+            }
             return null;
         });
     }
@@ -190,7 +203,7 @@ class CarteirasControllerTest {
     }
 
     @Test
-    void deveCadastrarCarteiraCriadaViaAnvilEAtualizarTabela() throws Exception {
+    void deveCadastrarCarteiraCriadaViaAnvilESelecionarCartao() throws Exception {
         String conta0 = novoEndereco();
         iniciarAnvilSimulado(List.of(conta0), 0);
         ContextoAplicacao contexto = new ContextoAplicacao();
@@ -209,14 +222,11 @@ class CarteirasControllerTest {
         assertEquals(conta0, criada.getEndereco());
         assertEquals(TipoCarteira.CRIADA, criada.getTipo());
 
-        Thread.sleep(250);
         noFx(() -> {
             try {
-                var campo = controller.getClass().getDeclaredField("tabelaCarteiras");
+                var campo = controller.getClass().getDeclaredField("apelido");
                 campo.setAccessible(true);
-                @SuppressWarnings("unchecked")
-                TableView<Carteira> tabela = (TableView<Carteira>) campo.get(controller);
-                assertTrue(tabela.getItems().stream().anyMatch(c -> conta0.equals(c.getEndereco())));
+                assertEquals("Principal", ((Label) campo.get(controller)).getText());
                 return null;
             } catch (ReflectiveOperationException e) {
                 throw new RuntimeException(e);

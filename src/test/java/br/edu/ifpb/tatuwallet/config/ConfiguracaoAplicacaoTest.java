@@ -19,6 +19,16 @@ class ConfiguracaoAplicacaoTest {
         return ConfiguracaoAplicacao.carregar(props, env, Path.of("C:/workspace com espaço"));
     }
 
+    @Test void imagemEmpacotadaExigeInicializadorComServicosValidados() {
+        var imagem = Map.of("tatuwallet.packaged", "true");
+        assertThrows(IllegalArgumentException.class, () -> carregar(imagem, Map.of()));
+        assertTrue(ConfiguracaoAplicacao.exigeInicializadorPortatil(imagem, Map.of("TATUWALLET_MODE", "portable")));
+        assertTrue(ConfiguracaoAplicacao.exigeInicializadorPortatil(imagem, Map.of("TATUWALLET_SERVICES_READY", "1")));
+        assertEquals(ModoExecucao.PORTABLE, carregar(imagem, Map.of(
+                "TATUWALLET_MODE", "portable", "TATUWALLET_SERVICES_READY", "1",
+                "TATUWALLET_DATA_DIR", "C:/dados portáteis", "DB_USER", "app", "DB_PASSWORD", "descartavel")).getModo());
+    }
+
     @Test void developmentEhPadraoEPreservaValoresAtuais() {
         ConfiguracaoAplicacao c = carregar(Map.of(), Map.of());
         assertEquals(ModoExecucao.DEVELOPMENT, c.getModo());
@@ -47,6 +57,23 @@ class ConfiguracaoAplicacaoTest {
         assertEquals("http://127.0.0.1:18545", c.getAnvilUrl());
         assertEquals(Path.of("C:/Users/Ána/AppData/Local/TatuWallet"), c.getDiretorioBase());
         assertEquals(c.getDiretorioBase().resolve("data/postgres"), c.getDiretorioPostgres());
+    }
+
+    @Test void portableUsaXdgNoLinuxEFallbackNoHome() {
+        String linuxHome = Path.of("").getFileSystem().getSeparator().equals("\\")
+                ? "C:/home/ana" : "/home/ana";
+        ConfiguracaoAplicacao xdg = carregar(props("TATUWALLET_MODE", "portable", "DB_USER", "u",
+                "DB_PASSWORD", "s"), Map.of("XDG_DATA_HOME", linuxHome + "/Dados locais"));
+        assertEquals(Path.of(linuxHome + "/Dados locais/tatuwallet"), xdg.getDiretorioBase());
+
+        ConfiguracaoAplicacao home = carregar(props("TATUWALLET_MODE", "portable", "DB_USER", "u",
+                "DB_PASSWORD", "s"), Map.of("HOME", linuxHome));
+        assertEquals(Path.of(linuxHome + "/.local/share/tatuwallet"), home.getDiretorioBase());
+    }
+
+    @Test void portableRejeitaXdgRelativo() {
+        assertThrows(IllegalArgumentException.class, () -> carregar(props("TATUWALLET_MODE", "portable",
+                "DB_USER", "u", "DB_PASSWORD", "s"), Map.of("XDG_DATA_HOME", "dados")));
     }
 
     @Test void rejeitaModoInvalidoEPortableSemCredenciaisOuComFallbackDeDesenvolvimento() {

@@ -27,10 +27,15 @@ public class MovimentacaoFiatService {
     }
 
     public MovimentacaoFiat inserir(Long usuarioId, BigDecimal valor, NaturezaMovimentacao natureza) {
+        return inserir(usuarioId, valor, natureza, null);
+    }
+
+    public MovimentacaoFiat inserir(Long usuarioId, BigDecimal valor, NaturezaMovimentacao natureza,
+                                    LocalDateTime dataHora) {
         Usuario usuario = buscarUsuario(usuarioId);
         validarValor(valor);
         validarNatureza(natureza);
-        return movimentacaoFiatDAO.inserir(new MovimentacaoFiat(null, usuario, valor, natureza, null));
+        return movimentacaoFiatDAO.inserir(new MovimentacaoFiat(null, usuario, valor, natureza, dataHora));
     }
 
     public List<MovimentacaoFiat> listar(Long usuarioId, NaturezaMovimentacao natureza, LocalDateTime de, LocalDateTime ate) {

@@ -11,8 +11,8 @@ import java.util.List;
 public enum Pagina {
 
     DASHBOARD(
-            "Dashboard",
-            "Visão geral do Tatu Wallet",
+            "Início",
+            "Visão geral",
             "/fxml/DashboardView.fxml",
             null,
             null,
@@ -28,11 +28,12 @@ public enum Pagina {
     ),
     CARTEIRAS(
             "Carteiras",
-            "Organize as carteiras Ethereum",
+            "Gerencie seus ativos",
             "/fxml/CarteirasView.fxml",
-            "UC-05 a UC-08",
-            "Cadastro e gestão das carteiras vinculadas aos usuários, com endereço Ethereum e tipo.",
-            List.of("Inserir carteira", "Listar carteiras", "Alterar carteira", "Remover carteira")
+            "UC-05 a UC-12",
+            "Carteiras do perfil ativo, consulta de saldo on-chain e histórico de snapshots.",
+            List.of("Criar ou importar carteira", "Editar ou excluir carteira",
+                    "Consultar saldo on-chain", "Registrar, listar, editar ou remover snapshots")
     ),
     SALDOS(
             "Saldos",
@@ -44,32 +45,32 @@ public enum Pagina {
     ),
     TRANSACOES(
             "Transações",
-            "Envie e acompanhe transações",
+            "Movimentações on-chain",
             "/fxml/TransacoesView.fxml",
             "UC-13 a UC-16",
             "Envio de transações pela pool do Anvil e acompanhamento do histórico e status.",
             List.of("Enviar transação", "Histórico de transações", "Atualizar status", "Atualizar pendentes")
     ),
     COTACOES(
-            "Cotações",
-            "Registre preços das criptomoedas",
+            "Criptomoedas",
+            "Acompanhe seus ativos",
             "/fxml/CotacoesView.fxml",
             "UC-17 a UC-20",
-            "Manutenção manual de cotações, sem integração com API externa, conforme decisão do projeto.",
-            List.of("Inserir cotação", "Listar cotações", "Alterar cotação", "Remover cotação")
+            "Catálogo compartilhado de criptomoedas, cotações manuais e favoritos do perfil.",
+            List.of("Gerenciar criptomoedas", "Consultar cotações", "Gerenciar favoritos")
     ),
     MOVIMENTACOES_FIAT(
             "Movimentações Fiat",
-            "Controle entradas e saídas em moeda fiduciária",
+            "Controle em reais (BRL)",
             "/fxml/MovimentacoesFiatView.fxml",
             "UC-21 a UC-24",
             "Registro de movimentações fiduciárias vinculadas aos usuários, com natureza e valor.",
             List.of("Inserir movimentação", "Listar movimentações", "Alterar movimentação", "Remover movimentação")
     ),
     FAVORITOS(
-            "Favoritos",
-            "Acompanhe as criptomoedas de interesse",
-            "/fxml/FavoritosView.fxml",
+            "Criptomoedas",
+            "Acompanhe seus ativos",
+            "/fxml/CotacoesView.fxml",
             "UC-25 a UC-28",
             "Gestão de criptomoedas favoritas por usuário, com visualização da última cotação registrada.",
             List.of("Inserir favorito", "Listar favoritos", "Alterar favorito", "Remover favorito")

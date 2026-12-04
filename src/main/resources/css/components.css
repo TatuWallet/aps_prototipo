@@ -1,0 +1,249 @@
+/* Botões e foco */
+.button, .toggle-button {
+    -fx-background-color: tatu-roxo;
+    -fx-text-fill: tatu-texto;
+    -fx-background-insets: 0;
+    -fx-background-radius: 10;
+    -fx-border-color: transparent;
+    -fx-border-width: 1;
+    -fx-border-radius: 10;
+    -fx-font-family: "Inter SemiBold";
+    -fx-padding: 8 15;
+    -fx-min-height: 38;
+    -fx-cursor: hand;
+    tatu-icone: tatu-lilas;
+}
+
+.button:hover, .toggle-button:hover, .toggle-button:selected {
+    -fx-background-color: tatu-selecao;
+}
+.button:pressed, .toggle-button:pressed { -fx-background-color: tatu-card; }
+
+.btn-primary, .botao-primario {
+    -fx-background-color: tatu-botao;
+    -fx-min-height: 44;
+    tatu-icone: tatu-texto;
+}
+.btn-primary:hover, .botao-primario:hover {
+    -fx-background-color: tatu-primaria-hover;
+    -fx-text-fill: tatu-fundo;
+    tatu-icone: tatu-fundo;
+}
+.btn-primary:pressed, .botao-primario:pressed {
+    -fx-background-color: tatu-botao;
+    -fx-text-fill: tatu-texto;
+    tatu-icone: tatu-texto;
+}
+
+.btn-secondary, .botao-secundario {
+    -fx-background-color: tatu-roxo;
+    -fx-border-color: tatu-borda-ativa;
+    -fx-text-fill: tatu-lilas;
+    -fx-min-height: 44;
+}
+.btn-ghost, .btn-icone {
+    -fx-background-color: transparent;
+    -fx-text-fill: tatu-suave;
+}
+.btn-ghost:hover, .btn-icone:hover { -fx-text-fill: tatu-texto; }
+.btn-icone {
+    -fx-padding: 6;
+    -fx-min-width: 32;
+    -fx-min-height: 32;
+}
+.btn-danger {
+    -fx-background-color: tatu-erro;
+    -fx-text-fill: tatu-fundo;
+    -fx-min-height: 44;
+    tatu-icone: tatu-fundo;
+}
+.btn-danger:hover { -fx-background-color: derive(tatu-erro, 20%); }
+.btn-danger:pressed { -fx-background-color: tatu-erro; }
+
+.botao-acao, .botao-perigoso {
+    -fx-background-color: transparent;
+    -fx-border-color: tatu-borda-ativa;
+    -fx-padding: 4 9;
+    -fx-min-height: 30;
+    -fx-font-size: 12px;
+}
+.botao-perigoso {
+    -fx-text-fill: tatu-erro;
+    tatu-icone: tatu-erro;
+}
+.botao-perigoso:hover, .botao-perigoso:pressed {
+    -fx-background-color: tatu-selecao;
+    -fx-text-fill: tatu-erro;
+}
+.button:disabled, .toggle-button:disabled, .combo-box-base:disabled, .text-input:disabled {
+    -fx-opacity: 0.62;
+    -fx-cursor: default;
+}
+.icone-traco {
+    -fx-fill: transparent;
+    -fx-stroke: tatu-icone;
+    -fx-stroke-width: 2;
+    -fx-stroke-line-cap: round;
+    -fx-stroke-line-join: round;
+}
+.root { tatu-icone: tatu-lilas; }
+
+/* Controles de entrada */
+.text-input, .combo-box-base {
+    -fx-background-color: tatu-campo;
+    -fx-background-insets: 0;
+    -fx-background-radius: 10;
+    -fx-border-radius: 10;
+    -fx-border-color: tatu-borda;
+    -fx-text-fill: tatu-texto;
+    -fx-prompt-text-fill: tatu-suave;
+    -fx-highlight-fill: tatu-selecao;
+    -fx-highlight-text-fill: tatu-texto;
+}
+.text-field, .combo-box-base { -fx-min-height: 46; }
+.text-field { -fx-padding: 9 12; }
+.combo-box-base .arrow-button { -fx-background-color: transparent; }
+.combo-box-base .arrow { -fx-background-color: tatu-suave; }
+.combo-box-base > .text-field {
+    -fx-border-color: transparent;
+    -fx-background-color: transparent;
+}
+.combo-box-base .list-cell {
+    -fx-background-color: transparent;
+    -fx-padding: 8 11;
+    -fx-text-fill: tatu-texto;
+}
+.combo-box-base .list-cell:empty { -fx-text-fill: tatu-suave; }
+.combo-box-popup > .list-view {
+    -fx-background-color: tatu-modal;
+    -fx-border-color: tatu-borda;
+}
+.combo-box-popup .list-cell:filled:hover,
+.combo-box-popup .list-cell:filled:selected {
+    -fx-background-color: tatu-selecao;
+    -fx-text-fill: tatu-texto;
+}
+.date-picker > .arrow-button > .arrow { -fx-background-color: tatu-lilas; }
+.date-picker-popup {
+    -fx-background-color: tatu-modal;
+    -fx-border-color: tatu-borda-ativa;
+}
+.date-picker-popup > .month-year-pane { -fx-background-color: tatu-roxo; }
+.date-picker-popup .day-cell { -fx-text-fill: tatu-texto; }
+.date-picker-popup .day-cell.previous-month, .date-picker-popup .day-cell.next-month {
+    -fx-text-fill: tatu-suave;
+}
+.date-picker-popup .day-cell:hover, .date-picker-popup .day-cell.selected {
+    -fx-background-color: tatu-selecao;
+}
+.text-input:hover, .combo-box-base:hover { -fx-border-color: tatu-borda-ativa; }
+.button:focused, .toggle-button:focused, .text-input:focused, .combo-box-base:focused,
+.tabela:focused, .list-view:focused {
+    -fx-border-color: tatu-lilas;
+    -fx-effect: dropshadow(gaussian, rgba(157, 106, 255, 0.32), 6, 0.22, 0, 0);
+}
+
+/* Superfícies, textos e estados */
+.label { -fx-text-fill: tatu-texto; }
+.card, .card-saldo {
+    -fx-background-color: tatu-card;
+    -fx-background-radius: 16;
+    -fx-border-color: tatu-borda;
+    -fx-border-radius: 16;
+    -fx-padding: 20;
+}
+.card-saldo { -fx-background-color: linear-gradient(to right, tatu-roxo, tatu-modal); }
+.card-titulo, .secao-titulo { -fx-font-size: 17px; -fx-font-family: "Inter SemiBold"; }
+.card-titulo-grande { -fx-font-size: 23px; -fx-font-weight: 700; }
+.card-valor { -fx-font-size: 24px; -fx-font-weight: 700; }
+.saldo-destaque { -fx-font-size: 36px; -fx-font-weight: 700; }
+.icone-saldo { -fx-text-fill: tatu-lilas; }
+.card-descricao, .texto-mudo { -fx-text-fill: tatu-suave; -fx-font-size: 13px; }
+.campo-rotulo, .rotulo-formulario { -fx-font-family: "Inter Medium"; }
+.texto-erro { -fx-text-fill: tatu-erro; }
+.texto-ok { -fx-text-fill: tatu-sucesso; }
+.monoespacado { -fx-font-family: "Monospaced"; }
+.chip, .estado {
+    -fx-background-color: tatu-roxo;
+    -fx-background-radius: 6;
+    -fx-text-fill: tatu-lilas;
+    -fx-font-size: 11px;
+    -fx-font-weight: 700;
+    -fx-padding: 4 8;
+}
+.estado-importada { -fx-background-color: derive(tatu-info, -86%); -fx-text-fill: tatu-info; }
+.estado-confirmada, .estado-aporte {
+    -fx-background-color: derive(tatu-sucesso, -78%);
+    -fx-text-fill: tatu-sucesso;
+}
+.estado-pendente, .estado-retirada {
+    -fx-background-color: derive(tatu-atencao, -85%);
+    -fx-text-fill: tatu-atencao;
+}
+.estado-falha { -fx-background-color: derive(tatu-erro, -82%); -fx-text-fill: tatu-erro; }
+.estado-indefinido { -fx-background-color: tatu-borda; -fx-text-fill: tatu-texto; }
+.lista-recursos { -fx-background-color: tatu-campo; -fx-background-radius: 10; -fx-padding: 12; }
+.item-lista { -fx-text-fill: tatu-suave; }
+.progress-indicator { -fx-progress-color: tatu-lilas; }
+.progress-bar > .bar { -fx-background-color: tatu-primaria; }
+.separador, .separator .line {
+    -fx-border-color: tatu-borda transparent transparent transparent;
+    -fx-border-insets: 0;
+}
+
+/* Tabelas e listas */
+.tabela, .list-view {
+    -fx-background-color: tatu-campo;
+    -fx-background-insets: 0;
+    -fx-background-radius: 14;
+    -fx-border-color: tatu-borda;
+    -fx-border-radius: 14;
+}
+.tabela { -fx-min-height: 150; -fx-table-cell-border-color: transparent; }
+.tabela .column-header-background {
+    -fx-background-color: tatu-card;
+    -fx-background-radius: 14 14 0 0;
+}
+.tabela .column-header, .tabela .filler {
+    -fx-background-color: transparent;
+    -fx-size: 40;
+}
+.tabela .column-header:hover { -fx-background-color: tatu-roxo; }
+.tabela .column-header .label { -fx-text-fill: tatu-suave; -fx-font-family: "Inter SemiBold"; }
+.tabela .table-cell { -fx-text-fill: tatu-texto; -fx-padding: 7 9; }
+.tabela .table-row-cell, .list-view .list-cell {
+    -fx-background-color: tatu-campo;
+    -fx-border-color: transparent transparent tatu-borda transparent;
+}
+.tabela .table-row-cell:filled:hover, .list-view .list-cell:filled:hover {
+    -fx-background-color: tatu-card;
+}
+.tabela .table-row-cell:filled:selected, .list-view .list-cell:filled:selected {
+    -fx-background-color: tatu-selecao;
+    -fx-border-color: transparent transparent transparent tatu-primaria;
+}
+.tabela .table-row-cell:empty, .list-view .list-cell:empty {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+.tabela .placeholder .label { -fx-text-fill: tatu-suave; }
+
+.scroll-pane, .scroll-pane > .viewport, .scroll-pane > .corner {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+.scroll-bar { -fx-background-color: transparent; -fx-padding: 2; }
+.scroll-bar .track { -fx-background-color: transparent; }
+.scroll-bar .thumb { -fx-background-color: tatu-borda-ativa; -fx-background-radius: 8; }
+.scroll-bar .thumb:hover { -fx-background-color: tatu-primaria-hover; }
+.scroll-bar .increment-button, .scroll-bar .decrement-button { -fx-background-color: transparent; }
+.scroll-bar .increment-arrow, .scroll-bar .decrement-arrow { -fx-background-color: tatu-suave; }
+.tooltip {
+    -fx-background-color: tatu-modal;
+    -fx-text-fill: tatu-texto;
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
+    -fx-border-color: tatu-borda-ativa;
+    -fx-font-size: 12px;
+}

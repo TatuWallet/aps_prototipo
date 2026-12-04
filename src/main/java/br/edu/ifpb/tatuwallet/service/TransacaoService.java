@@ -4,6 +4,7 @@ import br.edu.ifpb.tatuwallet.blockchain.AnvilClient;
 import br.edu.ifpb.tatuwallet.blockchain.ReciboTransacao;
 import br.edu.ifpb.tatuwallet.dao.CarteiraDAO;
 import br.edu.ifpb.tatuwallet.dao.TransacaoDAO;
+import br.edu.ifpb.tatuwallet.exception.AnvilIndisponivelException;
 import br.edu.ifpb.tatuwallet.exception.BlockchainException;
 import br.edu.ifpb.tatuwallet.exception.RegistroNaoEncontradoException;
 import br.edu.ifpb.tatuwallet.exception.SaldoInsuficienteException;
@@ -139,8 +140,24 @@ public class TransacaoService {
      * @return quantas transações mudaram de status
      */
     public int atualizarPendentes() {
+        return consultarPendentes(transacaoDAO.listarPendentes()).atualizadas();
+    }
+
+    /** Atualiza pendentes relacionadas às carteiras consultadas pela interface gráfica. */
+    public ResultadoPendentes atualizarPendentes(List<Carteira> carteiras) {
+        var pendentes = transacaoDAO.listarPendentes().stream()
+                .filter(t -> t.identificarPapel(carteiras) != Transacao.Papel.INDEFINIDO)
+                .toList();
+        return consultarPendentes(pendentes);
+    }
+
+    public record ResultadoPendentes(int atualizadas, int falhas, boolean anvilIndisponivel) {}
+
+    private ResultadoPendentes consultarPendentes(List<Transacao> pendentes) {
         int mudaram = 0;
-        for (Transacao transacao : transacaoDAO.listarPendentes()) {
+        int falhas = 0;
+        boolean anvilIndisponivel = false;
+        for (Transacao transacao : pendentes) {
             StatusTransacao antes = transacao.getStatus();
             try {
                 StatusTransacao depois = atualizarStatus(transacao.getId()).getStatus();
@@ -148,11 +165,13 @@ public class TransacaoService {
                     mudaram++;
                 }
             } catch (RuntimeException e) {
+                falhas++;
+                anvilIndisponivel |= e instanceof AnvilIndisponivelException;
                 LOGGER.log(Level.WARNING,
                         "Erro ao atualizar status da transação " + transacao.getId(), e);
             }
         }
-        return mudaram;
+        return new ResultadoPendentes(mudaram, falhas, anvilIndisponivel);
     }
 
     /**

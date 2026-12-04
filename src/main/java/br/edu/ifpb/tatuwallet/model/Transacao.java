@@ -1,10 +1,18 @@
 package br.edu.ifpb.tatuwallet.model;
 
+import br.edu.ifpb.tatuwallet.util.ValidadorEndereco;
+
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 
 public class Transacao {
+
+    public enum Papel {
+        ORIGEM, DESTINO, AMBOS, INDEFINIDO
+    }
 
     private Long id;
     private Carteira carteiraOrigem;
@@ -82,6 +90,34 @@ public class Transacao {
 
     public void setDataHora(LocalDateTime dataHora) {
         this.dataHora = dataHora;
+    }
+
+    /** Identifica o papel das carteiras incluídas na consulta do histórico. */
+    public Papel identificarPapel(List<Carteira> carteirasConsultadas) {
+        Long origemId = carteiraOrigem == null ? null : carteiraOrigem.getId();
+        if (origemId == null) {
+            return Papel.INDEFINIDO;
+        }
+
+        boolean destinoValido = enderecoDestino != null
+                && ValidadorEndereco.ehValido(enderecoDestino.toLowerCase(Locale.ROOT));
+        boolean origem = false;
+        boolean destino = false;
+        for (Carteira carteira : carteirasConsultadas) {
+            if (carteira == null || carteira.getId() == null) {
+                continue;
+            }
+            origem |= origemId.equals(carteira.getId());
+            destino |= destinoValido && enderecoDestino.equalsIgnoreCase(carteira.getEndereco());
+        }
+
+        if (origem && destino) {
+            return Papel.AMBOS;
+        }
+        if (origem) {
+            return Papel.ORIGEM;
+        }
+        return destino ? Papel.DESTINO : Papel.INDEFINIDO;
     }
 
     @Override

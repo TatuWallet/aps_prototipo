@@ -1,35 +1,123 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<?import javafx.geometry.Insets?>
+
 <?import javafx.scene.control.Button?>
-<?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.Separator?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.image.Image?>
 <?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
-<HBox alignment="CENTER" spacing="34.0" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
-      fx:controller="br.edu.ifpb.tatuwallet.ui.LoginController" styleClass="raiz">
-    <padding><Insets top="40" right="40" bottom="40" left="40"/></padding>
-    <VBox alignment="CENTER" spacing="18.0" maxWidth="420.0" styleClass="card">
-        <ImageView fitHeight="150.0" preserveRatio="true" smooth="true">
-            <image><Image url="@../images/tatu-wallet-banner.png"/></image>
-        </ImageView>
-        <Label styleClass="card-titulo-grande" text="Bem-vindo ao Tatu Wallet"/>
-        <Label styleClass="card-descricao" text="Acesse sua carteira e acompanhe sua atividade." wrapText="true"/>
-        <Label styleClass="campo-rotulo" text="Escolha uma conta existente"/>
-        <ComboBox fx:id="seletorUsuario" maxWidth="Infinity" promptText="Selecione seu usuário"/>
-        <Button fx:id="botaoEntrar" onAction="#aoEntrar" maxWidth="Infinity" styleClass="btn-primary" text="Entrar"/>
-    </VBox>
-    <VBox spacing="14.0" maxWidth="420.0" styleClass="card">
-        <Label styleClass="card-titulo" text="Primeiro acesso?"/>
-        <Label styleClass="card-titulo-grande" text="Criar conta"/>
-        <Label styleClass="campo-rotulo" text="Nome"/>
-        <TextField fx:id="campoNome" promptText="Seu nome"/>
-        <Label styleClass="campo-rotulo" text="E-mail"/>
-        <TextField fx:id="campoEmail" promptText="voce@exemplo.com"/>
-        <Button fx:id="botaoCriar" onAction="#aoCriarConta" maxWidth="Infinity" styleClass="btn-secondary" text="Criar e entrar"/>
-        <Label fx:id="rotuloStatus" styleClass="texto-mudo" text="" wrapText="true"/>
-    </VBox>
-</HBox>
+<StackPane fx:id="fundoAcesso" styleClass="acesso-fundo" stylesheets="@../css/login.css"
+           xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="br.edu.ifpb.tatuwallet.ui.LoginController">
+    <GridPane id="painelAcesso" styleClass="acesso-painel" maxWidth="1232" maxHeight="982">
+        <columnConstraints>
+            <ColumnConstraints percentWidth="51.4"/>
+            <ColumnConstraints percentWidth="48.6"/>
+        </columnConstraints>
+        <rowConstraints>
+            <RowConstraints percentHeight="100"/>
+        </rowConstraints>
+
+        <VBox styleClass="acesso-marca" minWidth="0">
+            <ImageView fx:id="logo" fitWidth="90" fitHeight="90" preserveRatio="true" smooth="true"
+                       accessibleText="Tatu Wallet">
+                <image><Image url="@../images/tatu-wallet-icon.png"/></image>
+            </ImageView>
+            <Region styleClass="acesso-espaco-logo"/>
+            <HBox spacing="8" alignment="CENTER_LEFT" styleClass="acesso-selo" maxWidth="-Infinity">
+                <Region styleClass="acesso-selo-ponto"/>
+                <Label text="Carteira Ethereum"/>
+            </HBox>
+            <VBox styleClass="acesso-slogan">
+                <Label text="Seu mundo digital," styleClass="acesso-slogan-linha" wrapText="true"/>
+                <Label text="sempre com você." styleClass="acesso-slogan-linha,acesso-texto-lilas" wrapText="true"/>
+            </VBox>
+            <Label text="Explore a rede Ethereum local e acompanhe seus ativos em uma carteira didática."
+                   styleClass="texto-mudo,acesso-apresentacao" maxWidth="395" wrapText="true"/>
+            <Region VBox.vgrow="ALWAYS" minHeight="26"/>
+            <StackPane fx:id="molduraBanner" styleClass="acesso-banner" minWidth="0" minHeight="0">
+                <ImageView fx:id="banner" fitWidth="518" preserveRatio="true" smooth="true">
+                    <image><Image url="@../images/tatu-wallet-banner.png"/></image>
+                </ImageView>
+            </StackPane>
+        </VBox>
+
+        <VBox styleClass="acesso-conta" alignment="CENTER" minWidth="0" GridPane.columnIndex="1">
+            <VBox styleClass="acesso-fluxo" maxWidth="488">
+                <VBox styleClass="acesso-introducao">
+                    <Label text="Boas-vindas" styleClass="subtitulo-pagina,acesso-boas-vindas"/>
+                    <Label text="Acesse sua carteira" styleClass="titulo-pagina,acesso-titulo" wrapText="true"/>
+                    <Label text="Escolha uma conta salva ou comece uma nova." styleClass="texto-mudo" wrapText="true"/>
+                </VBox>
+
+                <VBox styleClass="card,acesso-card" spacing="16">
+                    <HBox alignment="CENTER_LEFT" spacing="8">
+                        <Label text="Entrar com conta existente" styleClass="card-titulo,acesso-card-titulo" wrapText="true"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Label text="Perfis salvos" styleClass="acesso-legenda"/>
+                    </HBox>
+                    <VBox fx:id="estadoPerfis" spacing="8">
+                        <Label fx:id="rotuloPerfis" text="Carregando perfis…" styleClass="texto-mudo" wrapText="true"/>
+                        <Button fx:id="botaoTentar" text="Tentar novamente" styleClass="btn-secondary"
+                                onAction="#aoTentarNovamente" visible="false" managed="false"/>
+                    </VBox>
+                    <ScrollPane fx:id="rolagemPerfis" fitToWidth="true" hbarPolicy="NEVER"
+                                focusTraversable="false" visible="false" managed="false"
+                                styleClass="acesso-rolagem-perfis" maxHeight="-Infinity">
+                        <GridPane fx:id="gradePerfis" hgap="12" vgap="12" minWidth="0">
+                            <columnConstraints>
+                                <ColumnConstraints percentWidth="50"/>
+                                <ColumnConstraints percentWidth="50"/>
+                            </columnConstraints>
+                        </GridPane>
+                    </ScrollPane>
+                    <Button fx:id="botaoEntrar" onAction="#aoEntrar" maxWidth="Infinity"
+                            styleClass="btn-primary,acesso-entrar" text="Entrar" disable="true"
+                            contentDisplay="RIGHT"/>
+                </VBox>
+
+                <HBox alignment="CENTER" spacing="16" styleClass="acesso-separacao">
+                    <Separator HBox.hgrow="ALWAYS"/>
+                    <Label text="OU" styleClass="acesso-legenda"/>
+                    <Separator HBox.hgrow="ALWAYS"/>
+                </HBox>
+
+                <VBox styleClass="card,acesso-card" spacing="16">
+                    <VBox spacing="5">
+                        <Label text="Criar nova conta" styleClass="card-titulo,acesso-card-titulo"/>
+                        <Label text="Leva só alguns segundos." styleClass="acesso-legenda"/>
+                    </VBox>
+                    <GridPane hgap="12">
+                        <columnConstraints>
+                            <ColumnConstraints percentWidth="50"/>
+                            <ColumnConstraints percentWidth="50"/>
+                        </columnConstraints>
+                        <VBox spacing="8" minWidth="0">
+                            <Label text="Nome" styleClass="campo-rotulo,acesso-legenda"/>
+                            <TextField fx:id="campoNome" accessibleText="Nome" disable="true"
+                                       promptText="Como quer ser chamado?" onAction="#aoCriarConta"/>
+                            <Label fx:id="erroNome" styleClass="texto-erro,acesso-erro" visible="false" managed="false" wrapText="true"/>
+                        </VBox>
+                        <VBox spacing="8" minWidth="0" GridPane.columnIndex="1">
+                            <Label text="E-mail" styleClass="campo-rotulo,acesso-legenda"/>
+                            <TextField fx:id="campoEmail" accessibleText="E-mail" disable="true"
+                                       promptText="voce@exemplo.com" onAction="#aoCriarConta"/>
+                            <Label fx:id="erroEmail" styleClass="texto-erro,acesso-erro" visible="false" managed="false" wrapText="true"/>
+                        </VBox>
+                    </GridPane>
+                    <Button fx:id="botaoCriar" onAction="#aoCriarConta" maxWidth="Infinity"
+                            styleClass="btn-secondary,acesso-criar" text="Criar e entrar" disable="true"/>
+                </VBox>
+            </VBox>
+        </VBox>
+    </GridPane>
+</StackPane>

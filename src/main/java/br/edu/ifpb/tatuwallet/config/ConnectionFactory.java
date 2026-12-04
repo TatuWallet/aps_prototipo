@@ -5,6 +5,7 @@ import br.edu.ifpb.tatuwallet.exception.PersistenciaException;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
+import java.util.Properties;
 
 /**
  * Fábrica de conexões JDBC com o banco de dados PostgreSQL.
@@ -16,10 +17,18 @@ public class ConnectionFactory {
     }
 
     public static Connection getConnection() {
-        return getConnectionConfigurada(ConfiguracaoAplicacao.carregar());
+        return getConnectionConfigurada(ConfiguracaoAplicacao.carregar(), new Properties());
     }
 
-    private static Connection getConnectionConfigurada(ConfiguracaoAplicacao configuracao) {
+    public static Connection getConnectionParaVerificacao() {
+        Properties opcoes = new Properties();
+        opcoes.setProperty("loginTimeout", "6");
+        opcoes.setProperty("connectTimeout", "5");
+        opcoes.setProperty("socketTimeout", "5");
+        return getConnectionConfigurada(ConfiguracaoAplicacao.carregar(), opcoes);
+    }
+
+    private static Connection getConnectionConfigurada(ConfiguracaoAplicacao configuracao, Properties opcoes) {
         String url = configuracao.getJdbcUrl();
         String user = configuracao.getUsuarioPostgres();
         String password = configuracao.getSenhaPostgres();
@@ -28,7 +37,9 @@ public class ConnectionFactory {
         }
 
         try {
-            return DriverManager.getConnection(url, user, password);
+            opcoes.setProperty("user", user);
+            opcoes.setProperty("password", password);
+            return DriverManager.getConnection(url, opcoes);
         } catch (SQLException e) {
             throw new PersistenciaException("Erro ao abrir conexão JDBC com o banco: " + url, e);
         }

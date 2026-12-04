@@ -1,0 +1,41 @@
+/* Cores pesquisadas na cadeia de nós pelo CSS do JavaFX. */
+.root {
+    tatu-fundo: #0E0B16;
+    tatu-sidebar: #130D1F;
+    tatu-card: #171320;
+    tatu-modal: #191325;
+    tatu-campo: #110D19;
+    tatu-borda: #2C253B;
+    tatu-borda-ativa: #645480;
+    tatu-primaria: #894CF5;
+    tatu-primaria-hover: #9D6AFF;
+    tatu-botao: #7032CF;
+    tatu-roxo: #281B42;
+    tatu-lilas: #C4B0FF;
+    tatu-rosa: #CB45EB;
+    tatu-selecao: #302048;
+    tatu-texto: #F5F2FA;
+    tatu-suave: #A49AB6;
+    tatu-sucesso: #22C997;
+    tatu-atencao: #F4C66A;
+    tatu-erro: #F37882;
+    tatu-info: #6DCDF5;
+
+    -fx-font-family: "Inter";
+    -fx-font-size: 14px;
+    -fx-base: tatu-card;
+    -fx-background: tatu-fundo;
+    -fx-background-color: tatu-fundo;
+    -fx-control-inner-background: tatu-campo;
+    -fx-control-inner-background-alt: tatu-card;
+    -fx-text-background-color: tatu-texto;
+    -fx-text-base-color: tatu-texto;
+    -fx-accent: tatu-primaria;
+    -fx-focus-color: tatu-primaria-hover;
+    -fx-faint-focus-color: rgba(157, 106, 255, 0.20);
+    -fx-selection-bar: tatu-selecao;
+    -fx-selection-bar-non-focused: tatu-roxo;
+    -fx-selection-bar-text: tatu-texto;
+}
+
+.raiz { -fx-background-color: tatu-fundo; }

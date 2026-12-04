@@ -44,14 +44,17 @@ public class FavoritoService {
     }
 
     public List<FavoritoComCotacao> listarPorUsuario(Long usuarioId) {
-        buscarUsuario(usuarioId);
-        List<Favorito> favoritos = favoritoDAO.listarPorUsuario(usuarioId);
         List<FavoritoComCotacao> resultado = new ArrayList<>();
-        for (Favorito favorito : favoritos) {
+        for (Favorito favorito : listarRegistrosPorUsuario(usuarioId)) {
             Long criptoId = favorito.getCriptomoeda().getId();
             resultado.add(new FavoritoComCotacao(favorito, cotacaoService.ultimaCotacao(criptoId)));
         }
         return resultado;
+    }
+
+    public List<Favorito> listarRegistrosPorUsuario(Long usuarioId) {
+        buscarUsuario(usuarioId);
+        return favoritoDAO.listarPorUsuario(usuarioId);
     }
 
     public Favorito alterar(Long id, Long novaCriptomoedaId) {

@@ -23,4 +23,15 @@ class ContextoAplicacaoTest {
         ContextoAplicacao contexto = new ContextoAplicacao();
         assertThrows(IllegalArgumentException.class, () -> contexto.entrar(new Usuario(null, "Ana", "ana@example.com")));
     }
+
+    @Test void atualizaPerfilAtivoSomenteQuandoAIdentidadeCorresponde() {
+        ContextoAplicacao contexto = new ContextoAplicacao();
+        Usuario ativo = new Usuario(1L, "Ana", "ana@example.com");
+        contexto.entrar(ativo);
+        Usuario atualizado = new Usuario(1L, "Ana Silva", "ana.silva@example.com");
+        assertTrue(contexto.atualizarUsuarioAtivo(atualizado));
+        assertSame(atualizado, contexto.getUsuarioAtivo());
+        assertFalse(contexto.atualizarUsuarioAtivo(new Usuario(2L, "Bia", "bia@example.com")));
+        assertSame(atualizado, contexto.getUsuarioAtivo());
+    }
 }

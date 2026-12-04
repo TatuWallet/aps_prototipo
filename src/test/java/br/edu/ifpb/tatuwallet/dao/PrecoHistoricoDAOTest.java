@@ -17,6 +17,7 @@ class PrecoHistoricoDAOTest {
     private final CriptomoedaDAO criptomoedaDAO = new CriptomoedaDAO();
     private final PrecoHistoricoDAO precoDAO = new PrecoHistoricoDAO();
     private final List<Long> precosCriados = new ArrayList<>();
+    private Criptomoeda moedaCriada;
 
     @AfterEach
     void limpar() {
@@ -24,12 +25,27 @@ class PrecoHistoricoDAOTest {
             precoDAO.remover(id);
         }
         precosCriados.clear();
+        if (moedaCriada != null) criptomoedaDAO.remover(moedaCriada.getId());
     }
 
     private PrecoHistorico inserirPreco(Criptomoeda c, BigDecimal valor, LocalDateTime dataHora) {
         PrecoHistorico p = precoDAO.inserir(new PrecoHistorico(null, c, valor, dataHora));
         precosCriados.add(p.getId());
         return p;
+    }
+
+    @Test
+    void selecionaUltimaCotacaoPorDataEDesempataPeloId() {
+        String codigo = java.util.UUID.randomUUID().toString().substring(0, 16);
+        moedaCriada = criptomoedaDAO.inserir(new Criptomoeda(null, codigo, "Moeda de teste"));
+        LocalDateTime data = LocalDateTime.of(2026, 3, 1, 10, 0);
+        inserirPreco(moedaCriada, BigDecimal.ONE, data);
+        PrecoHistorico ultima = inserirPreco(moedaCriada, BigDecimal.TEN, data);
+        inserirPreco(moedaCriada, BigDecimal.ZERO, data.minusDays(1));
+
+        assertEquals(List.of(ultima.getId()), precoDAO.listarUltimasPorCriptomoeda().stream()
+                .filter(cotacao -> cotacao.getCriptomoeda().equals(moedaCriada))
+                .map(PrecoHistorico::getId).toList());
     }
 
     @Test

@@ -34,7 +34,20 @@ public final class ConfiguracaoAplicacao {
         return carregar(System.getProperties(), System.getenv(), Path.of("."));
     }
 
+    public static boolean exigeInicializadorPortatil() {
+        return exigeInicializadorPortatil(System.getProperties(), System.getenv());
+    }
+
+    static boolean exigeInicializadorPortatil(Map<?, ?> propriedades, Map<String, String> ambiente) {
+        return "true".equals(propriedades.get("tatuwallet.packaged"))
+                && !("1".equals(ambiente.get("TATUWALLET_SERVICES_READY"))
+                && "portable".equals(valor(propriedades, ambiente, "TATUWALLET_MODE", "development")));
+    }
+
     static ConfiguracaoAplicacao carregar(Map<?, ?> propriedades, Map<String, String> ambiente, Path diretorioAtual) {
+        if (exigeInicializadorPortatil(propriedades, ambiente)) {
+            throw new IllegalArgumentException("Abra o Tatu Wallet pelo executável na raiz da distribuição.");
+        }
         ModoExecucao modo = ModoExecucao.parse(valor(propriedades, ambiente, "TATUWALLET_MODE", "development"));
 
         String jdbcPadrao = modo == ModoExecucao.PORTABLE ? DB_URL_PORTABLE : DB_URL_DESENVOLVIMENTO;
@@ -112,11 +125,25 @@ public final class ConfiguracaoAplicacao {
 
     private static Path resolverDiretorioPadrao(Map<String, String> ambiente) {
         String localAppData = ambiente.get("LOCALAPPDATA");
-        if (localAppData == null || localAppData.isBlank()) {
-            throw new IllegalArgumentException(
-                    "LOCALAPPDATA não está definido; configure TATUWALLET_DATA_DIR para o modo portable.");
+        if (localAppData != null && !localAppData.isBlank()) {
+            return Path.of(localAppData).resolve("TatuWallet");
         }
-        return Path.of(localAppData).resolve("TatuWallet");
+
+        String xdgDataHome = ambiente.get("XDG_DATA_HOME");
+        if (xdgDataHome != null && !xdgDataHome.isBlank()) {
+            Path xdg = Path.of(xdgDataHome);
+            if (!xdg.isAbsolute()) {
+                throw new IllegalArgumentException("XDG_DATA_HOME deve ser um caminho absoluto.");
+            }
+            return xdg.resolve("tatuwallet");
+        }
+
+        String home = ambiente.get("HOME");
+        if (home != null && !home.isBlank()) {
+            return Path.of(home).resolve(".local").resolve("share").resolve("tatuwallet");
+        }
+        throw new IllegalArgumentException(
+                "Diretório de dados do usuário indisponível; configure TATUWALLET_DATA_DIR.");
     }
 
     private static String valor(Map<?, ?> propriedades, Map<String, String> ambiente, String chave, String padrao) {

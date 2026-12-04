@@ -8,11 +8,15 @@ O projeto permite cadastrar usuários e carteiras, consultar e registrar snapsho
 
 ## Executar a distribuição portátil
 
+<<<<<<< HEAD
+A distribuição Windows x64 está em **preview de validação O.1**. Confira o SHA-256 do ZIP, extraia a pasta inteira e abra `TatuWallet.exe` (gráfico) ou `TatuWalletConsole.exe` (terminal) na raiz extraída. Os EXEs iniciam os serviços locais e encerram ambos após a saída da aplicação. Os dados ficam em `%LOCALAPPDATA%\TatuWallet`. Consulte [Guia do usuário e professor](docs/GUIA-USUARIO.md) e [Distribuição Windows](docs/DISTRIBUICAO-WINDOWS.md).
+=======
 A distribuição Windows x64 está em **preview** e ainda não foi publicada como release. Quando o ZIP for disponibilizado pelo responsável pelo projeto, confira seu SHA-256, extraia a pasta inteira e abra `Iniciar-TatuWallet.bat` (gráfico) ou `Iniciar-TatuWallet-Console.bat` (terminal). O primeiro uso prepara a instalação local; os dados ficam em `%LOCALAPPDATA%\TatuWallet`. Consulte [Guia do usuário](docs/GUIA-USUARIO.md) e [Distribuição Windows](docs/DISTRIBUICAO-WINDOWS.md).
+>>>>>>> origin/main
 
 ## Executar em desenvolvimento
 
-Requer JDK compatível com Java 17, Maven 3.9+, Docker com PostgreSQL e Anvil locais. O README documenta os comandos de preparação e execução em [Guia do desenvolvedor](docs/GUIA-DESENVOLVEDOR.md). A visão das classes e responsabilidades está em [Arquitetura](docs/ARQUITETURA.md); evidências e limites de validação estão em [Validação e testes](docs/VALIDACAO-E-TESTES.md).
+Requer JDK compatível com Java 17, Maven 3.9+, PostgreSQL e Anvil locais; Docker é uma opção para executar os serviços. O preparo e execução estão no [Guia do desenvolvedor](docs/GUIA-DESENVOLVEDOR.md). Para executar Linux pelo Maven, consulte o [Guia Linux](docs/GUIA-LINUX.md). A distribuição portátil Linux x86_64 está implementada como candidata, com validação manual pendente em Ubuntu 24.04; veja [Distribuição Linux](docs/DISTRIBUICAO-LINUX.md). A visão das classes e responsabilidades está em [Arquitetura](docs/ARQUITETURA.md); evidências e limites de validação estão em [Validação e testes](docs/VALIDACAO-E-TESTES.md).
 
 ## Tecnologias
 

@@ -144,6 +144,12 @@ public class UsuariosController implements TelaController {
         tarefa.setOnSucceeded(e -> {
             salvando = false;
             atualizarControles();
+            Usuario atualizado = tarefa.getValue();
+            Usuario ativo = aplicacao.getContexto().getUsuarioAtivo();
+            if (ativo != null && ativo.getId().equals(atualizado.getId())) {
+                aplicacao.getContexto().trocarConta(atualizado);
+                aplicacao.atualizarUsuarioAtivo();
+            }
             informarSucesso(dados.getId() == null
                     ? "Usuário \"" + dados.getNome() + "\" cadastrado com sucesso."
                     : "Usuário \"" + dados.getNome() + "\" atualizado com sucesso.");

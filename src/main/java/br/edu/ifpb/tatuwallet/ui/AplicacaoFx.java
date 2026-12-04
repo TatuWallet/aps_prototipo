@@ -4,33 +4,38 @@ import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.image.Image;
+import javafx.stage.Screen;
 import javafx.stage.Stage;
 
 import java.io.IOException;
 
-/**
- * Ponto de entrada da interface gráfica JavaFX do Tatu Wallet.
- *
- * <p>Carrega o layout raiz (AplicacaoView.fxml), que contém a sidebar fixa, o cabeçalho
- * com o título da página, a área central de conteúdo e a barra de status das conexões.</p>
- */
+/** Ponto de entrada da interface gráfica JavaFX do Tatu Wallet. */
 public class AplicacaoFx extends Application {
-
-    private static final double LARGURA_INICIAL = 1280;
-    private static final double ALTURA_INICIAL = 820;
-    private static final double LARGURA_MINIMA = 1000;
-    private static final double ALTURA_MINIMA = 650;
+    private AplicacaoController controller;
 
     @Override
     public void start(Stage palco) throws IOException {
-        Parent raiz = new FXMLLoader(getClass().getResource("/fxml/AplicacaoView.fxml")).load();
-        Scene cena = new Scene(raiz, LARGURA_INICIAL, ALTURA_INICIAL);
+        Tema.carregarFontes();
+        FXMLLoader carregador = new FXMLLoader(getClass().getResource("/fxml/AplicacaoView.fxml"));
+        Parent raiz = carregador.load();
+        controller = carregador.getController();
+        var area = Screen.getPrimary().getVisualBounds();
+        Scene cena = new Scene(raiz, Math.min(1280, area.getWidth() - 32), Math.min(820, area.getHeight() - 52));
 
         palco.setTitle("Tatu Wallet");
+        palco.getIcons().add(new Image(getClass().getResource("/images/tatu-wallet-icon.png").toExternalForm()));
         palco.setScene(cena);
-        palco.setMinWidth(LARGURA_MINIMA);
-        palco.setMinHeight(ALTURA_MINIMA);
+        palco.setMinWidth(Math.min(1000, area.getWidth()));
+        palco.setMinHeight(Math.min(650, area.getHeight()));
         palco.show();
+    }
+
+    @Override
+    public void stop() {
+        if (controller != null) {
+            controller.encerrar();
+        }
     }
 
     public static void main(String[] args) {

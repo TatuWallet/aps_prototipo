@@ -41,6 +41,8 @@ Os scripts SQL versionados são `01_schema.sql`, `02_seed.sql` e `03_migracao_en
 
 A interface de terminal é o alvo de `exec:java`; a interface gráfica JavaFX está configurada como `mainClass` do plugin JavaFX.
 
+Para preparação e comandos equivalentes em Linux, inclusive serviços, dependências JavaFX nativas e limites de validação, consulte o [Guia Linux](GUIA-LINUX.md). O POM não fixa classificador JavaFX para Windows, então o Maven resolve a variante para a plataforma de execução.
+
 ```powershell
 $env:DB_URL = 'jdbc:postgresql://localhost:5433/tatuwallet_aps'
 $env:DB_USER = 'postgres'
@@ -94,4 +96,4 @@ Os comandos abaixo reproduzem os passos descritos nos scripts; não baixam depen
 .\distribution\windows\packaging\build-portable.ps1
 ```
 
-A app-image usa Maven offline. `build-portable.ps1` monta staging e ZIP preview em `target/`; o ZIP final depende da validação da distribuição. Os scripts são os registros operacionais de verificação de binários e conteúdo empacotado.
+A app-image usa Maven offline e compila em uma cópia nova dos fontes com target Java 17. Use `-MavenRepository` para indicar um cache local alternativo. A saída padrão é `target/distribution/o1/TatuWallet`; para reconstruir, informe outro `-BuildDirectory` e passe a app-image correspondente a `build-portable.ps1 -AppImage`. A montagem compila os EXEs públicos com o `csc.exe` do .NET Framework x64 e gera staging, ZIP de validação e checksums em `target/`. Veja [Distribuição Windows](DISTRIBUICAO-WINDOWS.md).

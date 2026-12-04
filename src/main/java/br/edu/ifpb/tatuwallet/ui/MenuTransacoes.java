@@ -66,20 +66,15 @@ public class MenuTransacoes {
             console.getOut().println("Nenhuma transação encontrada para esta carteira.");
             return;
         }
-        String enderecoCarteira = carteira.getEndereco() == null ? "" : carteira.getEndereco().toLowerCase();
+        List<Carteira> consulta = List.of(carteira);
         List<List<String>> linhas = transacoes.stream()
-                .map(t -> {
-                    String origemEnd = t.getCarteiraOrigem() != null ? t.getCarteiraOrigem().getEndereco() : null;
-                    boolean ehOrigem = origemEnd != null && origemEnd.toLowerCase().equals(enderecoCarteira);
-                    String papel = ehOrigem ? "ORIGEM" : "DESTINO";
-                    return List.of(
-                            String.valueOf(t.getId()),
-                            UiUtils.abreviarHash(t.getHash()),
-                            UiUtils.formatarEth(t.getValorEth()),
-                            UiUtils.formatarDataHora(t.getDataHora()),
-                            t.getStatus() != null ? t.getStatus().name() : "-",
-                            papel);
-                })
+                .map(t -> List.of(
+                        String.valueOf(t.getId()),
+                        UiUtils.abreviarHash(t.getHash()),
+                        UiUtils.formatarEth(t.getValorEth()),
+                        UiUtils.formatarDataHora(t.getDataHora()),
+                        t.getStatus() != null ? t.getStatus().name() : "-",
+                        t.identificarPapel(consulta).name()))
                 .toList();
         console.imprimirTabela(List.of("ID", "Hash", "Valor (ETH)", "Data/Hora", "Status", "Papel"), linhas);
     }
