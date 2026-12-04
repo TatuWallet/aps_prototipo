@@ -14,6 +14,15 @@ License: GNU General Public License, version 2, with the Classpath Exception.
 The license terms are available from the OpenJFX project site.
 Project: https://openjfx.io/
 
+Inter v4.1 by Rasmus Andersson
+License: SIL Open Font License 1.1. Included in the application JAR as fonts/OFL-Inter.txt.
+Project: https://rsms.me/inter/
+
+Lucide v1.87.0
+License: ISC, with the MIT notice for icons derived from Feather. Included in the
+application JAR as icons/LICENSE-Lucide.txt.
+Project: https://lucide.dev/
+
 PostgreSQL 18.7-2 Windows x64 binaries (EDB distribution; prepared separately
 under services/postgresql in the eventual Windows distribution).
 License: PostgreSQL License. Retain server_license.txt and all package-provided

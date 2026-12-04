@@ -6,6 +6,7 @@ Este guia descreve a distribuição portátil preview do Tatu Wallet para Window
 
 - Windows 11 x64 é o alvo da preview.
 - Microsoft Visual C++ Redistributable v14 x64, necessário ao PostgreSQL e ao Anvil incluídos.
+- Windows PowerShell 5.1 e .NET Framework 4.x, componentes incluídos no Windows 11.
 - A pasta completa da distribuição extraída e mantida junta.
 - Permissão de execução conforme a política PowerShell vigente no computador.
 
@@ -16,15 +17,15 @@ Não há garantia de funcionamento em qualquer computador Windows. A validação
 1. Abra o PowerShell e confira o arquivo recebido. Substitua os nomes abaixo pelos caminhos reais:
 
    ```powershell
-   Get-FileHash -Algorithm SHA256 -LiteralPath 'C:\caminho\TatuWallet-Portable-Windows-x64-preview.zip'
-   Get-Content -LiteralPath 'C:\caminho\TatuWallet-Portable-Windows-x64-preview.zip.sha256'
+   Get-FileHash -Algorithm SHA256 -LiteralPath 'C:\caminho\TatuWallet-Portable-Windows-x64-O1-validacao-preview.zip'
+   Get-Content -LiteralPath 'C:\caminho\TatuWallet-Portable-Windows-x64-O1-validacao-preview.zip.sha256'
    ```
 
    Os valores precisam corresponder. Se não corresponderem, não extraia nem execute o pacote e informe o responsável.
 
 2. Use **Extrair Tudo** e mantenha a pasta `TatuWallet` inteira. Em discos sem nomes curtos do Windows, tanto o caminho de instalação quanto o diretório-base dos dados precisam evitar acentos; veja [limitações de caminho](VALIDACAO-E-TESTES.md#limita%C3%A7%C3%B5es-e-pend%C3%AAncias).
 
-3. Na pasta extraída, abra `Iniciar-TatuWallet.bat` para a interface gráfica ou `Iniciar-TatuWallet-Console.bat` para o terminal. No primeiro uso, aguarde a preparação dos dados e serviços locais. Não abra uma segunda instância da mesma instalação enquanto a primeira estiver em uso.
+3. Na raiz extraída, abra `TatuWallet.exe` para a interface gráfica ou `TatuWalletConsole.exe` para o terminal. No primeiro uso, aguarde a preparação dos dados e serviços locais. Use os BATs para diagnóstico no terminal. Os executáveis na pasta `application/` são internos.
 
 A interface gráfica abre uma janela. No terminal, use os menus; a opção `0` do menu principal encerra a aplicação. Aguarde a mensagem de encerramento dos serviços antes de desligar o computador ou fechar a janela de inicialização.
 

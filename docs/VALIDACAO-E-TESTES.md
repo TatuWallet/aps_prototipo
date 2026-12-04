@@ -1,6 +1,6 @@
 # Validação e testes
 
-Este documento reúne as evidências da Etapa L registradas na Etapa M, a validação do histórico de transações na Etapa N.0 e a auditoria de acabamento da interface JavaFX na Etapa N.5.
+Este documento reúne as evidências da Etapa L registradas na Etapa M, a validação do histórico de transações na Etapa N.0, a auditoria de acabamento da interface JavaFX na Etapa N.5 e a validação da distribuição Windows portátil na Etapa O.1.
 
 ## Evidências automatizadas
 
@@ -50,12 +50,30 @@ O roteiro integrado confirmou envio fictício com 18 casas, recibo, saldo, consu
 
 O cenário visual em Windows cobre a interface executada a partir do código-fonte. As escalas de 125% e 150%, a revisão com leitor de tela e a compatibilidade Linux seguem pendentes. Distribuições definitivas ficam para etapa posterior.
 
+## Distribuição portátil Windows na Etapa O.1
+
+`mvn -o clean test` executou **160 testes**, com zero falhas, erros ou ignorados. A suíte foi executada em cópia isolada com JDK 21.0.8, usando PostgreSQL `tatuwallet_test`, `tatu-anvil-test` em `http://127.0.0.1:8546` e `tatuwallet.test=true`. O teste direcionado acrescentado cobre o requisito de inicialização portátil sem alterar o modo de desenvolvimento. Os 15 scripts Windows foram analisados pelo parser do Windows PowerShell 5.1 e do PowerShell 7.6.9.
+
+| Cenário | Resultado em Windows 10 x64 |
+| --- | --- |
+| A — Primeira execução gráfica | A base descartável foi criada. O JavaFX abriu a tela de acesso e permitiu criar perfil e duas carteiras, importar uma carteira, consultar saldo, transferir `0,125 ETH` fictício e consultar o histórico e o recibo. |
+| B — Reexecução | O executável do ZIP extraído reabriu o mesmo perfil e histórico. Hash, recibo, saldos, nonces e gênese permaneceram iguais. |
+| C — Terminal | O EXE público iniciou os serviços e leu os dados da mesma base. O teclado abriu a listagem de usuários e encerrou pela opção `0`. Snapshots de saldo, cotações, movimentações Fiat e favoritos foram conferidos após reabertura. |
+| D — Independência das ferramentas | O ambiente de execução foi limitado ao PATH do Windows e sem `JAVA_HOME`. Os processos e o `jvm.dll` usados pertenciam ao pacote. |
+| E — Concorrência | Uma segunda instância do terminal e uma execução concorrente entre gráfico e terminal foram rejeitadas com código `11`. |
+| F — Porta ocupada | Um listener externo descartável manteve-se ativo e o launcher registrou o conflito com código `10`. |
+| G — Falhas parciais | Foram simulados aplicativo ou runtime ausente, PostgreSQL e Anvil indisponíveis, credencial inválida, snapshot ausente, erro ao abrir o JavaFX e saída anormal do aplicativo. Os logs registraram o estágio da falha e a finalização dos serviços próprios. A rotina de recuperação removeu o marcador de um Anvil cujo processo já havia saído. |
+| H — Caminhos e permissões | ZIP extraído e base nova em caminhos com espaços e acentos funcionaram na conta comum. Uma ACL de uma pasta descartável foi usada para confirmar a mensagem de acesso negado e foi restaurada. |
+| I — Encerramento | Fechar o JavaFX, escolher `0` no terminal e provocar falhas controladas permitiu verificar a parada dos serviços. Não existe botão de cancelamento no splash. |
+
+O preview foi montado em `target/releases/`, com SHA-256 do ZIP e dos executáveis públicos. Os logs de validação ficam em `target/o1-*.log` e as capturas em `target/o1-evidencias/`. O procedimento de recuperação e os requisitos nativos estão no [guia de distribuição Windows](DISTRIBUICAO-WINDOWS.md).
+
 ## Limitações e pendências
 
 - Protótipo acadêmico com ETH fictício em Anvil local; não é carteira de produção.
 - Não existe autenticação real de usuários. A seleção de usuário não valida identidade.
 - Anvil está restrito ao ambiente local; não se usa rede pública nem ativos reais.
-- Validação em instalação limpa do Windows 11 continua pendente.
+- Permanecem pendentes a validação em Windows 11 limpo com e sem o Visual C++ Redistributable, o teste com a rede desconectada, Mark of the Web/SmartScreen em ZIP baixado e a conferência visual do ícone na barra de tarefas. A execução direta do launcher JavaFX interno alcançou a rotina do aviso, confirmada no diagnóstico da JVM. A exibição e o fechamento desse aviso ainda precisam de conferência visual.
 - Windows 10 foi testado, mas está fora da matriz oficial indicada para PostgreSQL 18.
 - PostgreSQL e Anvil dependem do Microsoft Visual C++ Redistributable v14 x64.
 - A política PowerShell e Mark of the Web podem impedir a execução dos scripts. Não orientar desativação global das proteções.

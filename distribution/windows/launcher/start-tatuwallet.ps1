@@ -21,6 +21,7 @@ $pgProcess = $null
 $anvilProcess = $null
 $cleanupFailed = $false
 try {
+    Write-LauncherStatus status 'Verificando a distribuição portátil…'
     Write-LauncherLog 'Verificando a distribuição portátil do Tatu Wallet.'
     $assets = Resolve-LauncherAssets $AppImage $PostgresRoot $AnvilPath
     . (Join-Path $script:PgScripts 'PostgreSql.Common.ps1')
@@ -48,8 +49,10 @@ try {
     }
     $script:LauncherLog = Join-Path $pgPaths.Logs 'launcher.log'
     [IO.File]::Open($script:LauncherLog, 'Append', 'Write', 'Read').Dispose()
+    Write-LauncherStatus log $script:LauncherLog
     Write-LauncherLog "Base de dados: $($pgPaths.Base). Interface: $Mode."
 
+    Write-LauncherStatus status 'Verificando PostgreSQL e Anvil…'
     $pgMeta = $null
     if (Test-Path -LiteralPath (Join-Path $pgPaths.Data 'PG_VERSION')) {
         $pgMeta = Assert-CompletedCluster $pgPaths $assets.PostgresRoot
@@ -92,11 +95,16 @@ try {
     $pgArgs = @{BaseDirectory = $pgPaths.Base; PostgresRoot = $assets.PostgresRoot}
     $pgAttempt = [DateTime]::UtcNow
     if (-not $pgMeta) {
+        Write-LauncherStatus status 'Preparando o banco PostgreSQL…'
         Write-LauncherLog 'Preparando credenciais, cluster, schema e seed do PostgreSQL.'
         try { & (Join-Path $script:PgScripts 'initialize-postgresql.ps1') @pgArgs -Port $pgPort 2>$null | Out-Null }
-        catch { throw "Falha na preparação do PostgreSQL. Consulte $($pgPaths.Log) e preserve os arquivos da base." }
+        catch {
+            Write-LauncherLog "Erro na preparação do PostgreSQL ($($_.FullyQualifiedErrorId))."
+            throw "Falha na preparação do PostgreSQL. Consulte os logs em $($pgPaths.Logs) e preserve os arquivos da base."
+        }
         $credentials = Read-PortableCredentials $pgPaths
     }
+    Write-LauncherStatus status 'Iniciando PostgreSQL…'
     Write-LauncherLog "Iniciando PostgreSQL portátil na porta $pgPort."
     $pgAttempt = [DateTime]::UtcNow
     try { & (Join-Path $script:PgScripts 'start-postgresql.ps1') @pgArgs -Port $pgPort 2>$null | Out-Null }
@@ -110,11 +118,13 @@ try {
     $exitCode = 21
     $anvilArgs = @('-BaseDirectory', $pgPaths.Base, '-AnvilPath', $assets.AnvilPath, '-Port', [string]$rpcPort)
     if (-not $identity) {
+        Write-LauncherStatus status 'Preparando o estado inicial do Anvil…'
         Write-LauncherLog "Preparando a identidade e o snapshot inicial do Anvil na porta $rpcPort."
         Invoke-AnvilLifecycleScript $assets 'initialize-anvil.ps1' ($anvilArgs + @('-PostgresRoot', $assets.PostgresRoot)) `
             'A preparação do Anvil falhou. Ela exige um banco portátil vazio e uma base sem estado anterior. Consulte a recuperação no README.'
         $identity = Get-AnvilIdentity $anvilPaths
     }
+    Write-LauncherStatus status 'Iniciando Anvil…'
     Write-LauncherLog "Iniciando Anvil portátil na porta $rpcPort."
     $anvilAttempt = [DateTime]::UtcNow
     Invoke-AnvilLifecycleScript $assets 'start-anvil.ps1' $anvilArgs `
@@ -127,9 +137,12 @@ try {
     Write-LauncherLog "Anvil RPC identificado (PID $($anvilProcess.Id), porta $rpcPort)."
 
     $exitCode = 22
+    Write-LauncherStatus status 'Validando carteiras e recibos…'
     Assert-PortableHistory $assets $credentials $pgPort $rpcPort $identity
     $exitCode = 30
+    Write-LauncherStatus status 'Abrindo Tatu Wallet…'
     $app = Start-PortableApp $assets $Mode $credentials $pgPort $rpcPort $pgPaths.Base
+    Write-LauncherStatus handoff
     $credentials = $null
     Write-LauncherLog "Tatu Wallet em execução (PID $($app.Id)). Feche a aplicação para salvar e encerrar os serviços."
     $serviceExited = $false
@@ -141,10 +154,12 @@ try {
     }
     Write-LauncherLog "Tatu Wallet encerrou com código $($app.ExitCode)."
     $exitCode = $app.ExitCode
+    if ($exitCode -ne 0) { Write-LauncherStatus error "O Tatu Wallet encerrou com código $exitCode. Consulte o log do inicializador." }
     if ($serviceExited -and $exitCode -eq 0) { $exitCode = 32 }
 } catch {
     # Os scripts auxiliares têm saída suprimida. Erros do launcher não incluem dados de credenciais.
     Write-LauncherLog "Falha: $($_.Exception.Message)"
+    Write-LauncherStatus error $_.Exception.Message
 } finally {
     try {
         if ($app -and -not $app.HasExited) {
@@ -186,7 +201,10 @@ try {
             }
         }
     } finally {
-        if ($cleanupFailed) { $exitCode = 40 }
+        if ($cleanupFailed) {
+            $exitCode = 40
+            Write-LauncherStatus error 'Não foi possível confirmar o encerramento dos serviços. Consulte o log e a recuperação no LEIA-ME.txt.'
+        }
         Write-LauncherLog "Inicializador encerrado com código $exitCode."
         if ($lock) { $lock.Dispose() }
         if ($app) { $app.Dispose() }

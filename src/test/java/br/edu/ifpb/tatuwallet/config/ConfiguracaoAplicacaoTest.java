@@ -19,6 +19,16 @@ class ConfiguracaoAplicacaoTest {
         return ConfiguracaoAplicacao.carregar(props, env, Path.of("C:/workspace com espaço"));
     }
 
+    @Test void imagemEmpacotadaExigeInicializadorComServicosValidados() {
+        var imagem = Map.of("tatuwallet.packaged", "true");
+        assertThrows(IllegalArgumentException.class, () -> carregar(imagem, Map.of()));
+        assertTrue(ConfiguracaoAplicacao.exigeInicializadorPortatil(imagem, Map.of("TATUWALLET_MODE", "portable")));
+        assertTrue(ConfiguracaoAplicacao.exigeInicializadorPortatil(imagem, Map.of("TATUWALLET_SERVICES_READY", "1")));
+        assertEquals(ModoExecucao.PORTABLE, carregar(imagem, Map.of(
+                "TATUWALLET_MODE", "portable", "TATUWALLET_SERVICES_READY", "1",
+                "TATUWALLET_DATA_DIR", "C:/dados portáteis", "DB_USER", "app", "DB_PASSWORD", "descartavel")).getModo());
+    }
+
     @Test void developmentEhPadraoEPreservaValoresAtuais() {
         ConfiguracaoAplicacao c = carregar(Map.of(), Map.of());
         assertEquals(ModoExecucao.DEVELOPMENT, c.getModo());

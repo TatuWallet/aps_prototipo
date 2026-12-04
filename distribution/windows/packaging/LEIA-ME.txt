@@ -1,19 +1,22 @@
-Tatu Wallet portátil para Windows 11 x64 — versão preview
+Tatu Wallet portátil para Windows 11 x64 — preview de validação O.1
 
 REQUISITOS
 - Microsoft Visual C++ Redistributable v14 x64 para PostgreSQL e Anvil.
+- Windows PowerShell 5.1 e .NET Framework do Windows 11.
 - Mantenha a pasta TatuWallet completa após extraí-la.
 
 INICIAR
 1. Confira o SHA-256 do ZIP com o arquivo .sha256 recebido pelo mesmo canal confiável. Use Get-FileHash -Algorithm SHA256 no PowerShell.
 2. Extraia o ZIP. Em volumes sem nomes curtos do Windows, use caminhos sem acentos para a instalação e para a base de dados.
-3. Abra Iniciar-TatuWallet.bat para a interface gráfica ou Iniciar-TatuWallet-Console.bat para o terminal. Na primeira execução, aguarde a preparação local.
+3. Abra TatuWallet.exe para a interface gráfica ou TatuWalletConsole.exe para o terminal. Na primeira execução, aguarde a preparação local do PostgreSQL e do Anvil.
 4. Feche a janela gráfica ou escolha 0 no menu principal do terminal. Aguarde o encerramento dos serviços.
 
 DADOS E AVISO
-Os dados persistem em %LOCALAPPDATA%\TatuWallet, fora da pasta extraída. Os saldos Ethereum são fictícios e existem apenas no Anvil local. O Tatu Wallet é um protótipo acadêmico, sem autenticação real, e não deve ser usado com ativos reais.
+Os dados persistem em %LOCALAPPDATA%\TatuWallet, fora da pasta extraída. As portas padrão são 15433 para PostgreSQL e 18545 para Anvil, em 127.0.0.1. Os saldos Ethereum são fictícios e existem apenas no Anvil local. O Tatu Wallet é um protótipo acadêmico sem autenticação real e seu uso se limita à simulação com ativos fictícios.
 
 AJUDA INICIAL
-Se a aplicação não abrir, execute o BAT em uma janela de terminal e confira logs\launcher.log na pasta de dados. Se uma porta estiver ocupada, feche uma execução anterior normalmente. A política vigente do PowerShell e Mark of the Web podem bloquear os scripts; não desative globalmente as proteções. Confira a procedência e o hash; em equipamento gerenciado, consulte o TI. O Microsoft Visual C++ Redistributable v14 x64 pode ser obtido na página oficial da Microsoft: https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist/
+Se a aplicação não abrir, execute Iniciar-TatuWallet.bat ou Iniciar-TatuWallet-Console.bat em um terminal. Confira launcher.log, postgresql.log e anvil.log na pasta logs da base, quando tiverem sido gravados. Uma porta ocupada é recusada; feche normalmente uma execução anterior do Tatu Wallet, se houver. Antes de tentar novamente após uma interrupção, preserve a pasta de dados, incluindo config e data\anvil\state.json, e consulte os logs. Os scripts de encerramento em services verificam a identidade dos serviços e devem apontar para a mesma base usada na inicialização.
 
-Licenças e avisos acompanham o pacote em licenses, runtime\legal e services\postgresql\pgsql. Esta preview tem como alvo Windows 11 x64; a validação em uma instalação limpa está pendente.
+A preview é sem assinatura Authenticode. O SmartScreen, Mark of the Web e a política vigente do PowerShell podem impedir a abertura ou execução. Verifique a procedência e o hash. Em equipamento gerenciado, consulte o TI. O Microsoft Visual C++ Redistributable v14 x64 está disponível em https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist/
+
+Licenças e avisos acompanham o pacote em licenses, application\runtime\legal, application\app e services. A validação em uma instalação limpa de Windows 11 x64 está pendente.

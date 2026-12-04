@@ -34,7 +34,20 @@ public final class ConfiguracaoAplicacao {
         return carregar(System.getProperties(), System.getenv(), Path.of("."));
     }
 
+    public static boolean exigeInicializadorPortatil() {
+        return exigeInicializadorPortatil(System.getProperties(), System.getenv());
+    }
+
+    static boolean exigeInicializadorPortatil(Map<?, ?> propriedades, Map<String, String> ambiente) {
+        return "true".equals(propriedades.get("tatuwallet.packaged"))
+                && !("1".equals(ambiente.get("TATUWALLET_SERVICES_READY"))
+                && "portable".equals(valor(propriedades, ambiente, "TATUWALLET_MODE", "development")));
+    }
+
     static ConfiguracaoAplicacao carregar(Map<?, ?> propriedades, Map<String, String> ambiente, Path diretorioAtual) {
+        if (exigeInicializadorPortatil(propriedades, ambiente)) {
+            throw new IllegalArgumentException("Abra o Tatu Wallet pelo executável na raiz da distribuição.");
+        }
         ModoExecucao modo = ModoExecucao.parse(valor(propriedades, ambiente, "TATUWALLET_MODE", "development"));
 
         String jdbcPadrao = modo == ModoExecucao.PORTABLE ? DB_URL_PORTABLE : DB_URL_DESENVOLVIMENTO;

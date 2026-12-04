@@ -145,6 +145,10 @@ public class MenuPrincipal {
     }
 
     public static void main(String[] args) {
+        if (ConfiguracaoAplicacao.exigeInicializadorPortatil()) {
+            System.err.println("Para preparar os serviços locais, abra TatuWalletConsole.exe na raiz da distribuição.");
+            System.exit(10);
+        }
         new MenuPrincipal(System.in, System.out).executar();
     }
 }

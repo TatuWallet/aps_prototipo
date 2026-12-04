@@ -1,5 +1,5 @@
 ﻿[CmdletBinding()]
-param()
+param([string] $AppImage)
 
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.IO.Compression.FileSystem
@@ -33,7 +33,7 @@ if ([Environment]::OSVersion.Platform -ne 'Win32NT' -or $architecture -ne 'AMD64
 $project = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..\..'))
 $windows = Split-Path $PSScriptRoot -Parent
 $target = Join-Path $project 'target'
-$image = Join-Path $target 'distribution\TatuWallet'
+$image = if ($AppImage) { (Resolve-Path -LiteralPath $AppImage).Path } else { Join-Path $target 'distribution\o1\TatuWallet' }
 $pgSource = Join-Path $target 'distribution-deps\postgresql'
 $pgArchivePath = Join-Path $pgSource 'postgresql-18.7-2-windows-x64-binaries.zip'
 $anvilSource = Join-Path $windows 'services\anvil'
@@ -43,7 +43,7 @@ $mainJar = 'app\TatuWalletAPS-1.0-SNAPSHOT.jar'
 $dependencies = @('app\lib\gson-2.12.1.jar', 'app\lib\postgresql-42.7.5.jar')
 $imageRequired = @($imageMarker, 'TatuWallet.exe', 'TatuWalletConsole.exe', $mainJar, 'app\TatuWallet.cfg',
     'app\TatuWalletConsole.cfg', 'runtime\bin\java.exe', 'runtime\bin\server\jvm.dll', 'runtime\lib\modules',
-    'runtime\release', 'runtime\legal\java.base\LICENSE', 'app\THIRD-PARTY-NOTICES.txt') + $dependencies
+    'runtime\release', 'runtime\legal\java.base\LICENSE', 'app\THIRD-PARTY-NOTICES.txt', 'app\BUILD-INFO.txt') + $dependencies
 foreach ($name in $imageRequired) {
     if (-not (Test-Path -LiteralPath (Join-Path $image $name) -PathType Leaf)) { throw "App-image incompleta: $name" }
 }
@@ -53,6 +53,7 @@ if ((Get-Content -LiteralPath (Join-Path $image $imageMarker) -Raw).Trim() -cne 
 foreach ($name in @('TatuWallet', 'TatuWalletConsole')) {
     $cfg = Get-Content -LiteralPath (Join-Path $image "app\$name.cfg")
     $classpath = @($cfg | Where-Object { $_ -like 'app.classpath=*' })
+    if ('java-options=-Dtatuwallet.packaged=true' -notin $cfg) { throw "Proteção portátil ausente em $name.cfg." }
     $expected = @($mainJar) + $dependencies | ForEach-Object { 'app.classpath=$APPDIR\' + $_.Substring(4) }
     if ($classpath.Count -ne $expected.Count -or (Compare-Object $expected $classpath)) { throw "Classpath inesperado em $name.cfg." }
 }
@@ -84,8 +85,22 @@ foreach ($file in $imageFiles) {
     if ($relative -notmatch '^(app\\|runtime\\|TatuWallet(Console)?\.exe$|TATUWALLET-APP-IMAGE\.txt$)') {
         throw "Arquivo inesperado na app-image: $relative"
     }
-    Copy-PortableFile $file.FullName (Join-Path $stage $relative)
+    Copy-PortableFile $file.FullName (Join-Path $stage "application\$relative")
 }
+
+Set-Content -LiteralPath (Join-Path $stage 'TATUWALLET-PORTABLE.txt') -Encoding ascii -Value 'Tatu Wallet O.1 Windows x64 validation preview'
+$compiler = Join-Path ([Environment]::GetFolderPath('Windows')) 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
+if (-not (Test-Path -LiteralPath $compiler -PathType Leaf)) { throw 'Compilador x64 do .NET Framework 4.x ausente (csc.exe).' }
+. (Join-Path $PSScriptRoot 'New-WindowsIcon.ps1')
+$icon = Join-Path (Split-Path $stage -Parent) 'tatu-wallet.ico'
+New-WindowsIcon (Join-Path $project 'src\main\resources\images\tatu-wallet-icon.png') $icon
+$launcherSource = Join-Path $windows 'launcher\PortableLauncher.cs'
+$compilerArgs = @('/nologo', '/platform:x64', '/optimize+', '/codepage:65001',
+    '/reference:System.Windows.Forms.dll', '/reference:System.Drawing.dll', "/win32icon:$icon")
+& $compiler @compilerArgs '/target:winexe' "/out:$(Join-Path $stage 'TatuWallet.exe')" $launcherSource
+if ($LASTEXITCODE -ne 0) { throw 'Falha na compilação do inicializador gráfico.' }
+& $compiler @compilerArgs '/target:exe' '/define:CONSOLE' "/out:$(Join-Path $stage 'TatuWalletConsole.exe')" $launcherSource
+if ($LASTEXITCODE -ne 0) { throw 'Falha na compilação do inicializador de terminal.' }
 
 foreach ($bat in @('Iniciar-TatuWallet.bat', 'Iniciar-TatuWallet-Console.bat')) {
     Copy-PortableFile (Join-Path $windows "launcher\$bat") (Join-Path $stage $bat)
@@ -101,6 +116,7 @@ foreach ($name in @('01_schema.sql', '02_seed.sql')) {
     Copy-PortableFile (Join-Path $project "src\main\resources\sql\$name") (Join-Path $stage "services\postgresql\sql\$name")
 }
 Copy-PortableFile (Join-Path $PSScriptRoot 'LEIA-ME.txt') (Join-Path $stage 'LEIA-ME.txt')
+[IO.File]::Copy((Join-Path $PSScriptRoot 'THIRD-PARTY-NOTICES.txt'), (Join-Path $stage 'application\app\THIRD-PARTY-NOTICES.txt'), $true)
 Copy-PortableFile (Join-Path $project 'THIRD-PARTY-NOTICES.txt') (Join-Path $stage 'licenses\FOUNDRY-NOTICES.txt')
 $licenseRoot = Join-Path $PSScriptRoot 'licenses'
 foreach ($file in Get-PortableFiles $licenseRoot) {
@@ -145,7 +161,7 @@ foreach ($suffix in @('.provenance.json', '.spdx.json')) {
 
 $files = @(Get-PortableFiles $stage)
 $null = New-Item -Path $release -ItemType Directory
-$zip = Join-Path $release 'TatuWallet-Portable-Windows-x64-preview.zip'
+$zip = Join-Path $release 'TatuWallet-Portable-Windows-x64-O1-validacao-preview.zip'
 $archive = [IO.Compression.ZipFile]::Open("$zip.tmp", [IO.Compression.ZipArchiveMode]::Create)
 try {
     foreach ($file in $files) {
@@ -162,11 +178,19 @@ try {
 [IO.File]::Move("$zip.tmp", $zip)
 $sha256 = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant()
 Set-Content -LiteralPath "$zip.sha256" -Encoding ascii -Value "$sha256  $([IO.Path]::GetFileName($zip))"
+$launchers = @('TatuWallet.exe', 'TatuWalletConsole.exe')
+$hashes = foreach ($name in $launchers) {
+    $digest = (Get-FileHash -LiteralPath (Join-Path $stage $name)).Hash.ToLowerInvariant()
+    "$digest  TatuWallet/$name"
+}
+Set-Content -LiteralPath (Join-Path $release 'launchers.sha256') -Encoding ascii -Value $hashes
 
 "Staging: $stage"
 "ZIP: $zip"
 "SHA-256: $sha256"
 Show-Size 'App-image' (($imageFiles | Measure-Object Length -Sum).Sum)
+Show-Size 'Runtime Java' (($imageFiles | Where-Object { $_.FullName.StartsWith("$image\runtime\", 'OrdinalIgnoreCase') } | Measure-Object Length -Sum).Sum)
+foreach ($name in $launchers) { Show-Size $name (Get-Item -LiteralPath (Join-Path $stage $name)).Length }
 Show-Size 'PostgreSQL integral' $pgOriginalBytes
 Show-Size 'PostgreSQL no staging' $pgBytes
 Show-Size 'Anvil' ((Get-Item -LiteralPath $anvilPrepared).Length)
