@@ -125,11 +125,25 @@ public final class ConfiguracaoAplicacao {
 
     private static Path resolverDiretorioPadrao(Map<String, String> ambiente) {
         String localAppData = ambiente.get("LOCALAPPDATA");
-        if (localAppData == null || localAppData.isBlank()) {
-            throw new IllegalArgumentException(
-                    "LOCALAPPDATA não está definido; configure TATUWALLET_DATA_DIR para o modo portable.");
+        if (localAppData != null && !localAppData.isBlank()) {
+            return Path.of(localAppData).resolve("TatuWallet");
         }
-        return Path.of(localAppData).resolve("TatuWallet");
+
+        String xdgDataHome = ambiente.get("XDG_DATA_HOME");
+        if (xdgDataHome != null && !xdgDataHome.isBlank()) {
+            Path xdg = Path.of(xdgDataHome);
+            if (!xdg.isAbsolute()) {
+                throw new IllegalArgumentException("XDG_DATA_HOME deve ser um caminho absoluto.");
+            }
+            return xdg.resolve("tatuwallet");
+        }
+
+        String home = ambiente.get("HOME");
+        if (home != null && !home.isBlank()) {
+            return Path.of(home).resolve(".local").resolve("share").resolve("tatuwallet");
+        }
+        throw new IllegalArgumentException(
+                "Diretório de dados do usuário indisponível; configure TATUWALLET_DATA_DIR.");
     }
 
     private static String valor(Map<?, ?> propriedades, Map<String, String> ambiente, String chave, String padrao) {

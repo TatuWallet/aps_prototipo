@@ -107,7 +107,7 @@ Os testes usam `tatuwallet_test` e `127.0.0.1:8546`, não o banco ou o Anvil de 
 
 O modo `development` usa banco e Anvil locais padrão e não requer `LOCALAPPDATA`; o diretório-base fica no diretório de trabalho atual. `TATUWALLET_DATA_DIR` permite definir explicitamente um diretório-base. Os dados operacionais atuais ficam no PostgreSQL, não em um diretório de dados portátil.
 
-O modo `portable` existente ainda representa a distribuição Windows: suas portas e restrições são próprias desse pacote, e seu caminho padrão depende de `LOCALAPPDATA`. Não use esse modo para executar em Linux. A futura distribuição Linux deverá definir o padrão usando XDG (por exemplo, `$XDG_DATA_HOME/tatuwallet`, ou `~/.local/share/tatuwallet`) e continuar aceitando `TATUWALLET_DATA_DIR`; essa adaptação pertence a uma etapa posterior.
+O modo `portable` seleciona as portas e os serviços do pacote portátil. Seu diretório-base padrão preserva `%LOCALAPPDATA%\\TatuWallet` no Windows; no Linux usa `$XDG_DATA_HOME/tatuwallet` ou, se `XDG_DATA_HOME` não estiver definido, `$HOME/.local/share/tatuwallet`. `XDG_DATA_HOME` precisa ser absoluto. `TATUWALLET_DATA_DIR` continua tendo precedência e deve apontar para um diretório gravável fora da pasta extraída. A configuração multiplataforma está implementada, mas isso não significa que um pacote portátil Linux tenha sido montado ou validado.
 
 ## Erros comuns
 
@@ -121,6 +121,6 @@ O modo `portable` existente ainda representa a distribuição Windows: suas port
 
 ## Limites e distribuição
 
-Esta execução depende de JDK, Maven e serviços instalados ou em containers. Ela não é um instalador e não inclui PostgreSQL, Anvil ou runtime Java portátil. Nenhuma distribuição ou desktop Linux foi validado nesta etapa; a GUI, os fluxos integrados e o comportamento de escala precisam de validação em Ubuntu 24.04 x86_64 real antes de afirmar compatibilidade comprovada.
+Esta execução depende de JDK, Maven e serviços instalados ou em containers. Ela não é uma distribuição portátil e não inclui PostgreSQL, Anvil ou runtime Java. A configuração XDG foi coberta por testes Java; nenhuma distribuição ou desktop Linux foi validado nesta etapa. O pacote portátil Linux permanece pendente; veja [Distribuição Linux](DISTRIBUICAO-LINUX.md) para o estado e o roteiro de validação.
 
 Links oficiais de referência: [OpenJFX com Maven](https://openjfx.io/openjfx-docs/maven), [OpenJFX e GTK no Linux](https://github.com/openjdk/jfx/blob/master/doc-files/release-notes-11.md), [Ubuntu OpenJDK](https://ubuntu.com/developers/docs/howto/java-setup/), [pacote GTK 3 do Ubuntu 24.04](https://packages.ubuntu.com/noble/libgtk-3-0t64), [Maven](https://maven.apache.org/install.html), [Docker Compose profiles](https://docs.docker.com/compose/how-tos/profiles/) e [Foundry](https://book.getfoundry.sh/).

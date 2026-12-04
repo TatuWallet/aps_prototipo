@@ -59,6 +59,23 @@ class ConfiguracaoAplicacaoTest {
         assertEquals(c.getDiretorioBase().resolve("data/postgres"), c.getDiretorioPostgres());
     }
 
+    @Test void portableUsaXdgNoLinuxEFallbackNoHome() {
+        String linuxHome = Path.of("").getFileSystem().getSeparator().equals("\\")
+                ? "C:/home/ana" : "/home/ana";
+        ConfiguracaoAplicacao xdg = carregar(props("TATUWALLET_MODE", "portable", "DB_USER", "u",
+                "DB_PASSWORD", "s"), Map.of("XDG_DATA_HOME", linuxHome + "/Dados locais"));
+        assertEquals(Path.of(linuxHome + "/Dados locais/tatuwallet"), xdg.getDiretorioBase());
+
+        ConfiguracaoAplicacao home = carregar(props("TATUWALLET_MODE", "portable", "DB_USER", "u",
+                "DB_PASSWORD", "s"), Map.of("HOME", linuxHome));
+        assertEquals(Path.of(linuxHome + "/.local/share/tatuwallet"), home.getDiretorioBase());
+    }
+
+    @Test void portableRejeitaXdgRelativo() {
+        assertThrows(IllegalArgumentException.class, () -> carregar(props("TATUWALLET_MODE", "portable",
+                "DB_USER", "u", "DB_PASSWORD", "s"), Map.of("XDG_DATA_HOME", "dados")));
+    }
+
     @Test void rejeitaModoInvalidoEPortableSemCredenciaisOuComFallbackDeDesenvolvimento() {
         assertThrows(IllegalArgumentException.class,
                 () -> carregar(props("TATUWALLET_MODE", "prod"), Map.of()));

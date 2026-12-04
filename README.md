@@ -12,7 +12,7 @@ A distribuição Windows x64 está em **preview de validação O.1**. Confira o 
 
 ## Executar em desenvolvimento
 
-Requer JDK compatível com Java 17, Maven 3.9+, PostgreSQL e Anvil locais; Docker é uma opção para executar os serviços. O preparo e execução estão no [Guia do desenvolvedor](docs/GUIA-DESENVOLVEDOR.md). Para preparar uma sessão Linux pelo Maven, consulte o [Guia Linux](docs/GUIA-LINUX.md); a compatibilidade ainda não foi homologada em uma instalação Linux. A visão das classes e responsabilidades está em [Arquitetura](docs/ARQUITETURA.md); evidências e limites de validação estão em [Validação e testes](docs/VALIDACAO-E-TESTES.md).
+Requer JDK compatível com Java 17, Maven 3.9+, PostgreSQL e Anvil locais; Docker é uma opção para executar os serviços. O preparo e execução estão no [Guia do desenvolvedor](docs/GUIA-DESENVOLVEDOR.md). Para executar Linux pelo Maven, consulte o [Guia Linux](docs/GUIA-LINUX.md). A distribuição portátil Linux ainda não foi produzida; veja o [estado da Etapa O.2.2](docs/DISTRIBUICAO-LINUX.md). A visão das classes e responsabilidades está em [Arquitetura](docs/ARQUITETURA.md); evidências e limites de validação estão em [Validação e testes](docs/VALIDACAO-E-TESTES.md).
 
 ## Tecnologias
 
