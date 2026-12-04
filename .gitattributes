@@ -1,0 +1,2 @@
+distribution/linux/**/*.sh text eol=lf
+distribution/linux/packaging/Dockerfile text eol=lf

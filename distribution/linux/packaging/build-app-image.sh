@@ -4,10 +4,10 @@ set -Eeuo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd -P)"
 OUT_ROOT="${TATUWALLET_LINUX_BUILD_DIR:-$ROOT/target/linux-distribution}"
 REPO="${TATUWALLET_MAVEN_REPO:-$HOME/.m2/repository}"
-WORK="$OUT_ROOT/.work"
-INPUT="$WORK/input"
-IMAGE="$WORK/image"
-RUNTIME="$WORK/runtime"
+WORK=""
+INPUT=""
+IMAGE=""
+RUNTIME=""
 JAVA_HOME="${JAVA_HOME:-}"
 
 fail() { printf 'Erro: %s\n' "$*" >&2; exit 1; }
@@ -26,11 +26,13 @@ pg="$(sed -n 's:.*<postgresql.version>\([^<]*\)</postgresql.version>.*:\1:p' "$R
 gson="$(sed -n 's:.*<gson.version>\([^<]*\)</gson.version>.*:\1:p' "$ROOT/pom.xml" | head -1)"
 [[ "$release" == 17 ]] || fail "Target esperado 17; encontrado '$release'."
 [[ "$fx" == 21.0.6 ]] || fail "JavaFX inesperado: $fx"
-[[ ! -e "$OUT_ROOT/TatuWallet" ]] || fail "Destino já existe: $OUT_ROOT/TatuWallet (preservado). Escolha TATUWALLET_LINUX_BUILD_DIR novo."
-mkdir -p "$OUT_ROOT" "$WORK" "$INPUT/lib" "$IMAGE"
-
-TMP="$(mktemp -d "$WORK/source.XXXXXX")"
-cleanup() { rm -rf -- "$TMP"; }
+mkdir -p "$OUT_ROOT"
+[[ ! -e "$OUT_ROOT/TatuWallet" && ! -e "$OUT_ROOT/TatuWallet-linux-x86_64.tar.gz" ]] || fail "Destino já existe; escolha TATUWALLET_LINUX_BUILD_DIR novo. Nada foi substituído: $OUT_ROOT"
+WORK="$(mktemp -d "$OUT_ROOT/.work.XXXXXX")"
+INPUT="$WORK/input"; IMAGE="$WORK/image"; RUNTIME="$WORK/runtime"
+mkdir -p "$INPUT/lib" "$IMAGE"
+TMP="$(mktemp -d "${TMPDIR:-/tmp}/tatuwallet-source.XXXXXX")"
+cleanup() { rm -rf -- "$TMP" "$WORK"; }
 trap cleanup EXIT
 cp "$ROOT/pom.xml" "$TMP/"
 cp -a "$ROOT/src" "$TMP/"
@@ -91,10 +93,19 @@ cp "$ROOT/THIRD-PARTY-NOTICES.txt" "$APP/licenses/"
 for launcher in "$APP/bin/TatuWallet" "$APP/bin/TatuWalletConsole" "$APP/lib/runtime/lib/libglass.so" "$APP/lib/runtime/lib/libprism_sw.so"; do
   [[ -e "$launcher" ]] || fail "Artefato obrigatório ausente: $launcher"
 done
-ldd "$APP/lib/runtime/lib/libglass.so" > "$APP/LDD-libglass.txt"
-if grep -q 'not found' "$APP/LDD-libglass.txt"; then fail 'Dependência nativa ausente; consulte LDD-libglass.txt.'; fi
+for native in "$APP/lib/runtime/lib/"*.so "$APP/lib/runtime/bin/java" "$APP/bin/TatuWallet" "$APP/bin/TatuWalletConsole"; do
+  [[ -e "$native" ]] || continue
+  report="$WORK/ldd-$(basename "$native").txt"
+  LD_LIBRARY_PATH="$APP/lib/runtime/lib:$APP/lib/runtime/lib/server" \
+  ldd "$native" > "$report" 2>&1 || fail "Não foi possível inspecionar dependências: $native"
+  if grep -q 'not found' "$report"; then cp "$report" "$APP/LDD-$(basename "$native").txt"; fail "Dependência nativa ausente em $native."; fi
+done
 printf 'JDK 21; JavaFX %s; target Java %s\n' "$fx" "$release" > "$APP/BUILD-INFO.txt"
 mv "$APP" "$OUT_ROOT/TatuWallet"
-tar -C "$OUT_ROOT" -czf "$OUT_ROOT/TatuWallet-linux-x86_64.tar.gz" TatuWallet
-sha256sum "$OUT_ROOT/TatuWallet-linux-x86_64.tar.gz" > "$OUT_ROOT/TatuWallet-linux-x86_64.tar.gz.sha256"
+ARCHIVE_TMP="$OUT_ROOT/.TatuWallet-linux-x86_64.tar.gz.$$"
+[[ ! -e "$ARCHIVE_TMP" ]] || fail "Arquivo temporário já existe: $ARCHIVE_TMP"
+tar -C "$OUT_ROOT" -czf "$ARCHIVE_TMP" TatuWallet
+sha256sum "$ARCHIVE_TMP" | awk '{print $1 "  TatuWallet-linux-x86_64.tar.gz"}' > "$ARCHIVE_TMP.sha256"
+mv "$ARCHIVE_TMP" "$OUT_ROOT/TatuWallet-linux-x86_64.tar.gz"
+mv "$ARCHIVE_TMP.sha256" "$OUT_ROOT/TatuWallet-linux-x86_64.tar.gz.sha256"
 printf 'App-image: %s/TatuWallet\nArquivo: %s/TatuWallet-linux-x86_64.tar.gz\n' "$OUT_ROOT" "$OUT_ROOT"

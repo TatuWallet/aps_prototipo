@@ -1,11 +1,12 @@
 Tatu Wallet — avisos de terceiros
 
 ANVIL / FOUNDRY
-Foundry Anvil v1.10.1 para Windows x86_64. Somente anvil.exe é preparado para
-esta etapa. Foundry é disponibilizado sob as licenças MIT e Apache-2.0; os textos
-LICENSE-MIT e LICENSE-APACHE da tag oficial v1.10.1 acompanham o script de
-preparação. As licenças de dependências compiladas no executável são detalhadas
-no SPDX oficial da mesma release, preservado ao lado do executável preparado.
+Foundry Anvil v1.10.1 para Windows e Linux x86_64. O pacote portátil Linux usa
+o binário anvil da release oficial e conserva seu SBOM SPDX. Foundry é
+disponibilizado sob as licenças MIT e Apache-2.0; os textos LICENSE-MIT e
+LICENSE-APACHE da tag oficial v1.10.1 acompanham os scripts de preparação. As
+licenças de dependências compiladas nos executáveis são detalhadas no SPDX
+oficial da mesma release.
 
 Release oficial:
 https://github.com/foundry-rs/foundry/releases/tag/v1.10.1
@@ -13,8 +14,16 @@ Artefato Windows x64:
 https://github.com/foundry-rs/foundry/releases/download/v1.10.1/foundry_v1.10.1_win32_amd64.zip
 SHA-256 publicado na release:
 997c006ff3ba51f685886c1cb4d4a81eae3643b531ede0a1b84b312507f46d8e
-O arquivo .sha256, attestation, bundle Sigstore e SBOM SPDX oficiais são
-preservados pelo prepare-anvil.ps1. O checksum é comparado antes da extração.
+O arquivo .sha256, attestation, bundle Sigstore e SBOM SPDX oficiais do pacote
+Windows são preservados pelo prepare-anvil.ps1. O checksum é comparado antes da
+extração. O preparador Linux exige e verifica checksum e SBOM publicados na API
+da mesma release antes de instalar o binário.
+
+POSTGRESQL
+PostgreSQL 18.7 é compilado da fonte oficial para o pacote Linux portátil sob a
+PostgreSQL License, uma licença permissiva tipo BSD. O arquivo COPYRIGHT
+acompanha a distribuição.
+Fonte e licença: https://www.postgresql.org/about/licence/
 
 RUST / FOUNDATIONS
 Componentes de terceiros vinculados ao binário são identificados no SBOM SPDX

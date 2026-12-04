@@ -119,8 +119,12 @@ O modo `portable` seleciona as portas e os serviços do pacote portátil. Seu di
 - **Recurso JavaFX não encontrado:** execute Maven a partir da raiz e preserve a capitalização exata dos nomes em `src/main/resources`.
 - **Teste tentando usar outro destino:** não sobrescreva `ANVIL_URL`, `DB_URL` ou as propriedades Surefire para apontar a suíte a serviços de desenvolvimento.
 
+## Distribuição portátil Linux
+
+O projeto agora inclui um roteiro de montagem de pacote Linux portátil com runtime Java, PostgreSQL e Anvil. Veja [Distribuição Linux](DISTRIBUICAO-LINUX.md) para montagem Ubuntu 24.04, conteúdo, comandos de uso e validação manual. O roteiro ainda precisa ser executado em Ubuntu 24.04 x86_64 para validar os binários empacotados.
+
 ## Limites e distribuição
 
-Esta execução depende de JDK, Maven e serviços instalados ou em containers. Ela não é uma distribuição portátil e não inclui PostgreSQL, Anvil ou runtime Java. A configuração XDG foi coberta por testes Java; nenhuma distribuição ou desktop Linux foi validado nesta etapa. O pacote portátil Linux permanece pendente; veja [Distribuição Linux](DISTRIBUICAO-LINUX.md) para o estado e o roteiro de validação.
+O fluxo Maven desta seção depende de JDK, Maven e serviços instalados ou em containers. A configuração XDG foi coberta por testes Java; o pacote portátil precisa ser montado e validado em Ubuntu 24.04 x86_64, inclusive quanto a dependências gráficas e persistência.
 
 Links oficiais de referência: [OpenJFX com Maven](https://openjfx.io/openjfx-docs/maven), [OpenJFX e GTK no Linux](https://github.com/openjdk/jfx/blob/master/doc-files/release-notes-11.md), [Ubuntu OpenJDK](https://ubuntu.com/developers/docs/howto/java-setup/), [pacote GTK 3 do Ubuntu 24.04](https://packages.ubuntu.com/noble/libgtk-3-0t64), [Maven](https://maven.apache.org/install.html), [Docker Compose profiles](https://docs.docker.com/compose/how-tos/profiles/) e [Foundry](https://book.getfoundry.sh/).

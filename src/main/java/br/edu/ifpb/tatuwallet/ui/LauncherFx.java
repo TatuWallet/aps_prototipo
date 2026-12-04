@@ -14,7 +14,7 @@ public final class LauncherFx {
         if (ConfiguracaoAplicacao.exigeInicializadorPortatil()) {
             SwingUtilities.invokeLater(() -> {
                 JOptionPane.showMessageDialog(null,
-                        "Para preparar os serviços locais, abra TatuWallet.exe na raiz da distribuição.",
+                        "Para preparar os serviços locais, execute TatuWallet na raiz da distribuição.",
                         "Tatu Wallet", JOptionPane.ERROR_MESSAGE);
                 System.exit(10);
             });
