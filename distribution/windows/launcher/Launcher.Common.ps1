@@ -31,6 +31,15 @@ function Resolve-LauncherAssets([string] $AppImage, [string] $PostgresRoot, [str
     }
     . (Join-Path $script:PgScripts 'PostgreSql.Common.ps1')
     . (Join-Path $script:AnvilScripts 'Anvil.Common.ps1')
+    $packaged = Test-Path -LiteralPath (Join-Path $script:WindowsRoot 'TATUWALLET-APP-IMAGE.txt') -PathType Leaf
+    if ($packaged) {
+        if (-not $AppImage) { $AppImage = $script:WindowsRoot }
+        if (-not $PostgresRoot) { $PostgresRoot = Join-Path $script:PgScripts 'pgsql' }
+        if (-not $AnvilPath) { $AnvilPath = Join-Path $script:AnvilScripts 'anvil.exe' }
+        if (-not (Test-Path -LiteralPath (Join-Path $script:PgScripts 'sql') -PathType Container)) {
+            throw 'Recursos SQL ausentes na distribuição portátil.'
+        }
+    }
     if (-not $AppImage) {
         $AppImage = Join-Path $script:WindowsRoot 'TatuWallet'
         if (-not (Test-Path -LiteralPath $AppImage -PathType Container)) {

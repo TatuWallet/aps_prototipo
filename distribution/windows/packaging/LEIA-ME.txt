@@ -1,0 +1,36 @@
+Tatu Wallet portátil para Windows 11 x64 — versão preview
+
+O PostgreSQL e o Anvil requerem o Microsoft Visual C++ Redistributable v14 x64.
+Quando esse runtime estiver ausente, obtenha-o da Microsoft ou consulte o TI:
+https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist/
+Os BATs não instalam componentes de sistema.
+
+1. Confira o SHA-256 do ZIP com o arquivo .sha256 recebido pelo mesmo canal
+   confiável. No PowerShell, use Get-FileHash -Algorithm SHA256 -LiteralPath
+   e informe o caminho do ZIP entre aspas.
+2. Use a opção Extrair Tudo e mantenha toda a pasta TatuWallet junta.
+   Em volumes sem nomes curtos do Windows, extraia em um caminho sem acentos
+   para que o PostgreSQL consiga criar a base na primeira execução.
+3. Abra Iniciar-TatuWallet.bat para a interface gráfica ou
+   Iniciar-TatuWallet-Console.bat para o menu de terminal. No primeiro uso,
+   aguarde a criação da base. Feche a janela gráfica ou use a opção 0 no
+   menu principal do terminal e aguarde a parada dos serviços.
+
+Os dados ficam em %LOCALAPPDATA%\TatuWallet, com configuração, bancos e logs
+da sua instalação. Os saldos Ethereum são fictícios e existem apenas no nó local.
+
+Em caso de erro, execute o BAT em uma janela de terminal para ver a mensagem.
+Consulte logs\launcher.log na pasta de dados. Se uma porta estiver ocupada,
+feche uma instância anterior ou peça orientação ao responsável pelo pacote.
+
+Os BATs usam a política vigente do Windows PowerShell. Com RemoteSigned,
+um ZIP obtido da internet pode transferir a marca de origem aos scripts.
+Após verificar a procedência e o hash, se a política permitir, use a opção
+Desbloquear nas Propriedades do ZIP e extraia novamente para uma nova pasta.
+Em máquina pessoal sem política configurada, se o Windows PowerShell usar
+Restricted, abra uma sessão local com powershell.exe -NoProfile -ExecutionPolicy
+RemoteSigned e execute nela o BAT pelo caminho completo. Essa configuração vale
+somente para a sessão e seus filhos. Em equipamento gerenciado, consulte o TI.
+
+Licenças e origens estão em licenses, runtime\legal, no JAR do driver JDBC
+e em services\postgresql\pgsql. Esta preview tem como alvo Windows 11 x64.

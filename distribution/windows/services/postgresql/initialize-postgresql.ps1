@@ -19,6 +19,16 @@ if (Test-Path -LiteralPath $paths.Data) {
     if ($contents) { throw "Diretório de dados parcial ou sem PG_VERSION; preservado sem reinicialização: $($paths.Data)" }
 }
 $sqlRoot = Resolve-PortableSqlRoot
+$initdb = Join-Path $pgRoot 'bin\initdb.exe'
+# O bootstrap do PostgreSQL 18.7 usa o caminho de share em SQL UTF-8.
+if ($pgRoot -match '[^\x00-\x7f]') {
+    $fileSystem = New-Object -ComObject Scripting.FileSystemObject
+    $shortRoot = $fileSystem.GetFolder($pgRoot).ShortPath
+    if (-not $shortRoot -or $shortRoot -match '[^\x00-\x7f]') {
+        throw 'O PostgreSQL requer um caminho sem acentos ou um nome curto ASCII para inicializar. Extraia a mesma distribuição em um caminho sem acentos.'
+    }
+    $initdb = Join-Path $shortRoot 'bin\initdb.exe'
+}
 Test-PortFree $Port
 foreach ($directory in @($paths.Data, $paths.Config, $paths.Logs)) {
     New-Item -ItemType Directory -Path $directory -Force | Out-Null
@@ -37,7 +47,6 @@ $passwordFile = Join-Path $paths.Config ('.initdb-password-' + [guid]::NewGuid()
 $roleSql = Join-Path $paths.Config ('.create-app-role-' + [guid]::NewGuid().ToString('N') + '.sql')
 $startAttempted = $false
 $pgCtl = Join-Path $pgRoot 'bin\pg_ctl.exe'
-$initdb = Join-Path $pgRoot 'bin\initdb.exe'
 $psql = Join-Path $pgRoot 'bin\psql.exe'
 $createdb = Join-Path $pgRoot 'bin\createdb.exe'
 $oldPassword = $env:PGPASSWORD

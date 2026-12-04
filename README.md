@@ -213,7 +213,19 @@ O inicializador registra o código do launcher Java. Quando a limpeza termina co
 
 **Validação manual.** Em uma base nova, use o BAT de console para cadastrar um usuário e criar duas carteiras `CRIADA`. Transfira ETH fictício entre elas e anote o hash, o recibo, saldos e nonces. Saia pela opção `0` e confira os registros de snapshot e parada no log. Reabra a mesma base e compare usuário, carteiras, histórico e dados do recibo. Com o console fechado, execute o BAT gráfico com os mesmos parâmetros, navegue entre as telas e feche a janela. Compare novamente os logs e verifique que as portas da instalação foram liberadas.
 
-A montagem definitiva e a otimização dos binários ficam para a Etapa L, assim como a validação em Windows limpo e a verificação das dependências nativas nessa instalação.
+### 4.6 Montar o ZIP portátil Windows x64 (Etapa L)
+
+Use a app-image preparada em `target\distribution\TatuWallet` e os arquivos oficiais já verificados em `target\distribution-deps\`. Execute em um PowerShell x64 com permissão para rodar scripts locais:
+
+```powershell
+.\distribution\windows\packaging\build-portable.ps1
+```
+
+Cada montagem grava uma pasta `TatuWallet` em `target\portable-staging\<execução>\` e o ZIP preview com seu `.sha256` em `target\releases\<execução>\`. O PowerShell imprime os caminhos e tamanhos. O ZIP inclui `bin`, `lib` e `share` do PostgreSQL 18.7-2 na íntegra, com seus avisos legais. A montagem deixa de fora pgAdmin, StackBuilder, cabeçalhos de desenvolvimento e documentação. O runtime Java e os módulos JavaFX permanecem como preparados na Etapa H. O Anvil v1.10.1 é o único executável do Foundry incluído.
+
+Para testar, compare o SHA-256 obtido com `Get-FileHash -Algorithm SHA256` com o arquivo `.sha256`. Extraia o ZIP fora do repositório e execute `Iniciar-TatuWallet-Console.bat` e `Iniciar-TatuWallet.bat` da pasta extraída. O pacote resolve os caminhos localmente e grava os dados em `%LOCALAPPDATA%\TatuWallet` ou no diretório descartável indicado por `-BaseDirectory`. O `LEIA-ME.txt` explica a extração e a política do PowerShell.
+
+O alvo da preview é Windows 11 x64. Confira em uma instalação limpa a disponibilidade do Microsoft Visual C++ Redistributable v14 x64, exigido pelo PostgreSQL e pelo Anvil. Em uma conta padrão, execute os BATs e o fluxo manual de cadastro, envio, reinício e interface gráfica descrito acima. Registre a versão do Windows, a presença do runtime e o resultado. [Visual C++ Redistributable da Microsoft](https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist/)
 
 ## 5. Como rodar os testes
 
