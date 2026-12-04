@@ -13,7 +13,11 @@ As verificações locais encontraram Windows x64, JDK 25 e Maven 3.9.11. `wsl --
 - **Anvil:** a distribuição Windows contém Foundry/Anvil 1.10.1. O hash Windows não valida um executável Linux. Selecionar o artefato Linux x86_64 da mesma release, conferir o checksum publicado, licença, dependências nativas e compatibilidade de `--state`, chain ID e encerramento controlado antes de incluí-lo.
 - **Sistema:** a distribuição deverá documentar os requisitos nativos do JavaFX e dos serviços para Ubuntu 24.04. O pacote não deve prometer compatibilidade universal Linux nem exigir instalação cotidiana de Java, Maven, Docker, PostgreSQL ou Anvil.
 
-## Roteiro de montagem pendente
+## Montagem da app-image JavaFX
+
+Foi criado `distribution/linux/packaging/build-app-image.sh`. Ele exige Linux x86_64, JDK 21, Maven e ldd; compila em cópia temporária, gera runtime/app-image em `target/linux-distribution/` (separado do target Windows), verifica launchers e bibliotecas e cria tar.gz com SHA-256. Defina `JAVA_HOME` e execute `bash distribution/linux/packaging/build-app-image.sh`. Para não sobrescrever saída existente, escolha outro `TATUWALLET_LINUX_BUILD_DIR`.
+
+## Roteiro de montagem dos serviços pendente
 
 Execute em uma máquina ou VM Ubuntu 24.04 LTS x86_64 autorizada. Não execute comandos de instalação neste computador Windows.
 
