@@ -74,6 +74,7 @@
                         <DB_PASSWORD>tatu123</DB_PASSWORD>
                         <ANVIL_URL>${anvil.test.url}</ANVIL_URL>
                         <tatuwallet.test>true</tatuwallet.test>
+                        <TATUWALLET_MODE>development</TATUWALLET_MODE>
                     </systemPropertyVariables>
                 </configuration>
             </plugin>

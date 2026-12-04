@@ -1,0 +1,9 @@
+# Referência futura: este arquivo NÃO é carregado pela aplicação nesta etapa.
+# Propriedades -D e variáveis de ambiente prevalecem quando forem fornecidas.
+TATUWALLET_MODE=portable
+DB_URL=jdbc:postgresql://127.0.0.1:15433/tatuwallet_portable
+DB_USER=usuario-fornecido-pelo-inicializador
+# Forneça DB_PASSWORD por variável de ambiente ou propriedade protegida; não grave senha aqui.
+ANVIL_URL=http://127.0.0.1:18545
+# Portable aceita somente endpoints locais loopback; 8545 e 8546 são reservadas.
+# Exemplo: TATUWALLET_DATA_DIR=%LOCALAPPDATA%\TatuWallet

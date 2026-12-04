@@ -1,6 +1,7 @@
 package br.edu.ifpb.tatuwallet.ui;
 
 import br.edu.ifpb.tatuwallet.blockchain.AnvilClient;
+import br.edu.ifpb.tatuwallet.config.ConfiguracaoAplicacao;
 import br.edu.ifpb.tatuwallet.dao.CarteiraDAO;
 import br.edu.ifpb.tatuwallet.dao.CriptomoedaDAO;
 import br.edu.ifpb.tatuwallet.dao.FavoritoDAO;
@@ -42,6 +43,10 @@ public final class ContextoAplicacao {
     private final FavoritoService favoritoService;
 
     public ContextoAplicacao() {
+        this(ConfiguracaoAplicacao.carregar());
+    }
+
+    public ContextoAplicacao(ConfiguracaoAplicacao configuracao) {
         UsuarioDAO usuarioDAO = new UsuarioDAO();
         CarteiraDAO carteiraDAO = new CarteiraDAO();
         SaldoDAO saldoDAO = new SaldoDAO();
@@ -51,7 +56,7 @@ public final class ContextoAplicacao {
         MovimentacaoFiatDAO movimentacaoFiatDAO = new MovimentacaoFiatDAO();
         FavoritoDAO favoritoDAO = new FavoritoDAO();
 
-        this.anvilClient = new AnvilClient();
+        this.anvilClient = new AnvilClient(configuracao.getAnvilUrl());
         this.usuarioService = new UsuarioService(usuarioDAO, carteiraDAO, favoritoDAO, movimentacaoFiatDAO);
         this.carteiraService = new CarteiraService(carteiraDAO, usuarioDAO, saldoDAO, transacaoDAO, anvilClient);
         this.saldoService = new SaldoService(saldoDAO, carteiraDAO, anvilClient);

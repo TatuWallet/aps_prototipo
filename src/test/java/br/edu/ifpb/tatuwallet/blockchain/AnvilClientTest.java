@@ -12,7 +12,7 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-class AnvilClientTest {
+public class AnvilClientTest {
 
     @Test
     void deveLancarAnvilIndisponivelQuandoPortaEstiverFechada() {
@@ -33,6 +33,7 @@ class AnvilClientTest {
     @Test
     void todasAsContasDoAnvilDevemTerSaldoPositivo() {
         AnvilClient client = new AnvilClient();
+        assertEndpointAnvilDeTeste(client);
         Assumptions.assumeTrue(client.estaDisponivel(), "Anvil indisponível em " + client.getRpcUrl());
 
         List<String> contas = client.listarContas();
@@ -72,10 +73,20 @@ class AnvilClientTest {
         assertEquals(0, saldoDestinoAntes.add(BigDecimal.ONE).compareTo(saldoDestinoDepois));
     }
 
-    private static void assertEndpointAnvilDeTeste(AnvilClient client) {
-        if (Boolean.getBoolean("tatuwallet.test")
-                && client.getRpcUrl().equalsIgnoreCase("http://127.0.0.1:8545")) {
-            fail("Teste blockchain de escrita não pode usar o Anvil de desenvolvimento: " + client.getRpcUrl());
+    public static void assertEndpointAnvilDeTeste(AnvilClient client) {
+        if (!Boolean.getBoolean("tatuwallet.test")) {
+            fail("Operações blockchain de integração exigem o marcador tatuwallet.test do Surefire.");
+        }
+        try {
+            java.net.URI uri = java.net.URI.create(client.getRpcUrl());
+            String host = uri.getHost();
+            boolean loopback = "localhost".equalsIgnoreCase(host) || "::1".equals(host)
+                    || host != null && host.matches("127(?:\\.\\d{1,3}){3}");
+            if (!"http".equalsIgnoreCase(uri.getScheme()) || !loopback || uri.getPort() != 8546) {
+                fail("Teste blockchain de escrita exige exclusivamente HTTP loopback na porta de testes 8546.");
+            }
+        } catch (IllegalArgumentException erro) {
+            fail("URL de teste inválida para operação blockchain de escrita.");
         }
     }
 }

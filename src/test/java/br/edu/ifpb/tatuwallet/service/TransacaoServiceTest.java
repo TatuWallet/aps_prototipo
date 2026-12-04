@@ -109,9 +109,19 @@ class TransacaoServiceTest {
     }
 
     private void exigirAnvil() {
-        if (Boolean.getBoolean("tatuwallet.test")
-                && anvil.getRpcUrl().equalsIgnoreCase("http://127.0.0.1:8545")) {
-            throw new AssertionError("Teste blockchain não pode usar o Anvil de desenvolvimento: " + anvil.getRpcUrl());
+        if (!Boolean.getBoolean("tatuwallet.test")) {
+            throw new AssertionError("Operação blockchain de integração exige o marcador tatuwallet.test do Surefire.");
+        }
+        try {
+            java.net.URI uri = java.net.URI.create(anvil.getRpcUrl());
+            String host = uri.getHost();
+            boolean loopback = "localhost".equalsIgnoreCase(host) || "::1".equals(host)
+                    || "127.0.0.1".equals(host);
+            if (!"http".equalsIgnoreCase(uri.getScheme()) || !loopback || uri.getPort() != 8546) {
+                throw new AssertionError("Operação blockchain exige exclusivamente HTTP loopback na porta 8546.");
+            }
+        } catch (IllegalArgumentException erro) {
+            throw new AssertionError("URL de teste inválida para operação blockchain.", erro);
         }
         Assumptions.assumeTrue(anvil.estaDisponivel(), "Anvil indisponível em " + anvil.getRpcUrl());
     }
