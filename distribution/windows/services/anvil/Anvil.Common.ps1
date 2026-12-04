@@ -1,4 +1,4 @@
-$ErrorActionPreference = 'Stop'
+﻿$ErrorActionPreference = 'Stop'
 
 $script:ProjectRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..\..\..'))
 $script:AnvilVersion = '1.10.1'
@@ -44,8 +44,40 @@ function Resolve-AnvilPaths([string] $BaseDirectory) {
 function Test-AnvilPortFree([int] $Port) {
     if ($Port -in @(8545, 8546)) { throw "A porta $Port é reservada aos ambientes de desenvolvimento/teste e foi recusada." }
     $listener = New-Object Net.Sockets.TcpListener([Net.IPAddress]::Parse('127.0.0.1'), $Port)
+    $listener.ExclusiveAddressUse = $true
     try { $listener.Start(); $listener.Stop() }
     catch { throw "A porta $Port em 127.0.0.1 está ocupada ou indisponível. Nenhum processo foi encerrado." }
+}
+
+function Get-LoopbackListenerProcessId([int] $Port) {
+    $netstat = Join-Path ([Environment]::SystemDirectory) 'netstat.exe'
+    $connections = & $netstat -ano -p tcp
+    if ($LASTEXITCODE -ne 0) { throw 'Não foi possível verificar os processos que escutam nas portas portáteis.' }
+    foreach ($line in $connections) {
+        if ($line -match "^\s*TCP\s+(?:127\.0\.0\.1|0\.0\.0\.0):$Port\s+0\.0\.0\.0:0\s+\S+\s+(\d+)\s*$") {
+            [int]$Matches[1]
+        }
+    }
+}
+
+function Assert-AnvilListener([int] $Port, [int] $ProcessId) {
+    $listeners = @(Get-LoopbackListenerProcessId $Port)
+    if ($listeners.Count -ne 1 -or $listeners[0] -ne $ProcessId) {
+        throw "O RPC na porta $Port não pertence ao processo portátil registrado."
+    }
+}
+
+function Read-AnvilSnapshot($Paths) {
+    if (-not (Test-Path -LiteralPath $Paths.State -PathType Leaf)) {
+        throw 'Estado blockchain ausente. Restaure o snapshot da instalação antes de prosseguir.'
+    }
+    try { $snapshot = Get-Content -LiteralPath $Paths.State -Raw -Encoding UTF8 | ConvertFrom-Json }
+    catch { throw 'Snapshot blockchain inválido. Preserve o arquivo para inspeção.' }
+    if (-not $snapshot.block -or -not $snapshot.accounts -or $null -eq $snapshot.best_block_number -or
+        $null -eq $snapshot.blocks -or $null -eq $snapshot.transactions) {
+        throw 'Snapshot blockchain incompleto ou incompatível. Preserve o arquivo para inspeção.'
+    }
+    return $snapshot
 }
 
 function Invoke-AnvilRpc([int] $Port, [string] $Method, [object[]] $Params = @()) {
@@ -57,13 +89,13 @@ function Invoke-AnvilRpc([int] $Port, [string] $Method, [object[]] $Params = @()
 
 function Get-AnvilIdentity($Paths) {
     if (-not (Test-Path -LiteralPath $Paths.Identity)) { throw 'Identidade portátil do Anvil ausente; não inicialize uma chain automaticamente.' }
-    try { return Get-Content -LiteralPath $Paths.Identity -Raw | ConvertFrom-Json }
+    try { return Get-Content -LiteralPath $Paths.Identity -Raw -Encoding UTF8 | ConvertFrom-Json }
     catch { throw 'Arquivo de identidade do Anvil inválido; estado preservado para inspeção.' }
 }
 
 function Get-AnvilProcess($Paths) {
     if (-not (Test-Path -LiteralPath $Paths.Process)) { return $null }
-    try { return Get-Content -LiteralPath $Paths.Process -Raw | ConvertFrom-Json }
+    try { return Get-Content -LiteralPath $Paths.Process -Raw -Encoding UTF8 | ConvertFrom-Json }
     catch { throw 'Marcador de processo Anvil inválido; nenhum processo será encerrado.' }
 }
 
@@ -84,7 +116,8 @@ function Assert-AnvilProcessIdentity($Record, [string] $AnvilPath, [int] $Port, 
         $recordedStart = [DateTimeOffset]::Parse([string]$Record.processStartUtc).UtcDateTime
     }
     $actualStart = $process.StartTime.ToUniversalTime()
-    if ([Math]::Abs(($actualStart - $recordedStart).TotalSeconds) -gt 3) {
+    if (($Record.processStartUtcTicks -and $actualStart.Ticks -ne $recordedStart.Ticks) -or
+        (-not $Record.processStartUtcTicks -and [Math]::Abs(($actualStart - $recordedStart).TotalSeconds) -gt 3)) {
         throw 'O horário de criação não corresponde ao marcador do processo. Nada será encerrado.'
     }
     return $true
@@ -105,16 +138,22 @@ public static class TatuAnvilProcessLauncher {
     [StructLayout(LayoutKind.Sequential)] struct PROCESS_INFORMATION {
         public IntPtr hProcess; public IntPtr hThread; public uint dwProcessId; public uint dwThreadId;
     }
+    [StructLayout(LayoutKind.Sequential)] struct SECURITY_ATTRIBUTES {
+        public int length; public IntPtr securityDescriptor;
+        [MarshalAs(UnmanagedType.Bool)] public bool inheritHandle;
+    }
     [DllImport("kernel32.dll", CharSet=CharSet.Unicode, SetLastError=true)] static extern bool CreateProcess(
         string app, StringBuilder command, IntPtr processAttributes, IntPtr threadAttributes, bool inheritHandles,
         uint flags, IntPtr environment, string directory, ref STARTUPINFO startup, out PROCESS_INFORMATION info);
     [DllImport("kernel32.dll", CharSet=CharSet.Unicode, SetLastError=true)] static extern IntPtr CreateFile(
-        string name, uint access, uint share, IntPtr security, uint creation, uint flags, IntPtr template);
+        string name, uint access, uint share, ref SECURITY_ATTRIBUTES security, uint creation, uint flags, IntPtr template);
     [DllImport("kernel32.dll", SetLastError=true)] static extern bool CloseHandle(IntPtr handle);
     public static int Start(string exe, string args) {
         const uint GENERIC_READ=0x80000000, GENERIC_WRITE=0x40000000, SHARE=3, OPEN_EXISTING=3;
         const uint STARTF_USESHOWWINDOW=1, STARTF_USESTDHANDLES=0x100, CREATE_NEW_PROCESS_GROUP=0x200;
-        IntPtr nul=CreateFile("NUL",GENERIC_READ|GENERIC_WRITE,SHARE,IntPtr.Zero,OPEN_EXISTING,0,IntPtr.Zero);
+        SECURITY_ATTRIBUTES handles = new SECURITY_ATTRIBUTES();
+        handles.length = Marshal.SizeOf(typeof(SECURITY_ATTRIBUTES)); handles.inheritHandle = true;
+        IntPtr nul=CreateFile("NUL",GENERIC_READ|GENERIC_WRITE,SHARE,ref handles,OPEN_EXISTING,0,IntPtr.Zero);
         if (nul==new IntPtr(-1)) throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
         try {
             STARTUPINFO si=new STARTUPINFO(); si.cb=Marshal.SizeOf(typeof(STARTUPINFO));
@@ -143,6 +182,7 @@ public static class TatuAnvilConsoleSignal {
     [DllImport("kernel32.dll", SetLastError=true)] public static extern bool FreeConsole();
     [DllImport("kernel32.dll", SetLastError=true)] public static extern bool GenerateConsoleCtrlEvent(uint ctrlEvent, uint processGroupId);
 }
+
 '@ -ErrorAction SilentlyContinue
     try {
         $null = [TatuAnvilConsoleSignal]::FreeConsole()
@@ -150,6 +190,17 @@ public static class TatuAnvilConsoleSignal {
         if (-not [TatuAnvilConsoleSignal]::GenerateConsoleCtrlEvent(1, [uint32]$ProcessId)) { throw 'Não foi possível enviar CTRL_BREAK ao grupo do Anvil.' }
     } finally {
         $null = [TatuAnvilConsoleSignal]::FreeConsole()
+    }
+}
+
+function Stop-AnvilProcessGracefully([int] $ProcessId, [DateTime] $StartTime) {
+    $process = Get-Process -Id $ProcessId -ErrorAction SilentlyContinue
+    if (-not $process -or $process.StartTime.ToUniversalTime() -ne $StartTime.ToUniversalTime()) {
+        throw 'O processo Anvil original já encerrou. O salvamento no encerramento não pôde ser confirmado.'
+    }
+    Send-AnvilCtrlBreak $ProcessId
+    if (-not $process.WaitForExit(20000)) {
+        throw 'Anvil não encerrou via CTRL_BREAK. Preserve o processo e o snapshot para recuperação.'
     }
 }
 

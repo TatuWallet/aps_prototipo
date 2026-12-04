@@ -1,4 +1,4 @@
-param(
+﻿param(
     [string] $BaseDirectory,
     [string] $PostgresRoot,
     [ValidateRange(1024, 65535)] [int] $Port = 15433
@@ -18,6 +18,7 @@ if (Test-Path -LiteralPath $paths.Data) {
     $contents = Get-ChildItem -LiteralPath $paths.Data -Force | Select-Object -First 1
     if ($contents) { throw "Diretório de dados parcial ou sem PG_VERSION; preservado sem reinicialização: $($paths.Data)" }
 }
+$sqlRoot = Resolve-PortableSqlRoot
 Test-PortFree $Port
 foreach ($directory in @($paths.Data, $paths.Config, $paths.Logs)) {
     New-Item -ItemType Directory -Path $directory -Force | Out-Null
@@ -34,7 +35,7 @@ $credentials | ConvertTo-Json | Set-Content -LiteralPath $paths.Credentials -Enc
 Set-PrivateFileAcl $paths.Credentials
 $passwordFile = Join-Path $paths.Config ('.initdb-password-' + [guid]::NewGuid().ToString('N'))
 $roleSql = Join-Path $paths.Config ('.create-app-role-' + [guid]::NewGuid().ToString('N') + '.sql')
-$started = $false
+$startAttempted = $false
 $pgCtl = Join-Path $pgRoot 'bin\pg_ctl.exe'
 $initdb = Join-Path $pgRoot 'bin\initdb.exe'
 $psql = Join-Path $pgRoot 'bin\psql.exe'
@@ -52,33 +53,28 @@ try {
         "port = $Port",
         "password_encryption = 'scram-sha-256'"
     )
-    Invoke-Pg $pgCtl @('start', '-D', $paths.Data, '-l', $paths.Log, '-o', "-h 127.0.0.1 -p $Port", '-w', '-t', '60')
-    $started = $true
+    $startAttempted = $true
+    Start-PortablePostgres $pgCtl $paths "-h 127.0.0.1 -p $Port -c log_min_error_statement=panic" 60
 
     $roleSqlText = "CREATE ROLE tatuwallet_app WITH LOGIN PASSWORD '$appPassword';`r`n"
     Set-Content -LiteralPath $roleSql -Value $roleSqlText -Encoding ascii
     Set-PrivateFileAcl $roleSql
     $env:PGPASSWORD = $adminPassword
-    Invoke-Pg $psql @('-X', '-v', 'ON_ERROR_STOP=1', '-h', '127.0.0.1', '-p', "$Port", '-U', 'postgres', '-d', 'postgres', '-f', $roleSql)
+    Invoke-Pg $psql @('-X', '-w', '-v', 'ON_ERROR_STOP=1', '-h', '127.0.0.1', '-p', "$Port", '-U', 'postgres', '-d', 'postgres', '-f', $roleSql)
     Remove-Item -LiteralPath $roleSql -Force
-    Invoke-Pg $createdb @('-h', '127.0.0.1', '-p', "$Port", '-U', 'postgres', '--owner=tatuwallet_app', '--encoding=UTF8', '--locale=C', '--template=template0', 'tatuwallet_portable')
+    Invoke-Pg $createdb @('-w', '-h', '127.0.0.1', '-p', "$Port", '-U', 'postgres', '--owner=tatuwallet_app', '--encoding=UTF8', '--locale=C', '--template=template0', 'tatuwallet_portable')
 
     $env:PGPASSWORD = $appPassword
-    $sqlRoot = Join-Path $script:ProjectRoot 'src\main\resources\sql'
     foreach ($sqlName in @('01_schema.sql', '02_seed.sql')) {
         $sqlFile = Join-Path $sqlRoot $sqlName
-        if (-not (Test-Path -LiteralPath $sqlFile)) { throw "SQL do projeto ausente: $sqlFile" }
-        Invoke-Pg $psql @('-X', '-v', 'ON_ERROR_STOP=1', '--single-transaction', '-h', '127.0.0.1', '-p', "$Port", '-U', 'tatuwallet_app', '-d', 'tatuwallet_portable', '-f', $sqlFile)
+        Invoke-Pg $psql @('-X', '-w', '-v', 'ON_ERROR_STOP=1', '--single-transaction', '-h', '127.0.0.1', '-p', "$Port", '-U', 'tatuwallet_app', '-d', 'tatuwallet_portable', '-f', $sqlFile)
     }
 
     $verification = "SELECT current_database() = 'tatuwallet_portable' AND current_setting('server_encoding') = 'UTF8' AND current_setting('port') = '$Port' AND current_setting('listen_addresses') = '127.0.0.1' AND (SELECT count(*) FROM information_schema.tables WHERE table_schema = 'public' AND table_type = 'BASE TABLE') = 8 AND (SELECT count(*) FROM pg_constraint WHERE contype = 'f') = 7 AND (SELECT count(*) FROM pg_constraint WHERE contype = 'c') >= 7 AND to_regclass('public.uk_carteira_endereco_lower') IS NOT NULL AND (SELECT count(*) FROM criptomoeda) = 3;"
-    $check = & $psql -X -A -t -v ON_ERROR_STOP=1 -h 127.0.0.1 -p $Port -U tatuwallet_app -d tatuwallet_portable -c $verification
+    $check = & $psql -X -A -t -w -v ON_ERROR_STOP=1 -h 127.0.0.1 -p $Port -U tatuwallet_app -d tatuwallet_portable -c $verification
     if ($LASTEXITCODE -ne 0 -or $check.Trim() -ne 't') { throw 'A validação do banco portátil falhou; cluster foi preservado para inspeção.' }
     $env:PGPASSWORD = $adminPassword
-    $serverData = & $psql -X -A -t -v ON_ERROR_STOP=1 -h 127.0.0.1 -p $Port -U postgres -d tatuwallet_portable -c "SELECT current_setting('data_directory');"
-    if ($LASTEXITCODE -ne 0 -or [IO.Path]::GetFullPath($serverData.Trim()) -ne [IO.Path]::GetFullPath($paths.Data)) {
-        throw 'O PostgreSQL respondeu, mas data_directory não corresponde ao cluster descartável esperado.'
-    }
+    Assert-PostgresDataDirectory $psql $Port 'postgres' $paths.Data
     $env:PGPASSWORD = $appPassword
 
     $metadata = [pscustomobject]@{
@@ -91,14 +87,14 @@ try {
         locale = 'C';
         bindAddress = '127.0.0.1'
     }
-    $metadata | ConvertTo-Json | Set-Content -LiteralPath $paths.Marker -Encoding ascii
+    $metadata | ConvertTo-Json | Set-Content -LiteralPath $paths.Marker -Encoding UTF8
     Set-PrivateFileAcl $paths.Marker
     Write-Output "Cluster PostgreSQL 18.7 inicializado, schema verificado, porta $Port, diretório $($paths.Data). Credenciais guardadas em arquivo ACL local; nenhum segredo foi exibido."
 } finally {
     $env:PGPASSWORD = $oldPassword
     if (Test-Path -LiteralPath $passwordFile) { Remove-Item -LiteralPath $passwordFile -Force }
     if (Test-Path -LiteralPath $roleSql) { Remove-Item -LiteralPath $roleSql -Force }
-    if ($started -and (Test-PgCtlRunning $pgCtl $paths.Data)) {
+    if ($startAttempted -and (Test-PgCtlRunning $pgCtl $paths.Data)) {
         & $pgCtl stop -D $paths.Data -m fast -w -t 30 *> $null
         if ($LASTEXITCODE -ne 0) { throw "Falha ao parar cluster após inicialização; verifique o log: $($paths.Log)" }
     }

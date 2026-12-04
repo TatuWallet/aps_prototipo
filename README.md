@@ -84,20 +84,13 @@ mvn -q compile exec:java
 | `ANVIL_URL` | `http://127.0.0.1:8545` | `http://127.0.0.1:18545` | Opcional; propriedade > ambiente > padrão do modo |
 | `TATUWALLET_DATA_DIR` | diretório atual, sem criação | `%LOCALAPPDATA%\TatuWallet` | Opcional; propriedade > ambiente; portable exige `LOCALAPPDATA` quando não informado |
 
-Exemplo portable (credencial fornecida externamente pelo futuro inicializador):
-
-```powershell
-$env:TATUWALLET_MODE="portable"
-$env:DB_USER="tatuwallet"
-$env:DB_PASSWORD="<fornecida-fora-do-codigo>"
-$env:TATUWALLET_DATA_DIR="$env:LOCALAPPDATA\TatuWallet"
-```
+Para executar em modo portable, use o inicializador da seção 4.5. Ele fornece ao processo Java o caminho, os endpoints e a credencial de aplicação da instalação.
 
 No modo portable, banco e Anvil padrão usam endpoints locais separados dos usados no desenvolvimento. Configurações explícitas que apontem para `tatuwallet_aps`, `tatuwallet_test` ou para loopback na porta 8545 são rejeitadas; não há fallback para development. A aplicação não inicia serviços nem cria banco ou diretórios nesta etapa.
 
 Em portable, as URLs JDBC PostgreSQL e Anvil precisam apontar para loopback local. O Anvil portable não pode usar as portas reservadas 8545 (development) ou 8546 (testes). `ConnectionFactory` resolve novamente as propriedades ao abrir cada conexão; com propriedades/ambiente estáveis durante o processo, a seleção permanece coerente com a configuração carregada na inicialização. Evite alterar propriedades de sistema durante a execução.
 
-O diretório-base planejado contém `config/`, `data/postgres/`, `data/anvil/` e `logs/`. Os diretórios são apenas representados como `Path`; não são criados automaticamente. Se `LOCALAPPDATA` estiver ausente, configure `TATUWALLET_DATA_DIR` explicitamente. O exemplo futuro está em `distribution/windows/config/application.properties.example` e não é lido automaticamente.
+O inicializador cria `config/`, `data/postgres/`, `data/anvil/` e `logs/` na base escolhida. Se `LOCALAPPDATA` estiver ausente, configure `TATUWALLET_DATA_DIR` ou passe `-BaseDirectory`. O arquivo `distribution/windows/config/application.properties.example` é uma referência de configuração para quem executar a aplicação diretamente.
 
 Os testes Surefire continuam isolados por configuração própria: `tatuwallet_test` e Anvil em `127.0.0.1:8546`, independentemente do modo de execução da aplicação.
 
@@ -153,7 +146,7 @@ O controle do PostgreSQL é feito pelos scripts e pelos binários preparados, n�
 
 O Windows 10 usado na validação não está na matriz de suporte publicada para PostgreSQL 18 (Windows 11 e Windows Server 2022/2025). Os executáveis preparados iniciaram aqui, mas isso não comprova suporte em uma instalação Windows limpa. A verificação completa das dependências nativas Microsoft Visual C++ ainda deve ser confirmada na distribuição final. Os arquivos de licença e avisos do ZIP EDB são preservados integralmente.
 
-### 4.1 Anvil portátil
+### 4.4 Anvil portátil (Etapa J)
 
 O Anvil nativo da release oficial Foundry v1.10.1 para Windows x64 é preparado localmente; não é instalado globalmente e não depende de Docker. O pacote oficial tem 129.719.657 bytes e o executável extraído tem 45.521.920 bytes. `prepare-anvil.ps1` compara o arquivo com o SHA-256 publicado pela release antes de extrair somente `anvil.exe`; também preserva o checksum, a attestation, o bundle Sigstore, o SBOM SPDX e os textos de licença. Os sidecars e o binário preparados são ignorados pelo Git. A cópia runtime final deve incluir esses arquivos legais ao lado do executável.
 
@@ -170,9 +163,57 @@ $base = Join-Path $env:LOCALAPPDATA 'TatuWallet'
 
 A primeira inicialização do Anvil exige que o PostgreSQL portátil esteja ativo e não contenha usuários, carteiras ou transações. Ela fixa dez contas por padrão, chain ID 31337 e registra os endereços ordenados, o hash do bloco gênese, a versão e um identificador da instalação. A quantidade de contas pode ser escolhida por `-Accounts` antes da primeira inicialização. Depois do marcador criado, a identidade é imutável por esses scripts. Uma nova chain não é criada se faltar o estado. O endereço RPC é `http://127.0.0.1:18545`, mineração automática, saldo local de demonstração e nenhum fork ou endpoint público.
 
-O estado fica em `data\anvil\state.json`, fora da pasta de instalação. `--state-interval 20` grava snapshots periódicos e ao encerrar; `--preserve-historical-states` pede que o Anvil preserve snapshots históricos para consultas por hash de bloco. `stop-anvil.ps1` valida PID, horário de criação, executável, porta e caminho de estado registrados, além do RPC, chain ID, contas e gênese. Então envia CTRL_BREAK e verifica que o processo terminou e o JSON foi atualizado. A inicialização seguinte recarrega o estado e valida a mesma identidade. Um estado ausente, incompatível, inválido ou uma falha no encerramento interrompe a operação sem apagar arquivos. Estas rotinas protegem contra perda/troca evidente; a coordenação de recuperação dos dois serviços continua para a Etapa K.
+O estado fica em `data\anvil\state.json`, fora da pasta de instalação. `--state-interval 20` grava snapshots periódicos e ao encerrar. `--preserve-historical-states` pede ao Anvil que preserve snapshots históricos para consultas por hash de bloco. `stop-anvil.ps1` valida PID, horário de criação, executável, porta e caminho de estado registrados, além do RPC, chain ID, contas e gênese. Então envia CTRL_BREAK e verifica que o processo terminou e o JSON foi atualizado. A inicialização seguinte recarrega o estado e valida a mesma identidade. Um estado ausente, incompatível ou inválido interrompe a operação e preserva os arquivos.
 
-As contas Anvil são determinísticas e controladas por um nó de desenvolvimento. O saldo fictício não representa fundos e as chaves da pool não são seguras para uso real. O RPC só escuta loopback; não exponha a porta 18545 à rede. A distribuição continua sem inicializador unificado.
+As contas Anvil são determinísticas e controladas por um nó de desenvolvimento. Use a pool somente com saldo fictício. O RPC escuta somente em loopback.
+
+### 4.5 Inicializador portátil Windows (Etapa K)
+
+Com a app-image e os binários portáteis já preparados pelas etapas anteriores, execute um dos comandos a partir da raiz do repositório. Cada BAT também aceita um caminho absoluto e pode ser aberto de outro diretório.
+
+```powershell
+.\distribution\windows\launcher\Iniciar-TatuWallet.bat
+.\distribution\windows\launcher\Iniciar-TatuWallet-Console.bat
+```
+
+O primeiro abre `TatuWallet.exe` com a interface JavaFX. O segundo abre `TatuWalletConsole.exe` e preserva a entrada pelo teclado. Feche a janela JavaFX ou use a opção `0` no menu principal do console. Ambos aguardam a saída da aplicação e então salvam e encerram os serviços que iniciaram. O runtime incluído na imagem executa os dois launchers. O Windows PowerShell usa a política de execução vigente na máquina.
+
+Use uma base separada para validar a distribuição. Os BATs encaminham as opções ao mesmo script PowerShell.
+
+```powershell
+.\distribution\windows\launcher\Iniciar-TatuWallet-Console.bat `
+  -BaseDirectory "$PWD\target\validacao-portatil ação" `
+  -AppImage "$PWD\target\distribution\TatuWallet" `
+  -PostgresRoot "$PWD\target\distribution-deps\postgresql\unpacked\pgsql" `
+  -AnvilPath "$PWD\distribution\windows\services\anvil\anvil.exe" `
+  -PostgresPort 25433 -AnvilPort 28545
+```
+
+- A base segue a precedência `-BaseDirectory`, `TATUWALLET_DATA_DIR` e `%LOCALAPPDATA%\TatuWallet`. Ela guarda `config\`, `data\postgres\`, `data\anvil\` e `logs\` fora dos arquivos distribuíveis.
+- As portas padrão são `15433` para PostgreSQL e `18545` para Anvil, ambas em `127.0.0.1`. Uma nova instalação aceita duas portas distintas de `1024` a `65535`, exceto `5433`, `8545` e `8546`, reservadas para desenvolvimento e testes. Nas próximas execuções a base usa suas portas registradas. Uma porta ocupada interrompe a inicialização e o outro processo continua ativo.
+- Na primeira execução, os scripts criam credenciais por instalação, cluster, schema e seed. Depois, registram a identidade e o estado inicial do Anvil se o banco estiver vazio. Em execuções seguintes, os scripts reutilizam cluster, credenciais, pool e snapshot. O inicializador verifica a identidade dos serviços, as carteiras criadas e os recibos das transações confirmadas antes de abrir a aplicação.
+- Um bloqueio exclusivo por base recusa uma segunda execução. A sessão libera o bloqueio ao terminar. O arquivo vazio `.tatuwallet.lock` pode permanecer no disco após um encerramento normal ou abrupto e será reutilizado quando estiver livre.
+- Veja `logs\launcher.log` e `logs\postgresql.log` para consultar as etapas, portas e falhas. A autenticação usa as ACLs locais da instalação e a senha de aplicação segue no ambiente do processo filho Java. O inicializador registra falhas antes da abertura da base somente na janela de inicialização.
+
+| Código | Resultado |
+|---|---|
+| `0` | Aplicação e serviços encerrados com sucesso |
+| `10` / `11` | Pré-verificação falhou / instalação em uso |
+| `20` / `21` / `22` | PostgreSQL / Anvil / consistência entre banco e blockchain falhou |
+| `30` / `32` / `40` | Execução do launcher falhou / serviço saiu durante o uso / encerramento seguro sem confirmação |
+
+O inicializador registra o código do launcher Java. Quando a limpeza termina com sucesso, um código de erro da aplicação é propagado. Se o processo principal for interrompido à força ou se faltar energia, a limpeza pode ficar incompleta.
+
+**Recuperação.** Feche a aplicação em uso. Para uma base cuja instância portátil permaneça ativa, confira `logs\launcher.log` e execute os scripts abaixo com o caminho, a porta e os binários da própria instalação. Os scripts verificam os processos antes de pará-los. Em caso de falha no salvamento Anvil, mantenha os arquivos e tente novamente a parada controlada. Se o snapshot estiver ausente, inválido ou incompatível, preserve banco, configuração e estado e restaure uma cópia correspondente da mesma instalação, com os serviços parados.
+
+```powershell
+.\distribution\windows\services\anvil\stop-anvil.ps1 -BaseDirectory $base -Port $portaAnvil -AnvilPath $anvil
+.\distribution\windows\services\postgresql\stop-postgresql.ps1 -BaseDirectory $base -PostgresRoot $pgRoot
+```
+
+**Validação manual.** Em uma base nova, use o BAT de console para cadastrar um usuário e criar duas carteiras `CRIADA`. Transfira ETH fictício entre elas e anote o hash, o recibo, saldos e nonces. Saia pela opção `0` e confira os registros de snapshot e parada no log. Reabra a mesma base e compare usuário, carteiras, histórico e dados do recibo. Com o console fechado, execute o BAT gráfico com os mesmos parâmetros, navegue entre as telas e feche a janela. Compare novamente os logs e verifique que as portas da instalação foram liberadas.
+
+A montagem definitiva e a otimização dos binários ficam para a Etapa L, assim como a validação em Windows limpo e a verificação das dependências nativas nessa instalação.
 
 ## 5. Como rodar os testes
 

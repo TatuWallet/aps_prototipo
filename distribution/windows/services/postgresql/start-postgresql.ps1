@@ -1,4 +1,4 @@
-param(
+﻿param(
     [string] $BaseDirectory,
     [string] $PostgresRoot,
     [int] $Port = 0
@@ -22,14 +22,14 @@ if (-not (Test-Path -LiteralPath $paths.Logs)) { New-Item -ItemType Directory -P
 $oldPassword = $env:PGPASSWORD
 try {
     if (-not $alreadyRunning) {
-        Invoke-Pg $pgCtl @('start', '-D', $paths.Data, '-l', $paths.Log, '-o', "-h 127.0.0.1 -p $Port", '-w', '-t', '30')
+        Start-PortablePostgres $pgCtl $paths "-h 127.0.0.1 -p $Port" 30
     }
     & $pgReady -h 127.0.0.1 -p $Port -d tatuwallet_portable -U tatuwallet_app *> $null
     if ($LASTEXITCODE -ne 0) { throw "PostgreSQL portátil não ficou pronto na porta $Port. Consulte $($paths.Log)." }
 
     $env:PGPASSWORD = $credentials.appPassword
     $query = "SELECT current_database() || '|' || current_setting('port') || '|' || current_setting('listen_addresses') || '|' || current_setting('server_version_num');"
-    $identity = & $psql -X -A -t -v ON_ERROR_STOP=1 -h 127.0.0.1 -p $Port -U $credentials.appUser -d tatuwallet_portable -c $query
+    $identity = & $psql -X -A -t -w -v ON_ERROR_STOP=1 -h 127.0.0.1 -p $Port -U $credentials.appUser -d tatuwallet_portable -c $query
     if ($LASTEXITCODE -ne 0) { throw 'pg_isready respondeu, mas a autenticação SCRAM da aplicação falhou.' }
     $parts = $identity.Trim() -split '\|', 4
     if ($parts.Count -ne 4 -or $parts[0] -ne 'tatuwallet_portable' -or [int]$parts[1] -ne $Port -or
@@ -37,10 +37,7 @@ try {
         throw 'A conexão autenticada respondeu, mas não pertence ao cluster portátil registrado.'
     }
     $env:PGPASSWORD = $credentials.adminPassword
-    $serverData = & $psql -X -A -t -v ON_ERROR_STOP=1 -h 127.0.0.1 -p $Port -U $credentials.adminUser -d tatuwallet_portable -c "SELECT current_setting('data_directory');"
-    if ($LASTEXITCODE -ne 0 -or [IO.Path]::GetFullPath($serverData.Trim()) -ne [IO.Path]::GetFullPath($paths.Data)) {
-        throw 'O cluster responde, mas data_directory não corresponde ao diretório portátil registrado.'
-    }
+    Assert-PostgresDataDirectory $psql $Port $credentials.adminUser $paths.Data
     Write-Output "PostgreSQL portátil ativo e autenticado em 127.0.0.1:$Port; cluster: $($paths.Data)"
 } finally {
     $env:PGPASSWORD = $oldPassword
