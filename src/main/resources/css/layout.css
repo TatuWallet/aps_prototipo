@@ -55,7 +55,9 @@
 }
 .titulo-pagina { -fx-font-size: 28px; -fx-font-weight: 700; }
 .subtitulo-pagina { -fx-text-fill: tatu-lilas; -fx-font-size: 12px; -fx-font-family: "Inter Medium"; }
-.perfil { -fx-background-color: transparent; -fx-padding: 4 8; }
+.perfil { -fx-background-color: transparent; -fx-padding: 4 8; -fx-cursor: hand; }
+.perfil:hover { -fx-background-color: tatu-card; -fx-border-color: tatu-borda; }
+.perfil:focused { -fx-border-color: tatu-lilas; }
 .perfil:pagina-ativa { -fx-background-color: tatu-selecao; -fx-border-color: tatu-borda-ativa; }
 .perfil:pagina-ativa:focused { -fx-border-color: tatu-lilas; }
 .perfil-avatar {
@@ -70,6 +72,13 @@
 }
 .perfil-nome { -fx-font-size: 13px; -fx-font-weight: 700; }
 .perfil-email { -fx-text-fill: tatu-suave; -fx-font-size: 11px; -fx-font-weight: 400; }
+.perfil-resumo-modal {
+    -fx-background-color: tatu-card;
+    -fx-background-radius: 14;
+    -fx-border-color: tatu-borda;
+    -fx-border-radius: 14;
+    -fx-padding: 14;
+}
 
 .area-conteudo { -fx-background-color: tatu-fundo; }
 .conteudo-pagina, .pagina, .pagina-conteudo { -fx-padding: 24 26; }

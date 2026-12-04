@@ -162,6 +162,18 @@ class UiRecursosTest {
         assertFalse(ler("/fxml/AplicacaoView.fxml").contains("text=\"Favoritos\""));
     }
 
+    @Test
+    void cabecalhoAbrePerfilESidebarMantemSomenteAsCincoSecoesPrincipais() throws Exception {
+        String aplicacao = ler("/fxml/AplicacaoView.fxml");
+        assertTrue(aplicacao.contains("fx:id=\"botaoPerfil\""));
+        assertFalse(aplicacao.contains("fx:id=\"botaoUsuarios\""));
+        assertTrue(aplicacao.contains("text=\"Início\""));
+        assertTrue(aplicacao.contains("text=\"Carteiras\""));
+        assertTrue(aplicacao.contains("text=\"Transações\""));
+        assertTrue(aplicacao.contains("text=\"Criptomoedas\""));
+        assertTrue(aplicacao.contains("text=\"Movimentações Fiat\""));
+    }
+
     @Test void telaDeAcessoDeveSerInicialEAreasDeUsuarioNaoExporSeletoresTecnicos() throws Exception {
         assertTrue(AplicacaoFx.class != null);
         String login = ler("/fxml/LoginView.fxml");

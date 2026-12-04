@@ -279,15 +279,10 @@ public class LoginController implements TelaController {
         if (!disponivel()) {
             return;
         }
-        TextField novoNome = new TextField(nome);
-        TextField novoEmail = new TextField(email);
-        Label rotuloNome = new Label("Nome");
-        Label rotuloEmail = new Label("E-mail");
-        rotuloNome.setLabelFor(novoNome);
-        rotuloEmail.setLabelFor(novoEmail);
-        rotuloNome.getStyleClass().add("campo-rotulo");
-        rotuloEmail.getStyleClass().add("campo-rotulo");
-        VBox formulario = new VBox(12, new VBox(6, rotuloNome, novoNome), new VBox(6, rotuloEmail, novoEmail));
+        FormularioUsuario campos = new FormularioUsuario(nome, email);
+        TextField novoNome = campos.nome();
+        TextField novoEmail = campos.email();
+        VBox formulario = campos.raiz();
         if (aviso != null) {
             formulario.getChildren().add(Modal.rotulo(aviso, "texto-erro"));
         }

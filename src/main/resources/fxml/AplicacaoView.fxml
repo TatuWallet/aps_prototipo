@@ -57,7 +57,7 @@
                             <Label fx:id="tituloPagina" styleClass="titulo-pagina" wrapText="true"/>
                         </VBox>
                         <HBox fx:id="acoesCabecalho" alignment="CENTER_RIGHT" spacing="8" visible="false" managed="false"/>
-                        <Button fx:id="botaoUsuarios" styleClass="perfil" accessibleText="Gerenciar usuários">
+                        <Button fx:id="botaoPerfil" styleClass="perfil" accessibleText="Meu perfil">
                             <graphic>
                                 <HBox spacing="9" alignment="CENTER_LEFT">
                                     <Label fx:id="avatarUsuario" styleClass="perfil-avatar"/>

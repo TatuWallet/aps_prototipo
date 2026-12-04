@@ -2,7 +2,11 @@ package br.edu.ifpb.tatuwallet.ui;
 
 import br.edu.ifpb.tatuwallet.config.ConfiguracaoAplicacao;
 import br.edu.ifpb.tatuwallet.config.ConnectionFactory;
+import br.edu.ifpb.tatuwallet.exception.RegistroDuplicadoException;
+import br.edu.ifpb.tatuwallet.exception.RegistroNaoEncontradoException;
+import br.edu.ifpb.tatuwallet.exception.ValidacaoException;
 import br.edu.ifpb.tatuwallet.model.Usuario;
+import javafx.application.Platform;
 import javafx.concurrent.Task;
 import javafx.css.PseudoClass;
 import javafx.fxml.FXML;
@@ -12,6 +16,7 @@ import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
+import javafx.scene.control.TextField;
 import javafx.scene.control.Tooltip;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
@@ -40,7 +45,7 @@ public class AplicacaoController {
     @FXML private VBox identificacaoUsuario;
     @FXML private Label tituloPagina, subtituloPagina;
     @FXML private Label avatarUsuario, nomeUsuario, emailUsuario;
-    @FXML private Button botaoDashboard, botaoUsuarios, botaoCarteiras,
+    @FXML private Button botaoDashboard, botaoPerfil, botaoCarteiras,
             botaoTransacoes, botaoCotacoes, botaoMovimentacoes;
     @FXML private Region pontoBanco, pontoAnvil;
     @FXML private Label rotuloBanco, rotuloAnvil, detalheAnvil;
@@ -63,8 +68,9 @@ public class AplicacaoController {
         vincular(Pagina.TRANSACOES, botaoTransacoes, Icone.TRANSACOES);
         vincular(Pagina.COTACOES, botaoCotacoes, Icone.MOEDAS);
         vincular(Pagina.MOVIMENTACOES_FIAT, botaoMovimentacoes, Icone.FIAT);
-        botoesNavegacao.put(Pagina.USUARIOS, botaoUsuarios);
-        botaoUsuarios.setOnAction(evento -> navegar(Pagina.USUARIOS));
+        botaoPerfil.setOnAction(evento -> abrirMeuPerfil());
+        botaoPerfil.setTooltip(new Tooltip("Meu perfil"));
+        botaoPerfil.setAccessibleText("Meu perfil");
         botaoVerificarConexoes.setGraphic(Icone.ATUALIZAR.criar());
         botaoVerificarConexoes.setTooltip(new Tooltip("Verificar Anvil e PostgreSQL"));
         notificacoes = new Notificacoes(areaNotificacoes);
@@ -145,8 +151,9 @@ public class AplicacaoController {
         avatarUsuario.setText(iniciais(nome));
         nomeUsuario.setText(nome);
         emailUsuario.setText(email);
-        botaoUsuarios.setTooltip(new Tooltip(nome + "\n" + email + "\nGerenciar usuários"));
-        botaoUsuarios.setAccessibleText("Gerenciar usuários. Perfil atual " + nome + ", " + email);
+        String identificacao = "Meu perfil. " + nome + ", " + email;
+        botaoPerfil.setTooltip(new Tooltip(nome + "\n" + email + "\nAbrir Meu perfil"));
+        botaoPerfil.setAccessibleText(identificacao);
     }
 
     static String iniciais(String nome) {
@@ -160,6 +167,95 @@ public class AplicacaoController {
 
     private static String primeiraLetra(String texto) {
         return texto.isEmpty() ? "" : texto.substring(0, texto.offsetByCodePoints(0, 1));
+    }
+
+    private void abrirMeuPerfil() {
+        Usuario ativo = contexto.getUsuarioAtivo();
+        if (ativo == null) return;
+
+        FormularioUsuario campos = new FormularioUsuario(ativo.getNome(), ativo.getEmail());
+        Label avatar = new Label(iniciais(ativo.getNome()));
+        avatar.getStyleClass().add("perfil-avatar");
+        Label nome = Modal.rotulo(ativo.getNome(), "perfil-nome");
+        Label email = Modal.rotulo(ativo.getEmail(), "perfil-email");
+        Label local = Modal.rotulo("Perfil local", "texto-mudo");
+        VBox identificacao = new VBox(4, nome, email, local);
+        HBox resumo = new HBox(12, avatar, identificacao);
+        resumo.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+        resumo.getStyleClass().add("perfil-resumo-modal");
+        VBox formulario = new VBox(18, resumo, campos.raiz());
+
+        Button trocar = new Button("Trocar conta");
+        trocar.getStyleClass().add("btn-ghost");
+        Modal.formulario(janela(), "Meu perfil", "Gerenciar conta", formulario,
+                "Salvar alterações", trocar, fecharModal -> {
+                    boolean alterado = !campos.nome().getText().trim().equals(ativo.getNome())
+                            || !campos.email().getText().trim().equalsIgnoreCase(ativo.getEmail());
+                    if (alterado && !Modal.confirmar(janela(), "Descartar alterações?",
+                            "Se trocar de conta agora, os dados digitados não serão salvos.",
+                            null, "Descartar alterações", false)) {
+                        return;
+                    }
+                    fecharModal.run();
+                    Platform.runLater(this::aoTrocarConta);
+                }, resposta -> salvarPerfilAtivo(ativo, campos, resposta));
+    }
+
+    private void salvarPerfilAtivo(Usuario usuarioInicial, FormularioUsuario campos, Modal.Resposta resposta) {
+        String nome = campos.nome().getText();
+        String email = campos.email().getText();
+        if (nome.isBlank()) {
+            resposta.falhar("Informe seu nome.");
+            campos.nome().requestFocus();
+            return;
+        }
+        if (email.isBlank()) {
+            resposta.falhar("Informe seu e-mail.");
+            campos.email().requestFocus();
+            return;
+        }
+        if (nome.trim().equals(usuarioInicial.getNome())
+                && email.trim().equalsIgnoreCase(usuarioInicial.getEmail())) {
+            resposta.concluir();
+            return;
+        }
+
+        ContextoAplicacao contextoDaOperacao = contexto;
+        Long id = usuarioInicial.getId();
+        Task<Usuario> tarefa = new Task<>() {
+            @Override protected Usuario call() {
+                return contextoDaOperacao.getUsuarioService().alterar(id, nome, email);
+            }
+        };
+        tarefa.setOnSucceeded(evento -> {
+            Usuario atualizado = tarefa.getValue();
+            Usuario ativoAgora = contextoDaOperacao.getUsuarioAtivo();
+            if (contexto == contextoDaOperacao && ativoAgora != null && id.equals(ativoAgora.getId())
+                    && contextoDaOperacao.atualizarUsuarioAtivo(atualizado)) {
+                atualizarUsuarioAtivo();
+                notificacoes.mostrar(Notificacoes.Tipo.SUCESSO, "Perfil atualizado", "As alterações foram salvas.");
+            }
+            resposta.concluir();
+        });
+        tarefa.setOnFailed(evento -> {
+            Throwable falha = tarefa.getException();
+            if (falha instanceof ValidacaoException) {
+                resposta.falhar(Dialogos.mensagemDeErro(falha));
+            } else if (falha instanceof RegistroDuplicadoException) {
+                resposta.falhar("Este e-mail já está cadastrado.");
+            } else if (falha instanceof RegistroNaoEncontradoException) {
+                resposta.falhar("Este perfil não está mais disponível. Troque de conta e tente novamente.");
+            } else {
+                resposta.falhar("Não foi possível salvar as alterações. Verifique a conexão com o PostgreSQL e tente novamente.");
+            }
+        });
+        Thread thread = new Thread(tarefa, "perfil-salvar");
+        thread.setDaemon(true);
+        thread.start();
+    }
+
+    private javafx.stage.Window janela() {
+        return estruturaInterna.getScene() == null ? null : estruturaInterna.getScene().getWindow();
     }
 
     public void navegar(Pagina pagina) {

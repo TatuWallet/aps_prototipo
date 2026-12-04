@@ -219,6 +219,44 @@ class LoginControllerTest {
     }
 
     @Test
+    void perfilAtivoPodeSerEditadoNoCabecalhoSemTrocarSuaIdentidade() throws Exception {
+        var servico = new ContextoAplicacao().getUsuarioService();
+        Usuario original = servico.inserir("Perfil Ativo", "ativo@perfil.test");
+        abrirAplicacao();
+        aguardar(() -> perfis().size() == 1);
+        noFx(() -> {
+            perfil(original).fire();
+            return null;
+        });
+        clicar("botaoEntrar");
+        aguardar(() -> raiz.lookup("#estruturaInterna").isVisible());
+
+        noFx(() -> {
+            Button botaoPerfil = (Button) raiz.lookup("#botaoPerfil");
+            Platform.runLater(botaoPerfil::fire);
+            return null;
+        });
+        aguardar(() -> modal("Meu perfil") != null);
+        noFx(() -> {
+            Stage janela = modal("Meu perfil");
+            assertNotNull(janela.getScene().getRoot().lookup(".perfil-resumo-modal"));
+            var campos = janela.getScene().getRoot().lookupAll(".text-field").stream()
+                    .map(TextField.class::cast).toList();
+            assertEquals(2, campos.size());
+            campos.get(0).setText("Perfil Atualizado");
+            ((Button) janela.getScene().lookup("#modal-acao")).fire();
+            return null;
+        });
+        aguardar(() -> modal("Meu perfil") == null);
+        Usuario persistido = servico.buscarPorId(original.getId());
+        assertEquals(original.getId(), persistido.getId());
+        assertEquals("Perfil Atualizado", persistido.getNome());
+        assertEquals("ativo@perfil.test", persistido.getEmail());
+        assertEquals("Perfil Atualizado", noFx(() -> rotulo("nomeUsuario").getText()));
+        assertEquals("PA", noFx(() -> rotulo("avatarUsuario").getText()));
+    }
+
+    @Test
     void exibeRestricaoDeIntegridadeEOfereceRolagemParaMuitosPerfis() throws Exception {
         var servico = new ContextoAplicacao().getUsuarioService();
         Usuario primeiro = servico.inserir("Perfil " + "com nome extenso ".repeat(6),

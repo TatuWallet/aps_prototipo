@@ -112,5 +112,15 @@ public final class ContextoAplicacao {
 
     public synchronized void trocarConta(Usuario usuario) { entrar(usuario); }
 
+    /** Atualiza os dados do perfil ativo sem trocar sua identidade nem reconstruir os services. */
+    public synchronized boolean atualizarUsuarioAtivo(Usuario atualizado) {
+        if (usuarioAtivo == null || atualizado == null || atualizado.getId() == null
+                || !usuarioAtivo.getId().equals(atualizado.getId())) {
+            return false;
+        }
+        usuarioAtivo = atualizado;
+        return true;
+    }
+
     public synchronized void sair() { usuarioAtivo = null; }
 }

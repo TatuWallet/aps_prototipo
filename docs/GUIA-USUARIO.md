@@ -28,9 +28,13 @@ Não há garantia de funcionamento em qualquer computador Windows. A validação
 
 A interface gráfica abre uma janela. No terminal, use os menus; a opção `0` do menu principal encerra a aplicação. Aguarde a mensagem de encerramento dos serviços antes de desligar o computador ou fechar a janela de inicialização.
 
-## Primeiro uso e seleção de usuário
+## Primeiro uso e gerenciamento de perfis
 
-Na tela ou menu de usuários, cadastre um usuário e selecione-o para acessar os recursos associados. Essa seleção serve para organizar os dados da demonstração. Não há senha, verificação de identidade nem autenticação segura.
+Na tela de acesso, cadastre um perfil local ou selecione um perfil existente para acessar os recursos associados. Use o menu de opções do card para editar ou excluir o perfil. A exclusão continua disponível somente nessa tela e informa os vínculos afetados antes da confirmação.
+
+Dentro da aplicação, selecione o avatar, nome ou e-mail no cabeçalho para abrir **Meu perfil**. Edite nome e e-mail do perfil ativo e salve; o cabeçalho e o avatar são atualizados sem sair da conta. **Trocar conta**, no cabeçalho ou no modal, retorna à tela de acesso. Se houver alterações digitadas no modal, a aplicação pede confirmação antes de descartá-las.
+
+As cinco seções principais são **Início**, **Carteiras**, **Transações**, **Criptomoedas** e **Movimentações Fiat**. A seleção do perfil organiza os dados da demonstração; não há senha, verificação de identidade nem autenticação segura.
 
 Cadastre uma carteira escolhendo um dos tipos:
 

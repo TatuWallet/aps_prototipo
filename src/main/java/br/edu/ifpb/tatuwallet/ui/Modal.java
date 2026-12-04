@@ -26,6 +26,8 @@ import javafx.stage.Stage;
 import javafx.stage.StageStyle;
 import javafx.stage.Window;
 
+import java.util.function.Consumer;
+
 final class Modal {
     private Modal() {
     }
@@ -39,7 +41,7 @@ final class Modal {
                               String textoAcao, boolean destrutiva, double alturaMinimaConteudo) {
         boolean[] confirmado = {false};
         exibir(dono, titulo, subtitulo, conteudo, textoAcao, destrutiva, !destrutiva, alturaMinimaConteudo,
-                null, resposta -> {
+                null, null, resposta -> {
                     confirmado[0] = true;
                     resposta.concluir();
                 });
@@ -58,20 +60,27 @@ final class Modal {
 
     static void formulario(Window dono, String titulo, String subtitulo, Node conteudo,
                            String textoAcao, boolean destrutiva, Button acaoAlternativa, Envio envio) {
-        exibir(dono, titulo, subtitulo, conteudo, textoAcao, destrutiva, !destrutiva, 0, acaoAlternativa, envio);
+        exibir(dono, titulo, subtitulo, conteudo, textoAcao, destrutiva, !destrutiva, 0, acaoAlternativa, null, envio);
+    }
+
+    static void formulario(Window dono, String titulo, String subtitulo, Node conteudo,
+                           String textoAcao, Button acaoAlternativa,
+                           Consumer<Runnable> aoAcionarAlternativa, Envio envio) {
+        exibir(dono, titulo, subtitulo, conteudo, textoAcao, false, true, 0,
+                acaoAlternativa, aoAcionarAlternativa, envio);
     }
 
     static void confirmarTransferencia(Window dono, Node conteudo, Envio envio) {
-        exibir(dono, "Confirmar transferência", null, conteudo, "Confirmar envio", false, false, 0, null, envio);
+        exibir(dono, "Confirmar transferência", null, conteudo, "Confirmar envio", false, false, 0, null, null, envio);
     }
 
     static void detalhes(Window dono, String titulo, Node conteudo, Button acaoAlternativa) {
-        exibir(dono, titulo, null, conteudo, null, false, true, 0, acaoAlternativa, null);
+        exibir(dono, titulo, null, conteudo, null, false, true, 0, acaoAlternativa, null, null);
     }
 
     private static void exibir(Window dono, String titulo, String subtitulo, Node conteudo,
                                String textoAcao, boolean destrutiva, boolean aceitarEnter, double alturaMinimaConteudo,
-                               Button acaoAlternativa, Envio envio) {
+                               Button acaoAlternativa, Consumer<Runnable> aoAcionarAlternativa, Envio envio) {
         Stage janela = new Stage(StageStyle.TRANSPARENT);
         janela.initModality(dono == null ? Modality.APPLICATION_MODAL : Modality.WINDOW_MODAL);
         if (dono != null) {
@@ -135,6 +144,11 @@ final class Modal {
         acoes.setAlignment(Pos.CENTER_RIGHT);
         if (acaoAlternativa != null) {
             acaoAlternativa.disableProperty().bind(ocupado);
+            if (aoAcionarAlternativa != null) {
+                acaoAlternativa.setOnAction(evento -> {
+                    if (!ocupado.get()) aoAcionarAlternativa.accept(janela::close);
+                });
+            }
             acoes.getChildren().add(0, acaoAlternativa);
         }
 
