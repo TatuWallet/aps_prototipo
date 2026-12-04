@@ -1,71 +1,64 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ProgressIndicator?>
 <?import javafx.scene.control.ScrollPane?>
-<?import javafx.scene.image.Image?>
-<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
-<ScrollPane fitToWidth="true" hbarPolicy="NEVER" xmlns="http://javafx.com/javafx/21"
-            xmlns:fx="http://javafx.com/fxml/1"
+<ScrollPane fx:id="rolagem" fitToWidth="true" hbarPolicy="NEVER" styleClass="dashboard-rolagem"
+            stylesheets="@../css/dashboard.css"
+            xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="br.edu.ifpb.tatuwallet.ui.DashboardController">
-
-    <VBox spacing="20.0" styleClass="conteudo-pagina">
-        <HBox alignment="CENTER_LEFT" spacing="24.0" styleClass="card">
-            <VBox spacing="8.0" HBox.hgrow="ALWAYS">
-                <Label styleClass="card-titulo-grande" text="Bem-vindo ao Tatu Wallet"/>
-                <Label styleClass="card-descricao"
-                       text="Sua carteira Ethereum pessoal. Acompanhe seus ativos, transações e cotações em um só lugar."
-                       wrapText="true"/>
-                <Label styleClass="card-descricao"
-                       text="Tenha uma visão clara da sua atividade e dos dados da sua carteira."
-                       wrapText="true"/>
+    <StackPane alignment="TOP_CENTER" styleClass="dashboard-margens">
+        <VBox maxWidth="1040" spacing="32">
+            <BorderPane fx:id="painelSaldo" styleClass="dashboard-saldo">
+                <center>
+                    <VBox fx:id="resumoSaldo" spacing="12" alignment="CENTER_LEFT">
+                        <HBox alignment="CENTER_LEFT" spacing="8">
+                            <Label text="SALDO DO PORTFÓLIO" styleClass="dashboard-identificador"/>
+                            <Label fx:id="situacaoSaldo" styleClass="dashboard-situacao" managed="false" visible="false"/>
+                        </HBox>
+                        <HBox alignment="BASELINE_LEFT" spacing="8">
+                            <Label fx:id="valorSaldo" text="—" styleClass="dashboard-valor" wrapText="true"/>
+                            <Label fx:id="unidadeSaldo" text="ETH" styleClass="dashboard-unidade" managed="false" visible="false"/>
+                        </HBox>
+                        <HBox alignment="CENTER_LEFT" spacing="8">
+                            <ProgressIndicator fx:id="progressoSaldo" prefWidth="16" prefHeight="16" maxWidth="16" maxHeight="16"/>
+                            <Label fx:id="avisoSaldo" styleClass="card-descricao" wrapText="true" text="Carregando saldos..."/>
+                            <Button fx:id="atualizarSaldo" onAction="#carregarSaldo" managed="false" visible="false"/>
+                        </HBox>
+                    </VBox>
+                </center>
+                <right>
+                    <FlowPane fx:id="atalhos" alignment="BOTTOM_LEFT" rowValignment="BOTTOM" hgap="12" vgap="10"
+                              prefWrapLength="440" styleClass="dashboard-atalhos">
+                        <Button fx:id="novaCarteira" text="Nova carteira" onAction="#abrirCarteiras" contentDisplay="TOP" styleClass="btn-primary,dashboard-atalho"/>
+                        <Button fx:id="enviarEth" text="Enviar ETH" onAction="#abrirTransacoes" contentDisplay="TOP" styleClass="btn-secondary,dashboard-atalho"/>
+                        <Button fx:id="movimentacaoFiat" text="Movimentação Fiat" onAction="#abrirFiat" contentDisplay="TOP" styleClass="btn-secondary,dashboard-atalho"/>
+                    </FlowPane>
+                </right>
+            </BorderPane>
+            <VBox spacing="14">
+                <HBox alignment="BOTTOM_LEFT" spacing="12">
+                    <VBox HBox.hgrow="ALWAYS" spacing="5">
+                        <Label text="Criptomoedas e cotações" styleClass="secao-titulo" wrapText="true"/>
+                        <Label text="Últimas cotações registradas em BRL" styleClass="card-descricao" wrapText="true"/>
+                    </VBox>
+                    <Button fx:id="novaMoeda" text="Nova criptomoeda" onAction="#cadastrarMoeda" styleClass="btn-ghost"/>
+                </HBox>
+                <FlowPane fx:id="grade" hgap="16" vgap="16" styleClass="dashboard-grade" managed="false"/>
+                <HBox fx:id="estadoMoedas" alignment="CENTER_LEFT" spacing="8" styleClass="dashboard-estado">
+                    <ProgressIndicator fx:id="progressoMoedas" prefWidth="16" prefHeight="16" maxWidth="16" maxHeight="16"/>
+                    <Label fx:id="avisoMoedas" text="Carregando criptomoedas e cotações..." styleClass="card-descricao" wrapText="true"/>
+                    <Button fx:id="recarregarMoedas" text="Tentar novamente" onAction="#carregarMoedas"
+                            styleClass="btn-secondary" managed="false" visible="false"/>
+                </HBox>
             </VBox>
-            <ImageView fitHeight="110.0" preserveRatio="true" smooth="true" styleClass="banner-cartao">
-                <image>
-                    <Image url="@../images/tatu-wallet-banner.png"/>
-                </image>
-            </ImageView>
-        </HBox>
-
-        <VBox spacing="10.0">
-            <Label styleClass="secao-titulo" text="Resumo"/>
-            <HBox spacing="14.0">
-                <VBox spacing="6.0" styleClass="card" HBox.hgrow="ALWAYS">
-                    <Label styleClass="card-titulo" text="Usuários"/>
-                    <Label fx:id="valorUsuarios" styleClass="card-valor" text="—"/>
-                </VBox>
-                <VBox spacing="6.0" styleClass="card" HBox.hgrow="ALWAYS">
-                    <Label styleClass="card-titulo" text="Carteiras"/>
-                    <Label fx:id="valorCarteiras" styleClass="card-valor" text="—"/>
-                </VBox>
-                <VBox spacing="6.0" styleClass="card" HBox.hgrow="ALWAYS">
-                    <Label styleClass="card-titulo" text="Criptomoedas"/>
-                    <Label fx:id="valorCriptomoedas" styleClass="card-valor" text="—"/>
-                </VBox>
-                <VBox spacing="6.0" styleClass="card" HBox.hgrow="ALWAYS">
-                    <Label styleClass="card-titulo" text="Cotações registradas"/>
-                    <Label fx:id="valorCotacoes" styleClass="card-valor" text="—"/>
-                </VBox>
-            </HBox>
-            <Label fx:id="avisoResumo" styleClass="texto-mudo"/>
         </VBox>
-
-        <VBox spacing="10.0">
-            <Label styleClass="secao-titulo" text="Acesso rápido"/>
-            <FlowPane hgap="10.0" vgap="10.0">
-                <Button fx:id="atalhoUsuarios" styleClass="botao-primario" text="Usuários"/>
-                <Button fx:id="atalhoCarteiras" styleClass="botao-primario" text="Carteiras"/>
-                <Button fx:id="atalhoSaldos" styleClass="botao-primario" text="Saldos"/>
-                <Button fx:id="atalhoTransacoes" styleClass="botao-primario" text="Transações"/>
-                <Button fx:id="atalhoCotacoes" styleClass="botao-primario" text="Cotações"/>
-                <Button fx:id="atalhoMovimentacoes" styleClass="botao-primario" text="Movimentações Fiat"/>
-                <Button fx:id="atalhoFavoritos" styleClass="botao-primario" text="Favoritos"/>
-            </FlowPane>
-        </VBox>
-    </VBox>
+    </StackPane>
 </ScrollPane>

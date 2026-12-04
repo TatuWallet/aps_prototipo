@@ -124,6 +124,27 @@ public class PrecoHistoricoDAO implements Dao<PrecoHistorico> {
         }
     }
 
+    public List<PrecoHistorico> listarUltimasPorCriptomoeda() {
+        String sql = """
+                SELECT DISTINCT ON (ph.criptomoeda_id) ph.id, ph.preco, ph.data_hora,
+                       c.id AS c_id, c.simbolo AS c_simbolo, c.nome AS c_nome
+                FROM preco_historico ph
+                JOIN criptomoeda c ON c.id = ph.criptomoeda_id
+                ORDER BY ph.criptomoeda_id, ph.data_hora DESC, ph.id DESC
+                """;
+        List<PrecoHistorico> precos = new ArrayList<>();
+        try (Connection conn = ConnectionFactory.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                precos.add(mapearCompleto(rs));
+            }
+            return precos;
+        } catch (SQLException e) {
+            throw JdbcSupport.traduzirExcecao("Erro ao listar as últimas cotações", e);
+        }
+    }
+
     public List<PrecoHistorico> listarFiltrado(Long criptomoedaId, LocalDateTime de, LocalDateTime ate) {
         StringBuilder sql = new StringBuilder("""
                 SELECT ph.id, ph.preco, ph.data_hora,

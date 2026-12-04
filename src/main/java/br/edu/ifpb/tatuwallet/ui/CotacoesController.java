@@ -19,6 +19,7 @@ import javafx.stage.Window;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
+import java.util.Objects;
 
 /** Gerencia cotações históricas exclusivamente pelos Services existentes (UC-17 a UC-20). */
 public class CotacoesController implements TelaController {
@@ -41,6 +42,11 @@ public class CotacoesController implements TelaController {
     private List<Criptomoeda> criptomoedas = List.of();
     private boolean carregando;
     private boolean salvando;
+    private Long moedaInicialId;
+
+    void prepararMoeda(Long id) {
+        moedaInicialId = id;
+    }
 
     @FXML
     public void initialize() {
@@ -65,13 +71,15 @@ public class CotacoesController implements TelaController {
         Task<ResultadoInicial> tarefa = new Task<>() {
             @Override protected ResultadoInicial call() {
                 return new ResultadoInicial(aplicacao.getContexto().getCriptomoedaService().listar(),
-                        aplicacao.getContexto().getCotacaoService().listarHistorico(null, null, null));
+                        aplicacao.getContexto().getCotacaoService().listarHistorico(moedaInicialId, null, null));
             }
         };
         tarefa.setOnSucceeded(e -> {
             carregando = false;
             criptomoedas = tarefa.getValue().criptomoedas();
             filtroCriptomoeda.getItems().setAll(criptomoedas);
+            criptomoedas.stream().filter(moeda -> Objects.equals(moeda.getId(), moedaInicialId))
+                    .findFirst().ifPresent(filtroCriptomoeda::setValue);
             preencherTabela(tarefa.getValue().cotacoes());
             definirStatus("Dados atualizados.", "texto-ok");
             finalizarTarefa();

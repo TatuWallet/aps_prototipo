@@ -160,6 +160,10 @@ public class AplicacaoController {
     }
 
     public void navegar(Pagina pagina) {
+        navegar(pagina, tela -> {});
+    }
+
+    void navegar(Pagina pagina, Consumer<TelaController> preparar) {
         if (contexto.getUsuarioAtivo() == null || pagina == null || pagina == paginaAtual) {
             return;
         }
@@ -173,6 +177,7 @@ public class AplicacaoController {
             }
             if (carregador.getController() instanceof TelaController tela) {
                 tela.setAplicacao(this);
+                preparar.accept(tela);
                 tela.aoAbrir();
             }
         } catch (IOException erro) {

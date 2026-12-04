@@ -1,6 +1,7 @@
 package br.edu.ifpb.tatuwallet.ui;
 
 import br.edu.ifpb.tatuwallet.model.Carteira;
+import br.edu.ifpb.tatuwallet.model.TipoCarteira;
 import br.edu.ifpb.tatuwallet.model.Transacao;
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.concurrent.Task;
@@ -92,11 +93,14 @@ public class TransacoesController implements TelaController {
         }, lista -> {
             carteiras = lista;
             Carteira filtroAnterior = filtroCarteira.getValue();
-            seletorOrigem.getItems().setAll(lista);
+            seletorOrigem.getItems().setAll(lista.stream().filter(c -> c.getTipo() == TipoCarteira.CRIADA).toList());
             filtroCarteira.getItems().setAll(lista);
             if (filtroAnterior != null) filtroCarteira.getItems().stream().filter(c -> c.getId().equals(filtroAnterior.getId())).findFirst().ifPresent(filtroCarteira::setValue);
             carregarHistorico();
             if (lista.isEmpty()) status("Cadastre uma carteira antes de enviar ETH.", "texto-mudo");
+            else if (seletorOrigem.getItems().isEmpty()) {
+                status("Somente carteiras criadas no Anvil podem enviar ETH.", "texto-mudo");
+            }
         });
     }
 

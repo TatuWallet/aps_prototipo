@@ -12,7 +12,7 @@ public enum Pagina {
 
     DASHBOARD(
             "Início",
-            "Visão geral do Tatu Wallet",
+            "Visão geral",
             "/fxml/DashboardView.fxml",
             null,
             null,

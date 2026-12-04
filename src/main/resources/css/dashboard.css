@@ -1,0 +1,93 @@
+.dashboard-rolagem > .viewport {
+    -fx-background-color: linear-gradient(to bottom left, derive(tatu-fundo, 9%), tatu-fundo 45%);
+}
+
+.dashboard-margens { -fx-padding: 32 26; }
+
+.dashboard-saldo {
+    -fx-padding: 26 28;
+    -fx-min-height: 176;
+    -fx-background-color:
+        radial-gradient(center 95% 30%, radius 155px, transparent 63%, rgba(196, 176, 255, 0.05) 64%, rgba(196, 176, 255, 0.05) 91%, transparent 92%),
+        linear-gradient(to bottom right, tatu-roxo, tatu-fundo);
+    -fx-background-insets: 0;
+    -fx-background-radius: 24;
+    -fx-border-color: tatu-borda;
+    -fx-border-radius: 24;
+}
+
+.dashboard-identificador {
+    -fx-text-fill: tatu-lilas;
+    -fx-font-family: "Inter SemiBold";
+    -fx-font-size: 12px;
+}
+
+.dashboard-situacao {
+    -fx-padding: 3 8;
+    -fx-background-color: rgba(196, 176, 255, 0.09);
+    -fx-background-radius: 20;
+    -fx-text-fill: tatu-lilas;
+    -fx-font-size: 10px;
+}
+
+.dashboard-situacao:parcial { -fx-text-fill: tatu-atencao; }
+.dashboard-valor { -fx-font-size: 38px; -fx-font-family: "Inter SemiBold"; }
+.dashboard-unidade { -fx-text-fill: tatu-lilas; -fx-font-size: 23px; -fx-font-family: "Inter SemiBold"; }
+
+.dashboard-atalhos { -fx-padding: 0 0 0 16; }
+.dashboard-atalhos:empilhado { -fx-padding: 12 0 0; }
+
+.dashboard-atalho {
+    -fx-alignment: bottom-left;
+    -fx-pref-width: 138;
+    -fx-min-width: 138;
+    -fx-min-height: 76;
+    -fx-padding: 12;
+    -fx-graphic-text-gap: 7;
+    -fx-font-size: 11px;
+    -fx-background-radius: 12;
+    -fx-border-radius: 12;
+}
+
+.dashboard-atalho.btn-secondary { -fx-background-color: rgba(196, 176, 255, 0.07); }
+.dashboard-atalho.btn-secondary:hover { -fx-background-color: tatu-selecao; }
+
+.dashboard-moeda {
+    -fx-background-color: tatu-card;
+    -fx-background-radius: 16;
+    -fx-border-color: tatu-borda;
+    -fx-border-radius: 16;
+}
+
+.dashboard-moeda:hover { -fx-background-color: derive(tatu-card, 14%); }
+
+.dashboard-detalhes-moeda {
+    -fx-padding: 19 20;
+    -fx-alignment: center-left;
+    -fx-background-color: transparent;
+    -fx-background-radius: 16;
+    -fx-border-radius: 16;
+}
+
+.dashboard-detalhes-moeda:pressed { -fx-background-color: tatu-selecao; }
+
+.dashboard-avatar {
+    -fx-alignment: center;
+    -fx-min-width: 40;
+    -fx-min-height: 40;
+    -fx-background-radius: 12;
+    -fx-text-fill: tatu-fundo;
+    -fx-font-size: 11px;
+    -fx-font-weight: 700;
+}
+.dashboard-avatar-0 { -fx-background-color: linear-gradient(to bottom right, tatu-lilas, tatu-primaria-hover); }
+.dashboard-avatar-1 { -fx-background-color: linear-gradient(to bottom right, tatu-atencao, derive(tatu-atencao, -20%)); }
+.dashboard-avatar-2 { -fx-background-color: linear-gradient(to bottom right, tatu-info, derive(tatu-info, -18%)); }
+.dashboard-avatar-3 { -fx-background-color: linear-gradient(to bottom right, tatu-rosa, tatu-primaria-hover); }
+
+.dashboard-favorito { tatu-icone: tatu-suave; }
+.dashboard-favorito:hover, .dashboard-favorito:favoritado { tatu-icone: tatu-lilas; }
+.dashboard-favorito:favoritado .icone-traco { -fx-fill: tatu-icone; }
+
+.dashboard-cotacao { -fx-font-family: "Inter SemiBold"; -fx-font-size: 12px; }
+.dashboard-estado { -fx-padding: 8 0; }

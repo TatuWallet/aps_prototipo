@@ -44,6 +44,10 @@ public class CotacaoService {
         return precoHistoricoDAO.buscarUltimaPorCriptomoeda(criptomoedaId);
     }
 
+    public List<PrecoHistorico> listarUltimasPorCriptomoeda() {
+        return precoHistoricoDAO.listarUltimasPorCriptomoeda();
+    }
+
     public PrecoHistorico alterar(Long id, BigDecimal novoPreco, LocalDateTime novaDataHora) {
         PrecoHistorico existente = buscarPorId(id);
         validarPreco(novoPreco);

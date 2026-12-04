@@ -36,6 +36,11 @@ public class CarteirasController implements TelaController {
     private boolean carregando;
     private boolean salvando;
     private boolean removendo;
+    private boolean abrirCadastroAoCarregar;
+
+    void prepararCadastro() {
+        abrirCadastroAoCarregar = true;
+    }
 
     @FXML
     public void initialize() {
@@ -82,6 +87,10 @@ public class CarteirasController implements TelaController {
             rotuloResumo.setText(itens.isEmpty()
                     ? "Nenhuma carteira cadastrada."
                     : itens.size() + " carteira(s) cadastrada(s).");
+            if (abrirCadastroAoCarregar && tabelaCarteiras.getScene() != null) {
+                abrirCadastroAoCarregar = false;
+                aoCadastrar();
+            }
         });
         tarefa.setOnFailed(e -> {
             carregando = false;
@@ -121,6 +130,7 @@ public class CarteirasController implements TelaController {
         tarefa.setOnSucceeded(e -> {
             carregando = false;
             atualizarEstadoBotoes();
+            if (tabelaCarteiras.getScene() == null) return;
             List<Usuario> usuarios = tarefa.getValue();
             if (usuarios.isEmpty()) {
                 Alert alerta = new Alert(Alert.AlertType.INFORMATION,
@@ -141,6 +151,7 @@ public class CarteirasController implements TelaController {
         tarefa.setOnFailed(e -> {
             carregando = false;
             atualizarEstadoBotoes();
+            if (tabelaCarteiras.getScene() == null) return;
             Dialogos.erro(janela(), "Falha ao carregar usuários", tarefa.getException());
             status(Dialogos.mensagemDeErro(tarefa.getException()), "texto-erro");
         });
