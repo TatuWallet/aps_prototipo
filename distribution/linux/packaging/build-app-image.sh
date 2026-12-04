@@ -58,6 +58,19 @@ MODULE_PATH="$JAVA_HOME/jmods:$(IFS=:; echo "${MODULES[*]}")"
 "$JAVA_HOME/bin/jlink" --module-path "$MODULE_PATH" \
   --add-modules javafx.controls,javafx.fxml,java.desktop,java.management,java.naming,java.net.http,java.scripting,java.security.jgss,java.sql,jdk.crypto.ec,jdk.unsupported \
   --strip-debug --no-header-files --no-man-pages --output "$RUNTIME"
+# Extrai as bibliotecas nativas do JavaFX Linux.
+FX_GRAPHICS_JAR="$FXMOD/javafx-graphics/$fx/javafx-graphics-$fx-linux.jar"
+
+(
+  cd "$RUNTIME/lib"
+  while IFS= read -r native; do
+    "$JAVA_HOME/bin/jar" --extract \
+      --file "$FX_GRAPHICS_JAR" "$native"
+  done < <("$JAVA_HOME/bin/jar" tf "$FX_GRAPHICS_JAR" | grep '\.so$')
+)
+
+printf 'Bibliotecas nativas JavaFX incorporadas ao runtime.\n'
+
 
 cat > "$WORK/console.properties" <<'EOF'
 main-class=br.edu.ifpb.tatuwallet.ui.MenuPrincipal
