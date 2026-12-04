@@ -8,7 +8,7 @@ O projeto permite cadastrar usuários e carteiras, consultar e registrar snapsho
 
 ## Executar a distribuição portátil
 
-A distribuição Windows x64 está em **preview** e ainda não foi publicada como release. Quando o ZIP for disponibilizado pelo responsável pelo projeto, confira seu SHA-256, extraia a pasta inteira e abra `Iniciar-TatuWallet.bat` (gráfico) ou `Iniciar-TatuWallet-Console.bat` (terminal). O primeiro uso prepara a instalação local; os dados ficam em `%LOCALAPPDATA%\TatuWallet`. Consulte [Guia do usuário e professor](docs/GUIA-USUARIO.md) e [Distribuição Windows](docs/DISTRIBUICAO-WINDOWS.md).
+A distribuição Windows x64 está em **preview** e ainda não foi publicada como release. Quando o ZIP for disponibilizado pelo responsável pelo projeto, confira seu SHA-256, extraia a pasta inteira e abra `Iniciar-TatuWallet.bat` (gráfico) ou `Iniciar-TatuWallet-Console.bat` (terminal). O primeiro uso prepara a instalação local; os dados ficam em `%LOCALAPPDATA%\TatuWallet`. Consulte [Guia do usuário](docs/GUIA-USUARIO.md) e [Distribuição Windows](docs/DISTRIBUICAO-WINDOWS.md).
 
 ## Executar em desenvolvimento
 
