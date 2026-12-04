@@ -11,6 +11,13 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class DashboardControllerTest {
     @Test
+    void resumeSaldosEmPortuguesSemConfundirSaldoPositivoComZero() {
+        assertEquals("0,0000", SaldosUi.resumir(BigDecimal.ZERO));
+        assertEquals("< 0,0001", SaldosUi.resumir(new BigDecimal("0.000000000000000001")));
+        assertEquals("1.250,1235", SaldosUi.resumir(new BigDecimal("1250.12345")));
+    }
+
+    @Test
     void semCarteirasRetornaZeroSemConsultarAnvil() {
         var saldo = DashboardController.consolidar(List.of(), endereco -> fail("Consulta inesperada"));
         assertEquals(0, saldo.carteiras());

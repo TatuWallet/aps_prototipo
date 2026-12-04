@@ -23,7 +23,14 @@
     -fx-text-fill: tatu-texto;
     tatu-icone: tatu-lilas;
 }
-.nav-botao:focused, .perfil:focused { -fx-border-color: tatu-lilas; }
+.nav-botao:focused {
+    -fx-border-color: transparent;
+    -fx-effect: null;
+}
+.nav-botao:focused .text { -fx-underline: true; }
+.nav-botao:pagina-ativa:focused {
+    -fx-border-color: tatu-borda-ativa tatu-borda-ativa tatu-borda-ativa tatu-primaria;
+}
 .sidebar-rodape {
     -fx-background-color: tatu-card;
     -fx-background-radius: 12;

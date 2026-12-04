@@ -75,6 +75,6 @@
             </BorderPane>
         </center>
     </BorderPane>
-    <VBox fx:id="areaNotificacoes" spacing="8" pickOnBounds="false" maxWidth="340"
-          styleClass="notificacoes" StackPane.alignment="TOP_RIGHT"/>
+    <VBox fx:id="areaNotificacoes" spacing="8" alignment="BOTTOM_RIGHT" pickOnBounds="false" maxWidth="340"
+          styleClass="notificacoes" StackPane.alignment="BOTTOM_RIGHT"/>
 </StackPane>

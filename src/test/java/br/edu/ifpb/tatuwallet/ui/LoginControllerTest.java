@@ -68,7 +68,7 @@ class LoginControllerTest {
             if (palco != null) {
                 noFx(() -> {
                     for (Window janela : List.copyOf(Window.getWindows())) {
-                        if (janela instanceof Stage modal && modal.getOwner() == palco) {
+                        if (janela instanceof Stage modal && pertenceAoPalco(modal)) {
                             modal.close();
                         }
                     }
@@ -243,7 +243,38 @@ class LoginControllerTest {
             var campos = janela.getScene().getRoot().lookupAll(".text-field").stream()
                     .map(TextField.class::cast).toList();
             assertEquals(2, campos.size());
-            campos.get(0).setText("Perfil Atualizado");
+            campos.stream().filter(campo -> campo.getText().equals(original.getNome()))
+                    .findFirst().orElseThrow().setText("Perfil Atualizado");
+            Button trocar = janela.getScene().getRoot().lookupAll(".button").stream()
+                    .filter(Button.class::isInstance).map(Button.class::cast)
+                    .filter(botao -> "Trocar conta".equals(botao.getText())).findFirst().orElseThrow();
+            trocar.requestFocus();
+            Platform.runLater(trocar::fire);
+            return null;
+        });
+        aguardar(() -> modal("Descartar alterações?") != null);
+        noFx(() -> {
+            Stage perfil = modal("Meu perfil");
+            Stage descarte = modal("Descartar alterações?");
+            assertSame(perfil, descarte.getOwner());
+            assertEquals(javafx.stage.Modality.WINDOW_MODAL, descarte.getModality());
+            assertNotNull(perfil.getScene().getRoot().getEffect());
+            Button confirmar = (Button) descarte.getScene().lookup("#modal-acao");
+            confirmar.requestFocus();
+            pressionarEnter(confirmar);
+            assertTrue(descarte.isShowing());
+            Event.fireEvent(confirmar, new KeyEvent(KeyEvent.KEY_PRESSED, "", "",
+                    KeyCode.ESCAPE, false, false, false, false));
+            return null;
+        });
+        aguardar(() -> modal("Descartar alterações?") == null);
+        noFx(() -> {
+            Stage janela = modal("Meu perfil");
+            assertNotNull(janela);
+            assertNull(janela.getScene().getRoot().getEffect());
+            assertTrue(janela.getScene().getRoot().lookupAll(".text-field").stream()
+                    .map(TextField.class::cast).anyMatch(campo -> campo.getText().equals("Perfil Atualizado")));
+            assertEquals("Trocar conta", ((Button) janela.getScene().getFocusOwner()).getText());
             ((Button) janela.getScene().lookup("#modal-acao")).fire();
             return null;
         });
@@ -254,6 +285,29 @@ class LoginControllerTest {
         assertEquals("ativo@perfil.test", persistido.getEmail());
         assertEquals("Perfil Atualizado", noFx(() -> rotulo("nomeUsuario").getText()));
         assertEquals("PA", noFx(() -> rotulo("avatarUsuario").getText()));
+    }
+
+    @Test
+    void sondaPostgresqlEncerraAposServidorSemRespostaEPermiteNovaTentativa() throws Exception {
+        Usuario usuario = new ContextoAplicacao().getUsuarioService().inserir("Perfil para sonda", "sonda@perfil.test");
+        abrirAplicacao();
+        aguardar(() -> perfis().size() == 1);
+        noFx(() -> { perfil(usuario).fire(); return null; });
+        clicar("botaoEntrar");
+        aguardar(() -> rotulo("rotuloBanco").getText().endsWith("Conectado"));
+        String jdbc = System.getProperty("DB_URL");
+        try (var servidor = new java.net.ServerSocket(0, 1, java.net.InetAddress.getByName("127.0.0.1"))) {
+            System.setProperty("DB_URL", "jdbc:postgresql://127.0.0.1:" + servidor.getLocalPort() + "/tatuwallet_test");
+            clicar("botaoVerificarConexoes");
+            assertTrue(noFx(() -> rotulo("rotuloBanco").getText().endsWith("Verificando")));
+            aguardar(() -> rotulo("rotuloBanco").getText().endsWith("Indisponível")
+                    && !botao("botaoVerificarConexoes").isDisabled(), 8);
+            assertEquals("Conectada", noFx(() -> rotulo("rotuloAnvil").getText()));
+        } finally {
+            System.setProperty("DB_URL", jdbc);
+        }
+        clicar("botaoVerificarConexoes");
+        aguardar(() -> rotulo("rotuloBanco").getText().endsWith("Conectado"));
     }
 
     @Test
@@ -330,8 +384,15 @@ class LoginControllerTest {
 
     private Stage modal(String titulo) {
         return Window.getWindows().stream().filter(Stage.class::isInstance).map(Stage.class::cast)
-                .filter(janela -> janela.getOwner() == palco && titulo.equals(janela.getTitle()))
+                .filter(janela -> pertenceAoPalco(janela) && titulo.equals(janela.getTitle()))
                 .findFirst().orElse(null);
+    }
+
+    private boolean pertenceAoPalco(Stage janela) {
+        for (Window dono = janela.getOwner(); dono instanceof Stage pai; dono = pai.getOwner()) {
+            if (pai == palco) return true;
+        }
+        return false;
     }
 
     private List<ToggleButton> perfis() {
@@ -370,7 +431,11 @@ class LoginControllerTest {
     }
 
     private static void aguardar(Callable<Boolean> condicao) throws Exception {
-        long ate = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
+        aguardar(condicao, 5);
+    }
+
+    private static void aguardar(Callable<Boolean> condicao, int segundos) throws Exception {
+        long ate = System.nanoTime() + TimeUnit.SECONDS.toNanos(segundos);
         while (!noFx(condicao)) {
             assertTrue(System.nanoTime() < ate, "O estado esperado da interface não foi atingido");
             Thread.sleep(25);

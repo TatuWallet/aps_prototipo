@@ -31,6 +31,10 @@ class MovimentacoesFiatControllerTest {
 
     @Test
     void validaDataHoraEIntervalo() {
+        assertEquals(LocalDateTime.of(2024, 2, 29, 0, 0),
+                MovimentacoesFiatController.lerDataHora("29/02/2024", "00:00"));
+        assertEquals(LocalDateTime.of(2024, 2, 29, 23, 59, 59),
+                MovimentacoesFiatController.lerDataHora("29/02/2024", "23:59:59"));
         assertEquals(LocalDateTime.of(2024, 2, 29, 23, 59),
                 MovimentacoesFiatController.lerDataHora("29/02/2024", "23:59"));
         assertThrows(IllegalArgumentException.class, () -> MovimentacoesFiatController.lerDataHora("29/02/2025", "12:30"));

@@ -27,14 +27,12 @@ import javafx.scene.layout.VBox;
 import javafx.stage.Window;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.Callable;
@@ -312,10 +310,9 @@ public class CarteirasController implements TelaController {
     private void mostrarConsulta() {
         Consulta consulta = consultas.get(selecionada.getId());
         consultar.setDisable(consulta != null && consulta.carregando());
-        valorOnChain.setText(consulta == null || consulta.valor() == null
-                ? "— ETH" : formatarOnChain(consulta.valor()) + " ETH");
-        valorOnChain.setTooltip(consulta == null || consulta.valor() == null ? null
-                : new Tooltip(consulta.valor().stripTrailingZeros().toPlainString() + " ETH"));
+        BigDecimal valor = consulta == null ? null : consulta.valor();
+        valorOnChain.setText(valor == null ? "— ETH" : SaldosUi.resumir(valor) + " ETH");
+        SaldosUi.indicarValorExato(valorOnChain, valor);
         String legenda = consulta == null ? "Saldo ainda não consultado."
                 : consulta.carregando() ? "Consultando a rede…"
                 : consulta.erro() == null ? "" : consulta.erro();
@@ -469,12 +466,6 @@ public class CarteirasController implements TelaController {
 
     private static String data(Saldo saldo) {
         return saldo.getDataHora() == null ? "Data indisponível" : DATA.format(saldo.getDataHora());
-    }
-
-    private static String formatarOnChain(BigDecimal valor) {
-        BigDecimal arredondado = valor.setScale(4, RoundingMode.HALF_UP);
-        if (valor.signum() > 0 && arredondado.signum() == 0) return "< 0,0001";
-        return String.format(Locale.forLanguageTag("pt-BR"), "%,.4f", arredondado);
     }
 
     private static Button botao(String texto, String classe) {

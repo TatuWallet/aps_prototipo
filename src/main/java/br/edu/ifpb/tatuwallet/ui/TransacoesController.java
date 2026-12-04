@@ -72,6 +72,7 @@ public class TransacoesController implements TelaController {
     @FXML private TextField campoDestino;
     @FXML private TextField campoValor;
     @FXML private Button botaoEnviar;
+    private TextField campoInvalido;
     @FXML private Button botaoAtualizarPendentes;
     @FXML private Button botaoRecarregar;
     @FXML private Button botaoCopiarHash;
@@ -122,10 +123,14 @@ public class TransacoesController implements TelaController {
         aviso.setGraphic(Icone.ATENCAO.criar());
         retornoEnvio.managedProperty().bind(retornoEnvio.textProperty().isNotEmpty());
         retornoEnvio.visibleProperty().bind(retornoEnvio.managedProperty());
+        campoDestino.textProperty().addListener((obs, antes, depois) -> limparValidacao(campoDestino));
+        campoValor.textProperty().addListener((obs, antes, depois) -> limparValidacao(campoValor));
         retornoHistorico.managedProperty().bind(retornoHistorico.textProperty().isNotEmpty());
         retornoHistorico.visibleProperty().bind(retornoHistorico.managedProperty());
 
         configurarTabela();
+        tabelaTransacoes.prefHeightProperty().bind(javafx.beans.binding.Bindings.when(
+                javafx.beans.binding.Bindings.isEmpty(tabelaTransacoes.getItems())).then(112).otherwise(310));
         reorganizar(false);
         pagina.viewportBoundsProperty().addListener((obs, antes, depois) -> {
             if ((antes.getWidth() >= 860) != (depois.getWidth() >= 860)) {
@@ -301,6 +306,7 @@ public class TransacoesController implements TelaController {
 
     private void consultarSaldo() {
         if (consultaSaldo != null) consultaSaldo.cancel();
+        SaldosUi.indicarValorExato(rotuloSaldo, null);
         Carteira origem = seletorOrigem.getValue();
         if (origem == null) {
             rotuloSaldo.setText(seletorOrigem.getItems().isEmpty()
@@ -311,7 +317,8 @@ public class TransacoesController implements TelaController {
         rotuloSaldo.setText("Consultando saldo no Anvil…");
         consultaSaldo = executar(() -> contexto.getSaldoService().consultarSaldoOnChain(origem.getId()), saldo -> {
             if (!ativa() || seletorOrigem.getValue() != origem) return;
-            rotuloSaldo.setText("Saldo disponível: " + formatarEth(saldo));
+            rotuloSaldo.setText("Saldo disponível: " + SaldosUi.resumir(saldo) + " ETH");
+            SaldosUi.indicarValorExato(rotuloSaldo, saldo);
         }, erro -> {
             if (!ativa() || seletorOrigem.getValue() != origem) return;
             registrar("Falha na consulta de saldo", erro);
@@ -327,6 +334,7 @@ public class TransacoesController implements TelaController {
         String destino = campoDestino.getText().trim();
         if (!ValidadorEndereco.ehValido(destino)) {
             feedbackEnvio("Informe um endereço Ethereum válido.", "texto-erro");
+            campoInvalido = campoDestino;
             campoDestino.requestFocus();
             return;
         }
@@ -336,6 +344,7 @@ public class TransacoesController implements TelaController {
             valor = interpretarValor(campoValor.getText());
         } catch (IllegalArgumentException erro) {
             feedbackEnvio("Informe um valor positivo em ETH com até 20 dígitos inteiros e 18 casas decimais.", "texto-erro");
+            campoInvalido = campoValor;
             campoValor.requestFocus();
             return;
         }
@@ -522,9 +531,14 @@ public class TransacoesController implements TelaController {
     }
 
     private void feedbackEnvio(String texto, String estilo) {
+        campoInvalido = null;
         retornoEnvio.getStyleClass().removeAll("texto-erro", "texto-ok", "texto-mudo");
         retornoEnvio.getStyleClass().add(estilo);
         retornoEnvio.setText(texto);
+    }
+
+    private void limparValidacao(TextField campo) {
+        if (campoInvalido == campo) feedbackEnvio("", "texto-mudo");
     }
 
     private void notificar(Notificacoes.Tipo tipo, String titulo, String mensagem) {

@@ -73,10 +73,10 @@
     -fx-border-radius: 12;
     -fx-padding: 8 34 8 12;
 }
-.acesso-perfil:hover, .acesso-perfil:selected { -fx-background-color: tatu-selecao; }
-.acesso-perfil:selected { -fx-border-color: tatu-borda-ativa; }
+.acesso-perfil:hover { -fx-background-color: tatu-roxo; }
+.acesso-perfil:selected { -fx-background-color: tatu-selecao; -fx-border-color: tatu-borda-ativa; }
 .acesso-perfil:pressed { -fx-background-color: tatu-roxo; }
-.acesso-perfil:focused { -fx-border-color: tatu-lilas; }
+.acesso-perfil:focused { -fx-border-color: tatu-lilas; -fx-border-style: dashed; }
 .acesso-perfil .perfil-avatar { -fx-min-width: 36; -fx-min-height: 36; -fx-font-size: 11px; }
 .acesso-cartao-perfil:alternado .perfil-avatar {
     -fx-background-color: linear-gradient(to bottom right, tatu-lilas, tatu-primaria);

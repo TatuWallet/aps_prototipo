@@ -25,18 +25,15 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
 import java.math.BigDecimal;
-import java.text.NumberFormat;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
-import java.util.Locale;
 import java.util.concurrent.Callable;
 import java.util.concurrent.Executor;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
 public class DashboardController implements TelaController {
-    private static final Locale PT_BR = Locale.forLanguageTag("pt-BR");
     private static final DateTimeFormatter HORA = DateTimeFormatter.ofPattern("HH:mm");
     private static final PseudoClass PARCIAL = PseudoClass.getPseudoClass("parcial");
     private static final PseudoClass EMPILHADO = PseudoClass.getPseudoClass("empilhado");
@@ -148,10 +145,8 @@ public class DashboardController implements TelaController {
     }
 
     private void exibirSaldo(BigDecimal saldo, String situacao, String aviso, boolean parcial) {
-        NumberFormat formato = NumberFormat.getNumberInstance(PT_BR);
-        formato.setMinimumFractionDigits(4);
-        formato.setMaximumFractionDigits(4);
-        valorSaldo.setText(saldo == null ? "—" : formato.format(saldo));
+        valorSaldo.setText(saldo == null ? "—" : SaldosUi.resumir(saldo));
+        SaldosUi.indicarValorExato(valorSaldo, saldo);
         mostrar(unidadeSaldo, saldo != null);
         situacaoSaldo.setText(situacao);
         situacaoSaldo.pseudoClassStateChanged(PARCIAL, parcial);
@@ -222,7 +217,7 @@ public class DashboardController implements TelaController {
         HBox identificacao = new HBox(7, codigo, nome);
         identificacao.setAlignment(Pos.BASELINE_LEFT);
         String preco = moeda.cotacao() == null ? "Sem cotação registrada"
-                : NumberFormat.getCurrencyInstance(PT_BR).format(moeda.cotacao().getPreco());
+                : MoedasUi.reais(moeda.cotacao().getPreco());
         Label cotacao = Modal.rotulo(preco, "dashboard-cotacao");
         if (moeda.cotacao() == null) cotacao.getStyleClass().add("card-descricao");
         VBox informacoes = new VBox(12, avatar, identificacao, cotacao);

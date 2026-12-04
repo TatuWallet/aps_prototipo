@@ -33,16 +33,17 @@ final class GraficoCotacoes {
         LocalDateTime inicio = registros.get(0).getDataHora();
         LocalDateTime fim = registros.get(registros.size() - 1).getDataHora();
         long intervalo = ChronoUnit.MICROS.between(inicio, fim);
-        String formato = "dd/MM/uu HH:mm";
-        if (intervalo > 0 && intervalo < 1_000_000L) formato = "HH:mm:ss.SSSSSS";
-        else if (intervalo < 86_400_000_000L) formato = "HH:mm:ss";
-        DateTimeFormatter escala = DateTimeFormatter.ofPattern(formato);
+        boolean variosDias = !inicio.toLocalDate().equals(fim.toLocalDate())
+                || (intervalo == 0 && !inicio.minusMinutes(1).toLocalDate().equals(inicio.plusMinutes(1).toLocalDate()));
+        String horario = intervalo > 0 && intervalo < 1_000_000L ? "HH:mm:ss.SSSSSS"
+                : intervalo < 86_400_000_000L ? "HH:mm:ss" : "HH:mm";
+        DateTimeFormatter escala = DateTimeFormatter.ofPattern(variosDias ? "dd/MM/uu " + horario : horario);
 
         NumberAxis tempo = intervalo == 0
                 ? new NumberAxis(-60_000_000, 60_000_000, 30_000_000) : new NumberAxis();
         tempo.setForceZeroInRange(false);
         tempo.setMinorTickVisible(false);
-        tempo.setLabel(intervalo < 86_400_000_000L ? inicio.format(DateTimeFormatter.ofPattern("dd/MM/uuuu")) : "Data e hora");
+        tempo.setLabel(variosDias ? "Data e hora" : inicio.format(DateTimeFormatter.ofPattern("dd/MM/uuuu")));
         tempo.setTickLabelFormatter(formatador(n -> inicio.plus(Math.round(n.doubleValue()), ChronoUnit.MICROS)
                 .format(escala)));
 

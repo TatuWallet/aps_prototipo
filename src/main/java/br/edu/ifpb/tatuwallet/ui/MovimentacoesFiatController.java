@@ -73,6 +73,7 @@ public class MovimentacoesFiatController implements TelaController {
     private MovimentacaoFiatService service;
     private Long perfil;
     private boolean ocupado;
+    private boolean erroValidacaoFormulario;
     private List<MovimentacaoFiat> registros;
     private Filtros filtros = SEM_FILTROS;
 
@@ -99,6 +100,12 @@ public class MovimentacoesFiatController implements TelaController {
         associarRotulos(camposFiltro, filtroTipo, filtroInicio, filtroFim);
         recolherQuandoVazio(retornoFormulario);
         recolherQuandoVazio(retornoFiltros);
+        seletorNatureza.valueProperty().addListener((p, a, v) -> atualizarValidacaoFormulario());
+        campoValor.textProperty().addListener((p, a, v) -> atualizarValidacaoFormulario());
+        campoData.textProperty().addListener((p, a, v) -> atualizarValidacaoFormulario());
+        campoHora.textProperty().addListener((p, a, v) -> atualizarValidacaoFormulario());
+        tabelaMovimentacoes.prefHeightProperty().bind(javafx.beans.binding.Bindings.when(
+                javafx.beans.binding.Bindings.isEmpty(tabelaMovimentacoes.getItems())).then(112).otherwise(300));
         limparFormulario();
     }
 
@@ -189,24 +196,41 @@ public class MovimentacoesFiatController implements TelaController {
 
     @FXML private void aoSalvar() {
         if (!ativo() || ocupado) return;
-        NaturezaMovimentacao tipo = seletorNatureza.getValue();
-        BigDecimal valor;
-        LocalDateTime dataHora;
+        Entrada entrada;
         try {
-            if (tipo == null) throw new IllegalArgumentException("Selecione o tipo de movimentação.");
-            valor = lerValor(campoValor.getText());
-            dataHora = lerDataHora(campoData.getText(), campoHora.getText());
+            entrada = lerFormulario();
         } catch (IllegalArgumentException erro) {
+            erroValidacaoFormulario = true;
             retornoFormulario.setText(erro.getMessage());
             return;
         }
+        erroValidacaoFormulario = false;
         retornoFormulario.setText("");
         Long usuarioId = perfil;
-        executar(() -> service.inserir(usuarioId, valor, tipo, dataHora), salva -> {
+        executar(() -> service.inserir(usuarioId, entrada.valor(), entrada.tipo(), entrada.dataHora()), salva -> {
             limparFormulario();
             concluir("Movimentação registrada", salva);
         }, () -> retornoFormulario.setText("Não foi possível salvar a movimentação no PostgreSQL. Tente novamente."));
     }
+
+    private Entrada lerFormulario() {
+        NaturezaMovimentacao tipo = seletorNatureza.getValue();
+        if (tipo == null) throw new IllegalArgumentException("Selecione o tipo de movimentação.");
+        return new Entrada(tipo, lerValor(campoValor.getText()), lerDataHora(campoData.getText(), campoHora.getText()));
+    }
+
+    private void atualizarValidacaoFormulario() {
+        if (!erroValidacaoFormulario) return;
+        try {
+            lerFormulario();
+            erroValidacaoFormulario = false;
+            retornoFormulario.setText("");
+        } catch (IllegalArgumentException erro) {
+            retornoFormulario.setText(erro.getMessage());
+        }
+    }
+
+    private record Entrada(NaturezaMovimentacao tipo, BigDecimal valor, LocalDateTime dataHora) { }
 
     private TableCell<MovimentacaoFiat, MovimentacaoFiat> criarAcoes() {
         Button editar = new Button("Editar");
@@ -332,6 +356,7 @@ public class MovimentacoesFiatController implements TelaController {
     }
 
     private void limparFormulario() {
+        erroValidacaoFormulario = false;
         seletorNatureza.setValue(NaturezaMovimentacao.APORTE);
         campoValor.clear();
         LocalDateTime agora = LocalDateTime.now();

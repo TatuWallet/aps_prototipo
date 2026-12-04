@@ -34,6 +34,8 @@ Na tela de acesso, cadastre um perfil local ou selecione um perfil existente par
 
 Dentro da aplicação, selecione o avatar, nome ou e-mail no cabeçalho para abrir **Meu perfil**. Edite nome e e-mail do perfil ativo e salve; o cabeçalho e o avatar são atualizados sem sair da conta. **Trocar conta**, no cabeçalho ou no modal, retorna à tela de acesso. Se houver alterações digitadas no modal, a aplicação pede confirmação antes de descartá-las.
 
+Em janelas estreitas, use o avatar para abrir **Meu perfil**. O tooltip do avatar mostra o nome e o e-mail completos. Na confirmação de descarte, use **Cancelar** ou **Escape** para retornar ao formulário com o que digitou. Clique em **Descartar alterações** ou use **Espaço** com o botão em foco para trocar de conta.
+
 As cinco seções principais são **Início**, **Carteiras**, **Transações**, **Criptomoedas** e **Movimentações Fiat**. A seleção do perfil organiza os dados da demonstração; não há senha, verificação de identidade nem autenticação segura.
 
 Cadastre uma carteira escolhendo um dos tipos:
@@ -54,6 +56,8 @@ O tipo e o endereço são definidos no cadastro; o apelido pode ser alterado. En
 - **Favoritos**. Na interface gráfica, use a estrela em Criptomoedas ou no Dashboard e selecione **Favoritas** para ver só as moedas do perfil ativo. Para trocar a moeda associada a um favorito, abra os detalhes da moeda favoritada e use **Trocar moeda favorita**. No terminal, use o menu **Favoritos**.
 
 Os recursos disponíveis e seus filtros podem variar entre tela e terminal. Ambos usam o mesmo backend e os mesmos dados.
+
+Passe o ponteiro sobre um saldo resumido em ETH para consultar o valor exato. Nas movimentações Fiat, use horários no formato `HH:mm` ou `HH:mm:ss`, incluindo `00:00` e `23:59:59`. Para consultar a conectividade, use o ícone de atualização no rodapé da sidebar. Os indicadores de PostgreSQL e Anvil são independentes. Uma operação pode falhar mesmo com o serviço conectado.
 
 ## Dados, persistência e encerramento
 

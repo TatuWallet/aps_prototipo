@@ -35,7 +35,7 @@ import java.util.function.Consumer;
 /** Coordena a seleção de perfil local, a navegação e o estado das conexões. */
 public class AplicacaoController {
     private static final PseudoClass PAGINA_ATIVA = PseudoClass.getPseudoClass("pagina-ativa");
-    private static final double LARGURA_CABECALHO_COMPLETO_CRIPTOMOEDAS = 850;
+    private static final double LARGURA_CABECALHO_COMPLETO = 850;
 
     @FXML private ScrollPane acesso;
     @FXML private BorderPane estruturaInterna;
@@ -191,9 +191,9 @@ public class AplicacaoController {
                 "Salvar alterações", trocar, fecharModal -> {
                     boolean alterado = !campos.nome().getText().trim().equals(ativo.getNome())
                             || !campos.email().getText().trim().equalsIgnoreCase(ativo.getEmail());
-                    if (alterado && !Modal.confirmar(janela(), "Descartar alterações?",
+                    if (alterado && !Modal.confirmar(campos.raiz().getScene().getWindow(), "Descartar alterações?",
                             "Se trocar de conta agora, os dados digitados não serão salvos.",
-                            null, "Descartar alterações", false)) {
+                            null, "Descartar alterações", true)) {
                         return;
                     }
                     fecharModal.run();
@@ -315,8 +315,7 @@ public class AplicacaoController {
     }
 
     private void ajustarIdentificacaoUsuario() {
-        boolean mostrar = paginaAtual != Pagina.COTACOES
-                || areaConteudo.getWidth() >= LARGURA_CABECALHO_COMPLETO_CRIPTOMOEDAS;
+        boolean mostrar = areaConteudo.getWidth() >= LARGURA_CABECALHO_COMPLETO;
         identificacaoUsuario.setManaged(mostrar);
         identificacaoUsuario.setVisible(mostrar);
     }
@@ -357,7 +356,7 @@ public class AplicacaoController {
                     botaoVerificarConexoes.setDisable(verificacaoBanco != null);
                 });
         verificacaoBanco = iniciarVerificacao("verificacao-postgresql", () -> {
-            try (Connection conexao = ConnectionFactory.getConnection()) {
+            try (Connection conexao = ConnectionFactory.getConnectionParaVerificacao()) {
                 return conexao != null && !conexao.isClosed();
             }
         }, estado -> {
@@ -376,6 +375,7 @@ public class AplicacaoController {
         };
         tarefa.setOnSucceeded(evento -> exibir.accept(tarefa.getValue() ? Estado.OK : Estado.ERRO));
         tarefa.setOnFailed(evento -> exibir.accept(Estado.ERRO));
+        tarefa.setOnCancelled(evento -> exibir.accept(Estado.ERRO));
         Thread thread = new Thread(tarefa, nome);
         thread.setDaemon(true);
         thread.start();
@@ -411,6 +411,7 @@ public class AplicacaoController {
         if (tarefa != null) {
             tarefa.setOnSucceeded(null);
             tarefa.setOnFailed(null);
+            tarefa.setOnCancelled(null);
             tarefa.cancel();
         }
     }
