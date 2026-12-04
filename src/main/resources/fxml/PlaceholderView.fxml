@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox alignment="TOP_CENTER" xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="br.edu.ifpb.tatuwallet.ui.PlaceholderController">
+
+    <VBox spacing="14.0" styleClass="card" maxWidth="680.0" VBox.vgrow="ALWAYS">
+        <Label fx:id="chipCasosUso" styleClass="chip" text="UC-01 a UC-04"/>
+        <Label fx:id="tituloPlaceholder" styleClass="card-titulo-grande" text="Usuários"/>
+        <Label fx:id="descricaoPlaceholder" styleClass="card-descricao" text=""
+               wrapText="true"/>
+        <Label styleClass="texto-mudo" text="Esta funcionalidade será conectada aos cases de uso do backend na próxima etapa."
+               wrapText="true"/>
+        <VBox fx:id="listaRecursos" spacing="6.0" styleClass="lista-recursos"/>
+    </VBox>
+</VBox>

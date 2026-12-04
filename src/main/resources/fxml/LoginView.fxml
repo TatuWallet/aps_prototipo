@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<HBox alignment="CENTER" spacing="34.0" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="br.edu.ifpb.tatuwallet.ui.LoginController" styleClass="raiz">
+    <padding><Insets top="40" right="40" bottom="40" left="40"/></padding>
+    <VBox alignment="CENTER" spacing="18.0" maxWidth="420.0" styleClass="card">
+        <ImageView fitHeight="150.0" preserveRatio="true" smooth="true">
+            <image><Image url="@../images/tatu-wallet-banner.png"/></image>
+        </ImageView>
+        <Label styleClass="card-titulo-grande" text="Bem-vindo ao Tatu Wallet"/>
+        <Label styleClass="card-descricao" text="Acesse sua carteira e acompanhe sua atividade." wrapText="true"/>
+        <Label styleClass="campo-rotulo" text="Escolha uma conta existente"/>
+        <ComboBox fx:id="seletorUsuario" maxWidth="Infinity" promptText="Selecione seu usuário"/>
+        <Button fx:id="botaoEntrar" onAction="#aoEntrar" maxWidth="Infinity" styleClass="btn-primary" text="Entrar"/>
+    </VBox>
+    <VBox spacing="14.0" maxWidth="420.0" styleClass="card">
+        <Label styleClass="card-titulo" text="Primeiro acesso?"/>
+        <Label styleClass="card-titulo-grande" text="Criar conta"/>
+        <Label styleClass="campo-rotulo" text="Nome"/>
+        <TextField fx:id="campoNome" promptText="Seu nome"/>
+        <Label styleClass="campo-rotulo" text="E-mail"/>
+        <TextField fx:id="campoEmail" promptText="voce@exemplo.com"/>
+        <Button fx:id="botaoCriar" onAction="#aoCriarConta" maxWidth="Infinity" styleClass="btn-secondary" text="Criar e entrar"/>
+        <Label fx:id="rotuloStatus" styleClass="texto-mudo" text="" wrapText="true"/>
+    </VBox>
+</HBox>
