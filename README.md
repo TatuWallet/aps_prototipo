@@ -130,7 +130,7 @@ O desenvolvimento também serviu como experiência prática de engenharia de pro
 - [Validação, testes e pendências](docs/VALIDACAO-E-TESTES.md)
 - [Avisos de terceiros](THIRD-PARTY-NOTICES.txt)
 
-O arquivo [SQL de referência histórica](docs/referencia-api/01_schema_existente.sql) é um dump de esquema antigo, separado do banco usado pelo protótipo; não deve ser usado para inicializar a aplicação.
+O esquema SQL histórico para eventual consulta durante o desenvolvimento futuro da API foi retirado do repositório do protótipo desktop. Ele não corresponde ao banco atual nem deve ser usado para inicializar a aplicação.
 
 ## Limitações conhecidas
 

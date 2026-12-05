@@ -17,6 +17,30 @@ replay_pid*
 /backups/
 *.dump
 
+# Configuracoes e credenciais locais; exemplos sanitizados podem ser versionados
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.local.properties
+*.local.yml
+*.local.yaml
+*.local.json
+secrets.*
+credentials.*
+!secrets.*.example
+!credentials.*.example
+!secrets.example
+!credentials.example
+
+# Arquivos privados de ferramentas de IA (preserve regras compartilhadas)
+.claude/settings.local.json
+.codex/local/
+.codex/*.local.*
+.cursor/*.local.*
+.aider.conf.yml
+.aider.model.settings.yml
+
 # Binários e SBOM do Anvil são obtidos da release oficial e preparados localmente
 /distribution/windows/services/anvil/anvil.exe
 /distribution/windows/services/anvil/anvil.exe.*.json
@@ -38,6 +62,7 @@ buildNumber.properties
 !**/src/test/**/target/
 
 ### IntelliJ IDEA ###
+.idea/
 .idea/workspace.xml
 .idea/tasks.xml
 .idea/usage.statistics.xml
@@ -54,6 +79,32 @@ buildNumber.properties
 *.iml
 *.ipr
 out/
+
+# Dados e snapshots locais dos servicos portateis
+/distribution/windows/services/postgresql/data/
+/distribution/linux/services/postgresql/data/
+**/pgdata/
+**/postgres-data/
+/distribution/windows/services/anvil/state/
+/distribution/linux/services/anvil/state/
+/distribution/windows/services/anvil/snapshots/
+/distribution/linux/services/anvil/snapshots/
+**/anvil-state/
+**/anvil-snapshots/
+
+# Saidas locais de empacotamento fora de target/
+/distribution/windows/staging/
+/distribution/linux/staging/
+/distribution/windows/portable-output/
+/distribution/linux/portable-output/
+
+# Arquivos temporarios e auxiliares de sistemas operacionais
+*.tmp
+*.temp
+*.swp
+*.swo
+.nfs*
+desktop.ini
 
 ### VS Code / Eclipse / OS ###
 .vscode/

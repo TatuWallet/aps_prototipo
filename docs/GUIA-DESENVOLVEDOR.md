@@ -38,7 +38,7 @@ docker run -d --name anvil -p 8545:8545 --entrypoint anvil ghcr.io/foundry-rs/fo
 
 Os scripts SQL versionados são `01_schema.sql`, `02_seed.sql` e `03_migracao_endereco_carteira_global.sql`. O schema cria o modelo atual, o seed inclui Ethereum, Bitcoin e Tether, e a migração manual cria o índice global de endereço de carteira depois de verificar conflitos. A inicialização portátil aplica schema e seed; não aplica a migração porque o schema atual já contém o índice `uk_carteira_endereco_lower`.
 
-`docs/referencia-api/01_schema_existente.sql` é um dump de esquema produzido por `pg_dump` 18.7 (Debian 18.7-1.pgdg13+2). Não há referência a ele no código; a documentação só o menciona como artefato histórico. O arquivo contém estrutura SQL, tipos, constraints, índices, RLS, sequences e configurações de sessão. A inspeção não encontrou `INSERT`, `COPY`, usuários/roles, credenciais ou dados pessoais; o token `\restrict` é uma diretiva do formato de dump do PostgreSQL. Seu modelo diverge do protótipo ativo (UUID, nomes de colunas, tipos e tabelas distintas), portanto não serve para inicializar o aplicativo nem para gerar uma API atual. Recomendação: mantê-lo nesta etapa como referência histórica, identificar sua natureza e não usá-lo operacionalmente; reavaliar sua necessidade e a remoção na revisão de segurança O.3.3.
+O esquema SQL histórico produzido por `pg_dump` 18.7 (Debian 18.7-1.pgdg13+2) foi retirado deste repositório do protótipo desktop e preservado fora dele para eventual consulta durante o desenvolvimento futuro da API. Não há dependências no código; o dump contém somente estrutura e diverge do banco ativo, portanto não deve inicializar esta aplicação nem ser tratado como esquema atual.
 
 ## Configuração e execução
 
