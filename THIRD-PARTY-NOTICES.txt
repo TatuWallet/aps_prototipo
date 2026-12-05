@@ -22,7 +22,8 @@ da mesma release antes de instalar o binário.
 POSTGRESQL
 PostgreSQL 18.7 é compilado da fonte oficial para o pacote Linux portátil sob a
 PostgreSQL License, uma licença permissiva tipo BSD. O arquivo COPYRIGHT
-acompanha a distribuição.
+acompanha a distribuição. A compilação portátil usa `--without-icu`; ICU não é
+dependência obrigatória de runtime do PostgreSQL incluído.
 Fonte e licença: https://www.postgresql.org/about/licence/
 
 RUST / FOUNDATIONS

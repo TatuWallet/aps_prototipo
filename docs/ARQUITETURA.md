@@ -1,6 +1,6 @@
 # Arquitetura
 
-O Tatu Wallet organiza o domínio em classes Java e separa regras de negócio, persistência, acesso à blockchain e interfaces. A composição de dependências é manual; não há framework de injeção.
+O Tatu Wallet é um protótipo desktop acadêmico desenvolvido para a disciplina de Análise e Projeto de Sistemas do curso de Análise e Desenvolvimento de Sistemas do IFPB. Organiza o domínio em classes Java e separa regras de negócio, persistência, acesso à blockchain e interfaces. A composição de dependências é manual; não há framework de injeção. A intenção de continuidade inclui uma API própria futura, que ainda não existe nesta implementação.
 
 ## Pacotes e responsabilidades
 
@@ -29,7 +29,7 @@ flowchart TD
     Config[ConfiguracaoAplicacao e ConnectionFactory] --> DAOs
 ```
 
-As interfaces chamam os mesmos serviços. `MenuPrincipal` e `ContextoAplicacao` instanciam DAOs, `AnvilClient` e services com seus construtores. `ContextoAplicacao` também mantém o usuário selecionado para a sessão gráfica. Assim, fluxos de uso ficam nas classes service e a UI não implementa uma segunda camada de regras de negócio.
+As interfaces chamam os mesmos serviços. `MenuPrincipal` e `ContextoAplicacao` instanciam DAOs, `AnvilClient` e services com seus construtores. `ContextoAplicacao` também mantém o usuário selecionado para a sessão gráfica. Assim, fluxos de uso ficam nas classes service e a UI não implementa uma segunda camada de regras de negócio. Não há servidor web nem API própria nesta versão.
 
 ## Persistência relacional
 
@@ -37,11 +37,11 @@ Os DAOs executam SQL com PostgreSQL JDBC. `ConnectionFactory` obtém as configur
 
 ## Blockchain local
 
-`AnvilClient` envia chamadas JSON-RPC HTTP usando `HttpClient` e Gson para ler contas, saldos, blocos e recibos, além de submeter transações. `ConversorUnidades` converte valores entre ETH e Wei. `TransacaoService` valida a origem e o valor, verifica se o endereço de origem pertence à pool Anvil e coordena o envio e o registro local.
+`AnvilClient` envia chamadas JSON-RPC HTTP com o `HttpClient` da plataforma Java e Gson para ler contas, saldos, blocos e recibos, além de submeter transações. `ConversorUnidades` converte valores entre ETH e Wei. `TransacaoService` valida a origem e o valor, verifica se o endereço de origem pertence à pool Anvil e coordena o envio e o registro local.
 
 Carteiras `CRIADA` são atribuídas a uma conta disponível da pool; carteiras `IMPORTADA` registram endereço fornecido pelo usuário. A aplicação não mantém chaves privadas: o Anvil só assina transações enviadas por suas contas desbloqueadas. Tipo e endereço não mudam após o cadastro; o apelido pode ser atualizado.
 
-A aplicação usa dois armazenamentos com papéis distintos: PostgreSQL guarda os registros da carteira e seu histórico local; Anvil mantém a blockchain local, saldos e recibos. Na distribuição portátil, o launcher guarda o cluster PostgreSQL e o estado/snapshot Anvil em diretórios da instalação do usuário e controla seu ciclo de vida.
+A aplicação usa dois armazenamentos com papéis distintos. PostgreSQL guarda perfis sem autenticação, carteiras, snapshots, registros de transação consultáveis, catálogo/cotações, movimentações fiat fictícias e favoritos. Anvil mantém a identidade e o estado persistente da blockchain local, incluindo saldos e recibos. O diretório de dados portátil guarda também credenciais locais, metadados de identidade, marcadores de processo e logs; os dados ficam fora da pasta distribuída. O launcher controla bloqueio de instância, inicialização e encerramento dos serviços.
 
 ## Limites desta visão
 

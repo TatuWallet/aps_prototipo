@@ -1,22 +1,39 @@
-Tatu Wallet portátil para Windows 11 x64 — preview de validação O.1
+Tatu Wallet portátil para Windows x64 — Beta 1.0
 
-REQUISITOS
-- Microsoft Visual C++ Redistributable v14 x64 para PostgreSQL e Anvil.
-- Windows PowerShell 5.1 e .NET Framework do Windows 11.
-- Mantenha a pasta TatuWallet completa após extraí-la.
+O Tatu Wallet é um protótipo desktop acadêmico do IFPB para a disciplina de
+Análise e Projeto de Sistemas. Usa uma blockchain Ethereum local e ETH
+fictício. Não é carteira de custódia de ativos reais. Uma API própria é uma
+possibilidade futura, não faz parte desta versão.
 
 INICIAR
-1. Confira o SHA-256 do ZIP com o arquivo .sha256 recebido pelo mesmo canal confiável. Use Get-FileHash -Algorithm SHA256 no PowerShell.
-2. Extraia o ZIP. Em volumes sem nomes curtos do Windows, use caminhos sem acentos para a instalação e para a base de dados.
-3. Abra TatuWallet.exe para a interface gráfica ou TatuWalletConsole.exe para o terminal. Na primeira execução, aguarde a preparação local do PostgreSQL e do Anvil.
-4. Feche a janela gráfica ou escolha 0 no menu principal do terminal. Aguarde o encerramento dos serviços.
+1. Baixe o ZIP oficial do Release 1.0 e seu arquivo .sha256.
+2. Confira o SHA-256 do ZIP com Get-FileHash -Algorithm SHA256 no PowerShell.
+   Se não coincidir, não extraia nem execute.
+3. Abra as propriedades do ZIP, selecione Desbloquear, se disponível, e aplique.
+4. Extraia o pacote inteiro e mantenha a pasta TatuWallet completa.
+5. Abra TatuWallet.exe (gráfico) ou TatuWalletConsole.exe (terminal).
 
-DADOS E AVISO
-Os dados persistem em %LOCALAPPDATA%\TatuWallet, fora da pasta extraída. As portas padrão são 15433 para PostgreSQL e 18545 para Anvil, em 127.0.0.1. Os saldos Ethereum são fictícios e existem apenas no Anvil local. O Tatu Wallet é um protótipo acadêmico sem autenticação real e seu uso se limita à simulação com ativos fictícios.
+Se já extraiu um pacote verificado, no PowerShell aberto na pasta extraída
+execute: Get-ChildItem -Recurse -File | Unblock-File
+Use o comando somente nessa pasta. O PowerShell pode mostrar aviso de
+procedência e sua janela pode aparecer durante a inicialização gráfica.
+Executáveis e scripts ainda não têm assinatura digital pública confiável.
+Não desative o antivírus nem políticas globais, e não execute como administrador
+sem necessidade.
 
-AJUDA INICIAL
-Se a aplicação não abrir, execute Iniciar-TatuWallet.bat ou Iniciar-TatuWallet-Console.bat em um terminal. Confira launcher.log, postgresql.log e anvil.log na pasta logs da base, quando tiverem sido gravados. Uma porta ocupada é recusada; feche normalmente uma execução anterior do Tatu Wallet, se houver. Antes de tentar novamente após uma interrupção, preserve a pasta de dados, incluindo config e data\anvil\state.json, e consulte os logs. Os scripts de encerramento em services verificam a identidade dos serviços e devem apontar para a mesma base usada na inicialização.
+REQUISITOS E DADOS
+O runtime Java 21, PostgreSQL 18.7-2 e Anvil 1.10.1 acompanham o pacote.
+Microsoft Visual C++ Redistributable v14 x64 é necessário aos binários nativos.
+Dados ficam por padrão em %LOCALAPPDATA%\TatuWallet, fora da pasta extraída:
+config contém credenciais/identidade; data\postgres contém o banco; data\anvil\
+state.json guarda a chain; logs contém launcher.log, postgresql.log e anvil.log.
+Portas padrão locais: PostgreSQL 15433, Anvil 18545.
 
-A preview é sem assinatura Authenticode. O SmartScreen, Mark of the Web e a política vigente do PowerShell podem impedir a abertura ou execução. Verifique a procedência e o hash. Em equipamento gerenciado, consulte o TI. O Microsoft Visual C++ Redistributable v14 x64 está disponível em https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist/
+ENCERRAMENTO E AJUDA
+Feche a janela gráfica ou escolha 0 no console e aguarde o launcher encerrar
+normalmente os serviços. Após falha, preserve todos os dados e logs. Não remova
+credenciais, snapshots ou marcadores sem investigar processos, portas e
+identidade da instalação. Consulte docs/DISTRIBUICAO-WINDOWS.md no repositório.
 
-Licenças e avisos acompanham o pacote em licenses, application\runtime\legal, application\app e services. A validação em uma instalação limpa de Windows 11 x64 está pendente.
+A homologação em instalações Windows limpas permanece pendente. A janela
+PowerShell pode aparecer brevemente mesmo ao abrir a interface gráfica.

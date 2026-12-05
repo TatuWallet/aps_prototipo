@@ -7,6 +7,7 @@
 - Docker para executar PostgreSQL e Anvil em desenvolvimento e testes.
 - O empacotamento Windows foi gerado com JDK 21.0.8 e `jpackage`/`jlink`; isso não muda o target Java 17.
 - Dependências de aplicação declaradas em `pom.xml`: JavaFX 21.0.6, PostgreSQL JDBC 42.7.5 e Gson 2.12.1. JUnit 5.11.4 é usado nos testes.
+- Maven executa compilação, resolução de dependências e plugins de execução. PowerShell 5.1, .NET Framework 4.x e `csc.exe` são usados na distribuição Windows; Bash, GCC, make e Docker Ubuntu 24.04 são usados na montagem Linux. `jlink` reduz os módulos Java do runtime e `jpackage` cria a app-image. Essas ferramentas são de build, não requisitos do usuário dos pacotes portáteis.
 
 O Maven precisa resolver as dependências de build. A distribuição portátil inclui runtime Java, módulos JavaFX e os JARs da aplicação necessários em execução. O PostgreSQL e o Anvil dessa distribuição são serviços Windows locais; Docker não é dependência de execução do usuário final. O Visual C++ Redistributable v14 x64 é dependência nativa identificada para os binários Windows.
 
@@ -35,7 +36,9 @@ Inicie o Anvil de desenvolvimento em container separado:
 docker run -d --name anvil -p 8545:8545 --entrypoint anvil ghcr.io/foundry-rs/foundry --host 0.0.0.0
 ```
 
-Os scripts SQL versionados são `01_schema.sql`, `02_seed.sql` e `03_migracao_endereco_carteira_global.sql`. A inicialização portátil usa schema e seed; não aplica a migração porque o schema atual já contém o índice `uk_carteira_endereco_lower`. O schema de referência em `docs/referencia-api/01_schema_existente.sql` é um documento existente separado dos scripts ativos.
+Os scripts SQL versionados são `01_schema.sql`, `02_seed.sql` e `03_migracao_endereco_carteira_global.sql`. O schema cria o modelo atual, o seed inclui Ethereum, Bitcoin e Tether, e a migração manual cria o índice global de endereço de carteira depois de verificar conflitos. A inicialização portátil aplica schema e seed; não aplica a migração porque o schema atual já contém o índice `uk_carteira_endereco_lower`.
+
+`docs/referencia-api/01_schema_existente.sql` é um dump de esquema produzido por `pg_dump` 18.7 (Debian 18.7-1.pgdg13+2). Não há referência a ele no código; a documentação só o menciona como artefato histórico. O arquivo contém estrutura SQL, tipos, constraints, índices, RLS, sequences e configurações de sessão. A inspeção não encontrou `INSERT`, `COPY`, usuários/roles, credenciais ou dados pessoais; o token `\restrict` é uma diretiva do formato de dump do PostgreSQL. Seu modelo diverge do protótipo ativo (UUID, nomes de colunas, tipos e tabelas distintas), portanto não serve para inicializar o aplicativo nem para gerar uma API atual. Recomendação: mantê-lo nesta etapa como referência histórica, identificar sua natureza e não usá-lo operacionalmente; reavaliar sua necessidade e a remoção na revisão de segurança O.3.3.
 
 ## Configuração e execução
 
@@ -66,7 +69,7 @@ mvn javafx:run
 | Anvil | `http://127.0.0.1:8545` | `http://127.0.0.1:18545` |
 | Diretório de dados | diretório atual | `%LOCALAPPDATA%\TatuWallet` ou `TATUWALLET_DATA_DIR` |
 
-No modo portable, endpoints precisam ser loopback; banco dev/teste e portas Anvil 8545/8546 são recusados. A configuração portable exige credenciais do banco. A aplicação lê configuração, mas quem inicia os serviços portáteis são os scripts PowerShell do launcher.
+No modo portable, endpoints precisam ser loopback; banco dev/teste e portas Anvil 8545/8546 são recusados. A configuração portable exige credenciais do banco. A aplicação lê configuração; os inicializadores públicos chamam um orquestrador PowerShell no Windows e Bash no Linux para iniciar e encerrar os serviços portáteis.
 
 ## Inicialização e testes
 

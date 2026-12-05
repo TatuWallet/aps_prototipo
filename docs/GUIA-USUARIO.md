@@ -1,10 +1,10 @@
 # Guia do usuário e do professor
 
-Este guia descreve a distribuição portátil preview do Tatu Wallet para Windows x64. O pacote ainda não foi publicado; quando for disponibilizado pelo projeto, baixe o ZIP e seu arquivo `.sha256` pelo mesmo canal informado pelo responsável.
+Este guia descreve a distribuição portátil Windows x64 do Tatu Wallet, um protótipo desktop acadêmico desenvolvido para a disciplina de Análise e Projeto de Sistemas do curso de Análise e Desenvolvimento de Sistemas do IFPB. A versão Beta 1.0 está publicada no GitHub Releases. O pacote usa blockchain Ethereum local e ETH fictício; não é uma carteira para custódia ou movimentação de ativos reais. Uma API própria é intenção futura, não recurso implementado.
 
 ## Requisitos
 
-- Windows 11 x64 é o alvo da preview.
+- Windows x64. A validação em instalação limpa de Windows permanece pendente; consulte as limitações.
 - Microsoft Visual C++ Redistributable v14 x64, necessário ao PostgreSQL e ao Anvil incluídos.
 - Windows PowerShell 5.1 e .NET Framework 4.x, componentes incluídos no Windows 11.
 - A pasta completa da distribuição extraída e mantida junta.
@@ -14,18 +14,24 @@ Não há garantia de funcionamento em qualquer computador Windows. A validação
 
 ## Conferir, extrair e iniciar
 
-1. Abra o PowerShell e confira o arquivo recebido. Substitua os nomes abaixo pelos caminhos reais:
+1. Baixe o ZIP oficial e seu arquivo `.sha256` no GitHub Release da versão `1.0`. No PowerShell, confira o hash do ZIP com o valor publicado:
 
    ```powershell
-   Get-FileHash -Algorithm SHA256 -LiteralPath 'C:\caminho\TatuWallet-Portable-Windows-x64-O1-validacao-preview.zip'
-   Get-Content -LiteralPath 'C:\caminho\TatuWallet-Portable-Windows-x64-O1-validacao-preview.zip.sha256'
+   Get-FileHash -Algorithm SHA256 -LiteralPath 'C:\caminho\arquivo-oficial.zip'
+   Get-Content -LiteralPath 'C:\caminho\arquivo-oficial.zip.sha256'
    ```
 
    Os valores precisam corresponder. Se não corresponderem, não extraia nem execute o pacote e informe o responsável.
 
-2. Use **Extrair Tudo** e mantenha a pasta `TatuWallet` inteira. Em discos sem nomes curtos do Windows, tanto o caminho de instalação quanto o diretório-base dos dados precisam evitar acentos; veja [limitações de caminho](VALIDACAO-E-TESTES.md#limita%C3%A7%C3%B5es-e-pend%C3%AAncias).
+2. Se o Windows mostrar a opção, abra as propriedades do ZIP, marque **Desbloquear** e aplique a alteração. Depois use **Extrair Tudo** e mantenha a pasta `TatuWallet` inteira. Se já extraiu um pacote cuja origem e hash conferem, a alternativa é executar o comando abaixo no PowerShell aberto na pasta extraída:
 
-3. Na raiz extraída, abra `TatuWallet.exe` para a interface gráfica ou `TatuWalletConsole.exe` para o terminal. No primeiro uso, aguarde a preparação dos dados e serviços locais. Use os BATs para diagnóstico no terminal. Os executáveis na pasta `application/` são internos.
+   ```powershell
+   Get-ChildItem -Recurse -File | Unblock-File
+   ```
+
+   Use esse comando somente dentro da pasta extraída de uma distribuição verificada. Em discos sem nomes curtos do Windows, tanto o caminho de instalação quanto o diretório-base dos dados precisam evitar acentos; veja [limitações de caminho](VALIDACAO-E-TESTES.md#limita%C3%A7%C3%B5es-e-pend%C3%AAncias).
+
+3. Na raiz extraída, abra `TatuWallet.exe` para a interface gráfica ou `TatuWalletConsole.exe` para o terminal. No primeiro uso, aguarde a preparação dos dados e serviços locais. Use os BATs para diagnóstico no terminal. Os executáveis na pasta `application/` são internos. O pacote mede aproximadamente 108,1 MiB.
 
 A interface gráfica abre uma janela. No terminal, use os menus; a opção `0` do menu principal encerra a aplicação. Aguarde a mensagem de encerramento dos serviços antes de desligar o computador ou fechar a janela de inicialização.
 
@@ -70,10 +76,10 @@ Para encerrar normalmente, feche a janela JavaFX ou escolha `0` no menu do termi
 
 - **Janela fecha ou aplicação não abre**: execute o BAT a partir de um terminal para ler a mensagem. Confira se o Microsoft Visual C++ Redistributable v14 x64 está disponível.
 - **Porta ocupada ou instalação em uso**: feche a execução anterior normalmente. O inicializador não encerra outro processo que já esteja usando a porta.
-- **Script bloqueado**: o Windows pode aplicar política de execução ou Mark of the Web ao ZIP baixado. Não desative globalmente as proteções. Confira o hash e a origem; em computador gerenciado, procure o suporte de TI. Consulte o `LEIA-ME.txt` que acompanha a distribuição.
+- **Script bloqueado**: o Windows pode aplicar Mark of the Web ou política de execução aos scripts. Os executáveis e scripts não têm assinatura digital pública confiável; alertas do SmartScreen e PowerShell podem ocorrer, e a janela do PowerShell pode aparecer mesmo na inicialização gráfica. Confira origem e hash, desbloqueie o ZIP pelas propriedades ou use o procedimento limitado à pasta extraída acima. Não desative o antivírus nem altere políticas globais. Não execute como administrador sem necessidade; em computador gerenciado, procure o suporte de TI. Consulte o `LEIA-ME.txt` da distribuição.
 - **Caminho com acentos**: em volume sem nomes curtos, extraia para um local sem acentos e use uma base de dados sem acentos; não mova os dados manualmente enquanto os serviços estiverem ativos.
 - **Erro de banco ou blockchain**: preserve os arquivos de `%LOCALAPPDATA%\TatuWallet` e consulte `logs\launcher.log`, `logs\postgresql.log` e `logs\anvil.log`. Peça orientação ao responsável pelo pacote antes de restaurar ou remover dados.
 
 ## Escopo acadêmico
 
-O saldo existe em uma chain Anvil local e não tem valor monetário. O Tatu Wallet não é uma carteira de produção, não protege chaves privadas, não autentica usuários e não conecta à rede principal Ethereum.
+O saldo existe em uma blockchain Ethereum Anvil local e não tem valor monetário. O Tatu Wallet não é uma carteira de produção, não protege chaves privadas, não autentica usuários e não conecta à rede principal Ethereum. O projeto pode receber uma API própria no futuro; ela não está implementada nesta versão.

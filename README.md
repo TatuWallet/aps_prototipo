@@ -1,33 +1,28 @@
 # Tatu Wallet
 
-Carteira Ethereum local criada como protótipo acadêmico para demonstrar programação orientada a objetos, persistência relacional e integração com uma blockchain de desenvolvimento. A aplicação oferece interface gráfica JavaFX e interface de terminal, ambas sobre os mesmos serviços de negócio.
+O Tatu Wallet é um protótipo desktop acadêmico de carteira Ethereum, desenvolvido para a disciplina de Análise e Projeto de Sistemas do curso de Análise e Desenvolvimento de Sistemas do IFPB. A aplicação oferece interfaces JavaFX e de terminal para demonstrar orientação a objetos, persistência relacional e integração com uma blockchain Ethereum local.
 
-O projeto permite cadastrar usuários e carteiras, consultar e registrar snapshots de saldo, enviar transações por meio da pool local do Anvil, consultar histórico, registrar cotações manualmente, acompanhar movimentações fiat e manter favoritos.
+O projeto cadastra usuários e carteiras, consulta e registra snapshots de saldo, envia transações na rede local Anvil, consulta históricos, permite registrar cotações manualmente, acompanha movimentações fiat fictícias e mantém favoritos. Os valores em ETH são fictícios. O protótipo não oferece custódia de ativos reais, autenticação segura ou conexão com a rede principal Ethereum. Há intenção de dar continuidade ao projeto com uma API própria; essa API não faz parte da implementação atual.
 
-> O ambiente blockchain usa ETH fictício em uma rede local. O Tatu Wallet é didático, não oferece autenticação real nem custódia segura de chaves e não deve ser usado com ativos ou serviços de produção.
+## Distribuições portáteis
 
-## Executar a distribuição portátil
+A versão Beta 1.0 foi publicada no GitHub Releases. Os pacotes Windows e Linux incluem runtimes Java, PostgreSQL e Anvil locais. Antes de extrair um pacote, confira o SHA-256 publicado junto ao ZIP/TAR.GZ. A execução não requer Docker.
 
-<<<<<<< HEAD
-A distribuição Windows x64 está em **preview de validação O.1**. Confira o SHA-256 do ZIP, extraia a pasta inteira e abra `TatuWallet.exe` (gráfico) ou `TatuWalletConsole.exe` (terminal) na raiz extraída. Os EXEs iniciam os serviços locais e encerram ambos após a saída da aplicação. Os dados ficam em `%LOCALAPPDATA%\TatuWallet`. Consulte [Guia do usuário e professor](docs/GUIA-USUARIO.md) e [Distribuição Windows](docs/DISTRIBUICAO-WINDOWS.md).
-=======
-A distribuição Windows x64 está em **preview** e ainda não foi publicada como release. Quando o ZIP for disponibilizado pelo responsável pelo projeto, confira seu SHA-256, extraia a pasta inteira e abra `Iniciar-TatuWallet.bat` (gráfico) ou `Iniciar-TatuWallet-Console.bat` (terminal). O primeiro uso prepara a instalação local; os dados ficam em `%LOCALAPPDATA%\TatuWallet`. Consulte [Guia do usuário](docs/GUIA-USUARIO.md) e [Distribuição Windows](docs/DISTRIBUICAO-WINDOWS.md).
->>>>>>> origin/main
+- Windows x64: abra `TatuWallet.exe` (gráfico) ou `TatuWalletConsole.exe` (terminal). Siga [Guia do usuário](docs/GUIA-USUARIO.md) e [Distribuição Windows](docs/DISTRIBUICAO-WINDOWS.md), inclusive as orientações para o aviso de procedência do PowerShell.
+- Linux x86_64: na pasta extraída, execute `./TatuWallet` ou `./TatuWalletConsole`. Consulte [Distribuição Linux](docs/DISTRIBUICAO-LINUX.md) para requisitos nativos, diretórios de dados, encerramento e limitações.
 
-## Executar em desenvolvimento
+Os pacotes validados têm aproximadamente 108,1 MiB (Windows) e 67,9 MiB (Linux). A homologação em instalações limpas e em todas as combinações de sistema operacional não foi concluída; não há promessa de compatibilidade universal.
 
-Requer JDK compatível com Java 17, Maven 3.9+, PostgreSQL e Anvil locais; Docker é uma opção para executar os serviços. O preparo e execução estão no [Guia do desenvolvedor](docs/GUIA-DESENVOLVEDOR.md). Para executar Linux pelo Maven, consulte o [Guia Linux](docs/GUIA-LINUX.md). A distribuição portátil Linux x86_64 está implementada como candidata, com validação manual pendente em Ubuntu 24.04; veja [Distribuição Linux](docs/DISTRIBUICAO-LINUX.md). A visão das classes e responsabilidades está em [Arquitetura](docs/ARQUITETURA.md); evidências e limites de validação estão em [Validação e testes](docs/VALIDACAO-E-TESTES.md).
+## Desenvolvimento
 
-## Tecnologias
+O código usa Java com target 17, Maven, JavaFX 21.0.6, PostgreSQL via JDBC 42.7.5, Gson 2.12.1 e JUnit 5.11.4. Anvil/Foundry fornece a blockchain local de desenvolvimento. Docker pode iniciar PostgreSQL e Anvil para desenvolvimento e testes; não é requisito de execução dos pacotes portáteis. Veja o [Guia do desenvolvedor](docs/GUIA-DESENVOLVEDOR.md), o [Guia Linux via Maven](docs/GUIA-LINUX.md) e a [Arquitetura](docs/ARQUITETURA.md).
 
-Java com target 17, JavaFX 21.0.6, Maven, PostgreSQL JDBC, PostgreSQL, Gson, `HttpClient`, Anvil/Foundry e JUnit 5. O empacotamento Windows da preview usa runtime Java 21.0.8, PostgreSQL 18.7-2 e Anvil v1.10.1. Detalhes de versão e licenças estão nos guias e nos avisos de terceiros.
+## Validação e limitações
 
-## Estado e limitações
+A última suíte integralmente aprovada registrou 160 testes. Há alterações e novos testes posteriores, mas a suíte atual ainda não foi integralmente revalidada. Durante a geração dos pacotes, as compilações Maven usaram `-DskipTests`. A validação manual e os limites conhecidos estão em [Validação e testes](docs/VALIDACAO-E-TESTES.md).
 
-A Etapa L gerou uma distribuição candidata e validou fluxos integrados em Windows 10. A validação em uma instalação limpa do Windows 11 continua pendente; Windows 10 foi usado nos ensaios, mas está fora da matriz oficial indicada para PostgreSQL 18. Veja as [limitações conhecidas](docs/VALIDACAO-E-TESTES.md#limita%C3%A7%C3%B5es-e-pend%C3%AAncias).
+O Anvil local controla e assina transações de carteiras criadas pela demonstração. Carteiras importadas permitem consulta e recebimento, mas não enviam transações. Uma transação confirmada não pode ser desfeita, mesmo na blockchain local. Use exclusivamente dados e valores fictícios.
 
-A seleção de um usuário na aplicação não é autenticação. O Anvil local controla as contas e assina as transações; carteiras importadas servem para consulta e recebimento, mas não enviam transações. Transações enviadas não podem ser desfeitas na blockchain local. Use somente ETH fictício.
+## Documentação e licenças
 
-## Créditos e licenças
-
-Consulte [avisos de terceiros](THIRD-PARTY-NOTICES.txt), `distribution/windows/packaging/THIRD-PARTY-NOTICES.txt` e os arquivos de licença e origem incluídos na distribuição. O SQL de referência existente foi preservado em `docs/referencia-api/01_schema_existente.sql`.
+Consulte [Design System](docs/DESIGN-SYSTEM.md), [avisos de terceiros](THIRD-PARTY-NOTICES.txt) e os avisos distribuídos com cada pacote. O arquivo `docs/referencia-api/01_schema_existente.sql` é um dump de esquema histórico, separado do banco usado pelo protótipo; sua finalidade e recomendação de permanência estão descritas no [Guia do desenvolvedor](docs/GUIA-DESENVOLVEDOR.md).
