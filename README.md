@@ -4,7 +4,7 @@
 
 <div align="center">
 
-[![Java 17](https://img.shields.io/badge/Java-17-6f35c9?logo=openjdk&logoColor=white)](https://openjdk.org/)
+[![Java 21](https://img.shields.io/badge/Java-17-6f35c9?logo=openjdk&logoColor=white)](https://openjdk.org/)
 [![JavaFX 21.0.6](https://img.shields.io/badge/JavaFX-21.0.6-7f4be2)](https://openjfx.io/)
 [![PostgreSQL 18](https://img.shields.io/badge/PostgreSQL-18-7041c5?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 [![Ethereum local](https://img.shields.io/badge/Ethereum-Anvil%20local-8b5cf6?logo=ethereum&logoColor=white)](https://book.getfoundry.sh/anvil/)
