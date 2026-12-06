@@ -1,39 +1,27 @@
 # Distribuição portátil Linux
 
-## Estado desta etapa
+## Escopo e status
 
-A Etapa O.2.3 implementa os scripts de preparação, o orquestrador, os dois inicializadores públicos e a montagem integrada para Linux x86_64. O repositório Windows deste ambiente não tem acesso utilizável ao WSL/Docker, portanto nenhum build ou ensaio dos serviços foi executado aqui. Classificação atual: **implementada com validação manual pendente**. Não é uma homologação nem uma release.
+A distribuição Beta 1.0 é um pacote portátil x86_64 para Linux, com GUI JavaFX e console. O builder Docker usa Ubuntu 24.04 x86_64. A execução foi validada manualmente em Ubuntu 26.04.1 via WSL2, incluindo GUI, console, transferências de ETH fictício, saldos, históricos persistentes e encerramento normal. Isso não comprova compatibilidade com todas as distribuições nem substitui homologação em instalação limpa. O pacote tem aproximadamente 67,9 MiB.
 
-A matriz de referência é Ubuntu 24.04 LTS x86_64. Uma app-image feita em Ubuntu 26.04 não prova compatibilidade com 24.04, porque pode usar glibc ou bibliotecas mais novas. A montagem de referência agora usa o Dockerfile Ubuntu 24.04 desta pasta.
+O Tatu Wallet é um protótipo desktop acadêmico desenvolvido para a disciplina de Análise e Projeto de Sistemas do curso de Análise e Desenvolvimento de Sistemas do IFPB. Usa Ethereum local e valores fictícios, sem custódia de ativos reais. Há intenção de desenvolver uma API própria no futuro; ela não está implementada.
 
-## Componentes e origem
+## Conteúdo e ferramentas
 
-- **Java/JavaFX:** o script existente monta a app-image com JDK 21, target Java 17 e JavaFX conforme `pom.xml`; o runtime e as bibliotecas nativas Linux são empacotados. O launcher jpackage interno continua protegido.
-- **PostgreSQL 18.7:** `services/postgresql/prepare-postgresql.sh` baixa o tarball da fonte oficial em `ftp.postgresql.org`, confere o SHA-256 publicado e compila no builder Ubuntu 24.04 com prefixo relocável sob `services/postgresql`. Inclui binários, `share`, bibliotecas e extensões instaladas. A compilação usa OpenSSL e ICU; desativa readline e zlib. `COPYRIGHT` acompanha o serviço. Nenhuma instalação PostgreSQL global é usada no computador final.
-- **Foundry/Anvil 1.10.1:** `services/anvil/prepare-anvil.sh` consulta a release oficial v1.10.1, exige o artefato `linux_amd64`, checksum `.sha256` e SBOM `.spdx.json`, confere o checksum e a versão do binário. MIT, Apache-2.0 e SBOM acompanham o serviço. A preparação falha se a release não publicar os nomes/sidecars esperados.
+- **Java:** runtime 21 e módulos JavaFX 21.0.6 incluídos em app-image feita com `jlink`/`jpackage`; o bytecode mantém target 17. Os launchers públicos são Bash e chamam o orquestrador.
+- **PostgreSQL:** versão 18.7 compilada da fonte oficial no builder x86_64. O build verifica o checksum oficial, executa `make world-bin` e `make install-world-bin`, inclui binários, bibliotecas locais e `COPYRIGHT`. É compilado sem ICU, readline e zlib; o runtime aponta para as bibliotecas locais via `LD_LIBRARY_PATH`.
+- **Anvil:** Foundry/Anvil 1.10.1 para Linux x86_64, obtido da release oficial. A preparação valida os nomes dos artefatos oficiais de checksum `.sha256` e SBOM `.spdx.json`, verifica checksum e versão, e inclui SBOM e licenças.
+- **Builder:** Docker com Ubuntu 24.04, JDK 21, Maven, GCC, make, bison, flex, pkg-config, `libssl-dev`, curl, Python 3, bzip2 e ferramentas de arquivo/auditoria. Docker é somente ferramenta de construção; execução do pacote não exige Docker, JDK, Maven, GCC, PostgreSQL nem Foundry instalados.
 
-Fontes: [PostgreSQL 18.7](https://www.postgresql.org/docs/release/18.7/), [arquivo oficial do código-fonte PostgreSQL 18.7](https://www.postgresql.org/ftp/source/v18.7/), [Notas da release Foundry v1.10.1](https://github.com/foundry-rs/foundry/releases/tag/v1.10.1). O nome exato do artefato Linux é resolvido pela API da release no momento do build, não fixado como URL presumida.
+Durante O.2.3/O.2.4, foram corrigidos os nomes dos arquivos de checksum do PostgreSQL e do checksum/SBOM oficiais do Anvil; incluído bzip2 no builder; ajustada a compilação PostgreSQL para `world-bin`/`install-world-bin`; incorporadas as bibliotecas nativas JavaFX ao runtime; corrigidos os caminhos usados nas auditorias `ldd`; ajustados checksums para caminhos relativos; removido ICU da compilação distribuída do PostgreSQL e configurada a busca de bibliotecas locais por `LD_LIBRARY_PATH`; configurada a persistência Anvil desde a primeira inicialização; e preservada a entrada padrão no modo console. ICU não é dependência obrigatória do PostgreSQL incluído.
 
-## Build de referência
+## Construção do pacote
 
-O build requer rede para baixar dependências Maven, fonte PostgreSQL e release Foundry. O Docker só é ferramenta de build; o pacote final não o utiliza. Não rode o build apontando para um `target` Windows. A saída padrão fica em `target/linux-portable`.
+O fluxo usa uma cópia limpa dos fontes, compila o app-image com Maven em modo `-DskipTests`, monta PostgreSQL e Anvil e audita os binários ELF com `file` e `ldd` sob os caminhos de biblioteca corretos. O build verifica arquitetura x86_64 e falha se encontrar dependências não resolvidas. A saída padrão é `target/linux-portable`; não sobrescreve saídas existentes.
 
-PowerShell, no repositório Windows, para conferir branch/alterações e abrir o repositório Linux:
-
-```powershell
-Set-Location C:\Users\Junior\TatuWalletAPS
-git status -sb
-git diff --check
-wsl.exe -l -q
-```
-
-Depois que esta alteração estiver disponível no clone Linux (por transferência local ou após o fluxo normal de revisão/atualização do repositório), execute no Bash de Ubuntu 24.04 x86_64:
+Em Ubuntu 24.04 x86_64 com Docker instalado, execute na raiz do clone:
 
 ```bash
-cd ~/projetos/TatuWalletAPS
-git status -sb
-sudo apt update
-sudo apt install -y docker.io
 docker build -f distribution/linux/packaging/Dockerfile -t tatuwallet-linux-builder .
 mkdir -p "$PWD/target/linux-portable"
 docker run --rm --network bridge \
@@ -43,19 +31,11 @@ docker run --rm --network bridge \
   tatuwallet-linux-builder
 ```
 
-O script recusa sobrescrever uma saída existente. Para uma montagem nova, escolha outro destino, por exemplo `TATUWALLET_LINUX_BUILD_DIR="$PWD/target/linux-portable-2"`. Revise o conteúdo antes de compartilhar. A verificação do checksum é portável após mover o arquivo:
+O resultado contém uma pasta e `TatuWallet-Portable-linux-x86_64.tar.gz` com seu `.sha256`. A geração dos pacotes publicados foi concluída e o checksum do pacote foi verificado. Build exige rede para Maven, fonte oficial do PostgreSQL e release Foundry. A alternativa sem Docker requer o mesmo ambiente Ubuntu e ferramentas descritas no Dockerfile, JDK 21 completo, Maven, compiladores e `TATUWALLET_LINUX_BUILD_DIR` exclusivo.
 
-```bash
-cd target/linux-portable
-sha256sum -c TatuWallet-Portable-linux-x86_64.tar.gz.sha256
-tar -tzf TatuWallet-Portable-linux-x86_64.tar.gz | head
-```
+## Instalação e execução
 
-Também é possível rodar a montagem sem Docker em Ubuntu 24.04 com JDK 21, Maven, GCC, make, bison, flex, pkg-config, `libssl-dev`, `libicu-dev`, curl, python3, `ldd`, `file`, `flock` e ferramentas tar/coreutils instaladas; nesse modo, defina `TATUWALLET_LINUX_BUILD_DIR` para um caminho Linux exclusivo.
-
-## Instalar e executar
-
-Confira o SHA-256, extraia o TAR.GZ inteiro e execute os pontos públicos na raiz:
+Verifique o arquivo checksum fornecido junto ao pacote antes de extrair e preserve a pasta completa:
 
 ```bash
 sha256sum -c TatuWallet-Portable-linux-x86_64.tar.gz.sha256
@@ -66,26 +46,25 @@ cd TatuWallet-Portable-linux-x86_64
 ./TatuWalletConsole
 ```
 
-Os launchers públicos não dependem do diretório de trabalho atual. Os launchers internos em `application/TatuWallet/bin/` são destinados ao orquestrador. Em Ubuntu 24.04, o host precisa de Python 3, curl, util-linux (`flock`), coreutils, GTK 3 e bibliotecas gráficas X11; a GUI requer uma sessão gráfica, enquanto a interface de terminal não exige display. O executável PostgreSQL usa OpenSSL e ICU do sistema. Não é necessário `sudo` para executar.
+O host final precisa de Bash, Python 3, `curl`, `flock` (util-linux) e utilitários padrão usados pelos scripts, além das bibliotecas nativas que os executáveis carregam. A GUI exige desktop X11 ou Wayland, GTK 3 e bibliotecas gráficas JavaFX; o console não exige display. As dependências ELF são auditadas no builder, mas os pacotes de sistema que as fornecem variam entre distribuições. Instale somente as bibliotecas ausentes indicadas pelo sistema. Não há suporte universal declarado. Não é necessário executar como root.
 
-## Dados, identidade e encerramento
+## Dados, identidade e ciclo de vida
 
-O diretório padrão é `$XDG_DATA_HOME/tatuwallet`, ou `$HOME/.local/share/tatuwallet`; `TATUWALLET_DATA_DIR` absoluto tem precedência. A pasta da distribuição não recebe bancos, credenciais ou snapshots. Diretórios sensíveis usam modo 700, arquivos de segredo/marcadores 600 e `umask 077`.
+O diretório padrão é `$XDG_DATA_HOME/tatuwallet`; se `XDG_DATA_HOME` não estiver definido, é `$HOME/.local/share/tatuwallet`. `XDG_DATA_HOME` precisa ser absoluto. `TATUWALLET_DATA_DIR`, também absoluto, substitui esse padrão. Os dados ficam fora da pasta extraída:
 
-- PostgreSQL: porta padrão 15433, bind `127.0.0.1`, SCRAM, banco `tatuwallet_portable`, role de aplicação `tatuwallet_app` e senha aleatória por instalação. A conta administrativa local `postgres` também recebe senha aleatória guardada no arquivo privado. Schema/seed são aplicados somente na instalação inicial a partir de `01_schema.sql` e `02_seed.sql`; o script não executa a migração separada `03`.
-- Anvil: porta padrão 18545, bind loopback, chain ID 31337 e dez contas fictícias. A identidade mantém versão, porta, banco vinculado, estado e hash do bloco gênese; reinícios exigem snapshot presente e JSON válido. Banco com histórico sem identidade Anvil é recusado para não criar uma chain nova.
-- Um `flock` por instalação impede GUI e console simultâneos. O launcher encerra somente o Anvil filho cujo PID, executável e instante de início ainda correspondem ao marcador, usando SIGINT, e confirma snapshot JSON. PostgreSQL é encerrado com `pg_ctl` apenas para o diretório dessa instalação. SIGINT/SIGTERM são tratados; nenhuma limpeza automática apaga dados.
+- `config/`: credenciais PostgreSQL, identidade do Anvil, metadados e marcadores locais; diretórios com modo 700 e arquivos sensíveis com modo 600.
+- `data/postgres/`: cluster PostgreSQL, schema e registros persistentes; a inicialização cria credenciais aleatórias locais.
+- `data/anvil/state.json`: estado persistente da chain; a identidade local registra versão, chain ID 31337, porta, contas, banco e hash gênese.
+- `logs/`: `launcher.log`, `postgresql.log` e `anvil.log`.
 
-Logs ficam em `logs/launcher.log`, `logs/postgresql.log` e `logs/anvil.log`. Se a porta estiver ocupada, o início falha sem encerrar o dono da porta. Se houver marcador antigo, cluster parcial, identidade divergente ou snapshot faltante, preserve tudo para inspeção. Após SIGKILL, queda de energia ou encerramento forçado, não remova `PG_VERSION`, credenciais, marcadores nem `state.json`; faça cópia da pasta de dados e recupere manualmente a partir de backup consistente. Não há promessa de recuperação automática nesses casos.
+PostgreSQL usa loopback, SCRAM, banco `tatuwallet_portable` e role de aplicação `tatuwallet_app`. Anvil usa loopback, chain ID 31337 e contas fictícias. Uma trava `flock` por diretório impede duas instâncias da mesma instalação. O launcher não encerra o processo que já ocupa uma porta. Ao fechar normalmente, ele pede SIGINT ao Anvil filho identificado pelo marcador, valida o snapshot JSON e encerra PostgreSQL com `pg_ctl` para o cluster correspondente. SIGINT/SIGTERM são tratados; encerramento abrupto pode deixar estado incompleto.
 
-## Dependências nativas e validação manual
+Se houver falha, preserve credenciais, marcador, cluster e snapshot. Após interrupção, inspecione processos, portas e integridade/identidade do snapshot antes de qualquer intervenção. Não apague marcadores, credenciais ou `state.json` indiscriminadamente nem tente reinicializar sobre dados parciais.
 
-O Dockerfile usa Ubuntu 24.04 para alinhar glibc e bibliotecas gráficas do build e inspeciona todos os ELF da app-image e serviços com `file`/`ldd`, recusando `not found` e arquiteturas diferentes de x86_64. As bibliotecas GTK/X11/áudio podem precisar estar presentes no host da aplicação; a distribuição não pode carregar bibliotecas do sistema operacional. A verificação ldd no builder não substitui o ensaio em uma instalação limpa do Ubuntu 24.04.
+Foi observada uma limitação no console Linux: EOF no terminal não recebe tratamento adequado na aplicação Java; é pendência técnica. Também foi observado que, após Ctrl+C, Anvil pode encerrar antes da verificação de identidade feita pelo orquestrador, deixando marcador residual. O launcher pode então bloquear a próxima execução. Antes de intervir, verifique o processo, as portas e a integridade do snapshot; não remova o marcador sem identificar com segurança a execução e a consistência dos dados. Nenhuma dessas falhas foi corrigida nesta etapa documental.
 
-O build não inicializa banco nem inicia Anvil. Os cenários de primeira execução, reexecução, persistência, portas ocupadas, segunda instância, falha parcial, diretórios acentuados, encerramento e permissões são parte do roteiro de validação da O.2.4. Execute-os somente com diretório `TATUWALLET_DATA_DIR` novo e descartável, e confira antes que 15433/18545 estejam livres. Não execute a suíte Maven sem confirmar `tatuwallet_test`, Anvil em `127.0.0.1:8546` e `tatuwallet.test=true`.
+## Validações e pendências
 
-## Três formas distintas de execução
+O pacote foi gerado e seu SHA-256 verificado. A interface gráfica foi aberta em Ubuntu 26.04.1 via WSL2. Transferências de ETH fictício, saldos e históricos persistentes foram conferidos manualmente; o console funcionou após ajuste da entrada padrão. O encerramento normal confirmou a gravação do snapshot Anvil e código de saída 0. As compilações Maven usadas no empacotamento foram feitas com testes ignorados; esses builds não são evidência de suíte aprovada. A execução em instalação limpa e todos os cenários de falha continuam sem homologação integral.
 
-1. **Maven/IDE:** desenvolvimento; usa ferramentas e serviços externos locais, portas e credenciais de desenvolvimento.
-2. **App-image isolada:** runtime Java/JavaFX empacotado, mas ainda sem PostgreSQL/Anvil; não é o pacote portátil completo.
-3. **Distribuição portátil:** TAR.GZ desta etapa, com Java/JavaFX, PostgreSQL, Anvil e inicializadores públicos; ainda depende das bibliotecas nativas do Linux hospedeiro e requer validação manual final.
+O builder Ubuntu 24.04 é a referência de construção, não a matriz de execução validada. Não se afirma compatibilidade universal com distribuições Linux, versões de glibc ou desktops diferentes. Veja [Validação e testes](VALIDACAO-E-TESTES.md) para o status consolidado.

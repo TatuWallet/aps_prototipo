@@ -1,46 +1,67 @@
 Tatu Wallet — avisos de terceiros
 
-ANVIL / FOUNDRY
-Foundry Anvil v1.10.1 para Windows e Linux x86_64. O pacote portátil Linux usa
-o binário anvil da release oficial e conserva seu SBOM SPDX. Foundry é
-disponibilizado sob as licenças MIT e Apache-2.0; os textos LICENSE-MIT e
-LICENSE-APACHE da tag oficial v1.10.1 acompanham os scripts de preparação. As
-licenças de dependências compiladas nos executáveis são detalhadas no SPDX
-oficial da mesma release.
+Os componentes, versões e avisos abaixo descrevem as distribuições portáteis
+Windows e Linux deste aplicativo. Arquivos de licença ou avisos fornecidos
+junto aos componentes acompanham a distribuição e prevalecem para os termos
+completos de cada componente.
 
-Release oficial:
-https://github.com/foundry-rs/foundry/releases/tag/v1.10.1
-Artefato Windows x64:
-https://github.com/foundry-rs/foundry/releases/download/v1.10.1/foundry_v1.10.1_win32_amd64.zip
-SHA-256 publicado na release:
-997c006ff3ba51f685886c1cb4d4a81eae3643b531ede0a1b84b312507f46d8e
-O arquivo .sha256, attestation, bundle Sigstore e SBOM SPDX oficiais do pacote
-Windows são preservados pelo prepare-anvil.ps1. O checksum é comparado antes da
-extração. O preparador Linux exige e verifica checksum e SBOM publicados na API
-da mesma release antes de instalar o binário.
+RUNTIME JAVA 21
+As imagens de aplicação incluem um runtime Java 21 criado com jlink a partir
+do JDK do ambiente de empacotamento. Os avisos e textos legais aplicáveis à
+distribuição concreta do JDK acompanham o runtime, normalmente sob runtime/legal.
+O target do código do aplicativo é Java 17; isso não altera os termos do runtime.
+
+JAVAFX 21.0.6
+OpenJFX é distribuído sob GNU General Public License, versão 2, com a Classpath
+Exception. Consulte os termos do projeto OpenJFX e os avisos legais incluídos
+no runtime/distribuição.
+Projeto: https://openjfx.io/
 
 POSTGRESQL
-PostgreSQL 18.7 é compilado da fonte oficial para o pacote Linux portátil sob a
-PostgreSQL License, uma licença permissiva tipo BSD. O arquivo COPYRIGHT
-acompanha a distribuição.
-Fonte e licença: https://www.postgresql.org/about/licence/
+As distribuições incluem PostgreSQL 18.7. No pacote Linux, o PostgreSQL é
+compilado da fonte oficial sob PostgreSQL License; COPYRIGHT acompanha o
+pacote. No pacote Windows, são usados binários EDB 18.7-2 x64; preserve
+server_license.txt e todos os avisos de produto e terceiros fornecidos no ZIP
+oficial, inclusive os avisos de pgAdmin 4 e StackBuilder quando esses
+componentes forem redistribuídos.
+Licença: https://www.postgresql.org/about/licence/
+Fonte oficial: https://ftp.postgresql.org/pub/source/v18.7/
+Binários Windows: https://www.enterprisedb.com/download-postgresql-binaries
 
-RUST / FOUNDATIONS
-Componentes de terceiros vinculados ao binário são identificados no SBOM SPDX
-emitido pela release oficial. Consulte os campos licenseDeclared e
-licenseConcluded por pacote nesse arquivo e os avisos dos projetos indicados.
-O SBOM não é substituído por uma lista resumida neste arquivo.
+POSTGRESQL JDBC DRIVER 42.7.5
+Licença BSD 2-Clause. O JAR do driver mantém META-INF/LICENSE e avisos/licenças
+de dependências incluídos no próprio artefato.
+Projeto: https://jdbc.postgresql.org/
 
-Nenhum binário Anvil, chave privada, mnemonic, estado blockchain ou artefato
-gerado de validação deve ser versionado no Git.
+GSON 2.12.1
+Licença Apache 2.0. O texto da licença acompanha os arquivos de licenças do
+pacote.
+Projeto: https://github.com/google/gson
+Licença: https://www.apache.org/licenses/LICENSE-2.0
 
-INTER
-Inter v4.1, de Rasmus Andersson. Os quatro arquivos OTF são distribuídos sob
-SIL Open Font License 1.1. A licença está em src/main/resources/fonts/OFL-Inter.txt.
-https://github.com/rsms/inter/releases/tag/v4.1
+ANVIL / FOUNDRY 1.10.1
+O binário Anvil para Windows e Linux x86_64 provém da release oficial e é
+distribuído sob MIT e Apache 2.0. Os textos LICENSE-MIT e LICENSE-APACHE e o
+SBOM SPDX oficial acompanham os materiais de distribuição. O SBOM identifica
+as licenças dos componentes vinculados; consulte licenseDeclared e
+licenseConcluded por pacote.
+Release: https://github.com/foundry-rs/foundry/releases/tag/v1.10.1
+O pacote Windows x64 usa o arquivo foundry_v1.10.1_win32_amd64.zip publicado
+na release; SHA-256 publicado: 997c006ff3ba51f685886c1cb4d4a81eae3643b531ede0a1b84b312507f46d8e.
+Os preparadores verificam os checksums oficiais antes da extração; o preparador
+Linux também exige e verifica o SBOM SPDX da release. Attestation e bundle
+Sigstore publicados para o artefato Windows são preservados pelo preparador.
+Os componentes Rust/Foundation vinculados são descritos no SBOM oficial.
 
-LUCIDE
-Os SVGs de Lucide v1.87.0 são distribuídos conforme o aviso ISC e o aviso
-MIT aplicável aos ícones derivados de Feather. Ambos constam em
-src/main/resources/icons/LICENSE-Lucide.txt.
-https://github.com/lucide-icons/lucide/tree/1.87.0
+INTER 4.1
+Fonte de Rasmus Andersson sob SIL Open Font License 1.1. O arquivo
+src/main/resources/fonts/OFL-Inter.txt acompanha a aplicação.
+Projeto: https://github.com/rsms/inter/releases/tag/v4.1
+
+LUCIDE 1.87.0
+Ícones SVG sob aviso ISC, com aviso MIT aplicável aos ícones derivados de
+Feather. Ambos constam em src/main/resources/icons/LICENSE-Lucide.txt.
+Projeto: https://github.com/lucide-icons/lucide/tree/1.87.0
+
+Não versionar binários Anvil preparados localmente, chaves privadas, mnemonics,
+estado local de blockchain ou artefatos gerados de validação.

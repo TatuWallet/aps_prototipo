@@ -1,17 +1,16 @@
 # Guia de execução Linux (Maven)
 
-Este guia executa o mesmo código-fonte usado no Windows. Ele cobre desenvolvimento e apresentação por Maven; não existe ainda pacote portátil Linux.
+Este guia cobre desenvolvimento e apresentação por Maven no Linux. O pacote portátil Linux é tratado em [Distribuição Linux](DISTRIBUICAO-LINUX.md). O Tatu Wallet é um protótipo desktop acadêmico para a disciplina de Análise e Projeto de Sistemas do curso de Análise e Desenvolvimento de Sistemas do IFPB; opera com valores fictícios em Anvil local e não é carteira para custódia de ativos reais. Uma API própria é uma intenção futura, não uma funcionalidade disponível.
 
 ## O que foi verificado
 
-- Repositório e arquitetura do código: Windows x64, em 4 de dezembro de 2026.
-- Linux/Ubuntu, outra distribuição ou arquitetura: **não verificados nesta máquina**. O ambiente usa JDK 21.0.8 no Windows, mas não oferece WSL acessível, daemon Docker acessível nem uma instalação Linux. Este guia é um roteiro reproduzível, não uma homologação Linux.
-- Ambiente de referência proposto: Ubuntu 24.04 LTS x86_64, JDK 21, Maven 3.9 ou posterior, PostgreSQL e Anvil locais.
+- O pacote Linux foi construído em builder Docker Ubuntu 24.04 x86_64 e executado manualmente em Ubuntu 26.04.1 via WSL2. Isso não certifica outras versões, distribuições, arquiteturas ou instalações limpas.
+- O desenvolvimento pelo Maven requer JDK compatível (target Java 17; JDK 21 usado na montagem), Maven 3.9 ou posterior, PostgreSQL e Anvil acessíveis.
 
 ## Requisitos
 
 - Linux x86_64 com desktop gráfico para a interface JavaFX. A execução de terminal dispensa desktop.
-- JDK 21. O código compila com `--release 17`; o JDK 21 também corresponde ao runtime usado na validação da distribuição Windows.
+- JDK que suporte Java 17. O código compila com `--release 17`; JDK 21 é usado nos builders e no runtime empacotado.
 - Maven 3.9 ou posterior.
 - PostgreSQL acessível em `localhost:5433` e Anvil acessível em `127.0.0.1:8545` para o ambiente de desenvolvimento.
 - Para JavaFX, uma sessão gráfica X11 ou Wayland com GTK 3 e as bibliotecas nativas do desktop. Em Ubuntu 24.04, o pacote da biblioteca é `libgtk-3-0t64`; se a inicialização indicar outra biblioteca compartilhada ausente, instale o pacote que fornece o nome indicado por `ldd`/mensagem do sistema.
@@ -25,7 +24,7 @@ java -version
 mvn -version
 ```
 
-Referências oficiais: [JDK no Ubuntu](https://ubuntu.com/developers/docs/howto/java-setup/), [instalação do Maven](https://maven.apache.org/install.html), [GTK usado pelo JavaFX no Linux](https://github.com/openjdk/jfx/blob/master/doc-files/release-notes-11.md) e [pacote GTK 3 no Ubuntu 24.04](https://packages.ubuntu.com/noble/libgtk-3-0t64). O projeto usa JavaFX 21.0.6. Os requisitos específicos podem variar entre versões do JavaFX; não foi confirmado o funcionamento da GUI nesta versão e distribuição.
+Referências oficiais: [JDK no Ubuntu](https://ubuntu.com/developers/docs/howto/java-setup/), [instalação do Maven](https://maven.apache.org/install.html), [GTK usado pelo JavaFX no Linux](https://github.com/openjdk/jfx/blob/master/doc-files/release-notes-11.md) e [pacote GTK 3 no Ubuntu 24.04](https://packages.ubuntu.com/noble/libgtk-3-0t64). O projeto usa JavaFX 21.0.6. A GUI do pacote foi validada no Ubuntu 26.04.1 via WSL2; a execução Maven e a compatibilidade gráfica em outras configurações continuam dependentes do desktop e de suas bibliotecas nativas.
 
 ## Preparar PostgreSQL e Anvil com Docker
 
@@ -107,7 +106,7 @@ Os testes usam `tatuwallet_test` e `127.0.0.1:8546`, não o banco ou o Anvil de 
 
 O modo `development` usa banco e Anvil locais padrão e não requer `LOCALAPPDATA`; o diretório-base fica no diretório de trabalho atual. `TATUWALLET_DATA_DIR` permite definir explicitamente um diretório-base. Os dados operacionais atuais ficam no PostgreSQL, não em um diretório de dados portátil.
 
-O modo `portable` seleciona as portas e os serviços do pacote portátil. Seu diretório-base padrão preserva `%LOCALAPPDATA%\\TatuWallet` no Windows; no Linux usa `$XDG_DATA_HOME/tatuwallet` ou, se `XDG_DATA_HOME` não estiver definido, `$HOME/.local/share/tatuwallet`. `XDG_DATA_HOME` precisa ser absoluto. `TATUWALLET_DATA_DIR` continua tendo precedência e deve apontar para um diretório gravável fora da pasta extraída. A configuração multiplataforma está implementada, mas isso não significa que um pacote portátil Linux tenha sido montado ou validado.
+O modo `portable` seleciona as portas e os serviços do pacote portátil. Seu diretório-base padrão preserva `%LOCALAPPDATA%\\TatuWallet` no Windows; no Linux usa `$XDG_DATA_HOME/tatuwallet` ou, se `XDG_DATA_HOME` não estiver definido, `$HOME/.local/share/tatuwallet`. `XDG_DATA_HOME` e `TATUWALLET_DATA_DIR` devem ser absolutos; a variável `TATUWALLET_DATA_DIR` tem precedência e deve apontar para um diretório gravável fora da pasta extraída.
 
 ## Erros comuns
 
@@ -119,12 +118,8 @@ O modo `portable` seleciona as portas e os serviços do pacote portátil. Seu di
 - **Recurso JavaFX não encontrado:** execute Maven a partir da raiz e preserve a capitalização exata dos nomes em `src/main/resources`.
 - **Teste tentando usar outro destino:** não sobrescreva `ANVIL_URL`, `DB_URL` ou as propriedades Surefire para apontar a suíte a serviços de desenvolvimento.
 
-## Distribuição portátil Linux
+## Pacote portátil e limites
 
-O projeto agora inclui um roteiro de montagem de pacote Linux portátil com runtime Java, PostgreSQL e Anvil. Veja [Distribuição Linux](DISTRIBUICAO-LINUX.md) para montagem Ubuntu 24.04, conteúdo, comandos de uso e validação manual. O roteiro ainda precisa ser executado em Ubuntu 24.04 x86_64 para validar os binários empacotados.
+O pacote é montado em Docker sobre Ubuntu 24.04 x86_64, com runtime Java/JavaFX, PostgreSQL e Anvil incluídos. Docker, JDK, Maven e os compiladores do builder não são necessários para executar o pacote final. A execução exige bibliotecas nativas do host e não tem compatibilidade universal; veja [Distribuição Linux](DISTRIBUICAO-LINUX.md) e [Validação e testes](VALIDACAO-E-TESTES.md).
 
-## Limites e distribuição
-
-O fluxo Maven desta seção depende de JDK, Maven e serviços instalados ou em containers. A configuração XDG foi coberta por testes Java; o pacote portátil precisa ser montado e validado em Ubuntu 24.04 x86_64, inclusive quanto a dependências gráficas e persistência.
-
-Links oficiais de referência: [OpenJFX com Maven](https://openjfx.io/openjfx-docs/maven), [OpenJFX e GTK no Linux](https://github.com/openjdk/jfx/blob/master/doc-files/release-notes-11.md), [Ubuntu OpenJDK](https://ubuntu.com/developers/docs/howto/java-setup/), [pacote GTK 3 do Ubuntu 24.04](https://packages.ubuntu.com/noble/libgtk-3-0t64), [Maven](https://maven.apache.org/install.html), [Docker Compose profiles](https://docs.docker.com/compose/how-tos/profiles/) e [Foundry](https://book.getfoundry.sh/).
+Links oficiais de referência: [OpenJFX com Maven](https://openjfx.io/openjfx-docs/maven), [OpenJFX e GTK no Linux](https://github.com/openjdk/jfx/blob/master/doc-files/release-notes-11.md), [Ubuntu OpenJDK](https://ubuntu.com/developers/docs/howto/java-setup/), [pacote GTK 3 do Ubuntu 24.04](https://packages.ubuntu.com/noble/libgtk-3-0t64), [Maven](https://maven.apache.org/install.html) e [Foundry](https://book.getfoundry.sh/).
