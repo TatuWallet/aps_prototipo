@@ -6,7 +6,7 @@
 - Maven 3.9 ou posterior.
 - Docker para executar PostgreSQL e Anvil em desenvolvimento e testes.
 - O empacotamento Windows foi gerado com JDK 21.0.8 e `jpackage`/`jlink`; isso não muda o target Java 17.
-- Dependências de aplicação declaradas em `pom.xml`: JavaFX 21.0.6, PostgreSQL JDBC 42.7.5 e Gson 2.12.1. JUnit 5.11.4 é usado nos testes.
+- Dependências de aplicação declaradas em `pom.xml`: JavaFX 21.0.6, PostgreSQL JDBC 42.7.15 e Gson 2.12.1. JUnit 5.11.4 é usado nos testes.
 - Maven executa compilação, resolução de dependências e plugins de execução. PowerShell 5.1, .NET Framework 4.x e `csc.exe` são usados na distribuição Windows; Bash, GCC, make e Docker Ubuntu 24.04 são usados na montagem Linux. `jlink` reduz os módulos Java do runtime e `jpackage` cria a app-image. Essas ferramentas são de build, não requisitos do usuário dos pacotes portáteis.
 
 O Maven precisa resolver as dependências de build. A distribuição portátil inclui runtime Java, módulos JavaFX e os JARs da aplicação necessários em execução. O PostgreSQL e o Anvil dessa distribuição são serviços Windows locais; Docker não é dependência de execução do usuário final. O Visual C++ Redistributable v14 x64 é dependência nativa identificada para os binários Windows.
@@ -49,7 +49,8 @@ Para preparação e comandos equivalentes em Linux, inclusive serviços, depend�
 ```powershell
 $env:DB_URL = 'jdbc:postgresql://localhost:5433/tatuwallet_aps'
 $env:DB_USER = 'postgres'
-$env:DB_PASSWORD = '<senha-local>'
+$securePassword = Read-Host 'Senha local do PostgreSQL' -AsSecureString
+$env:DB_PASSWORD = [Net.NetworkCredential]::new('', $securePassword).Password
 $env:ANVIL_URL = 'http://127.0.0.1:8545'
 mvn -q compile exec:java
 ```
@@ -60,7 +61,17 @@ Para executar JavaFX pelo Maven, use:
 mvn javafx:run
 ```
 
-`TATUWALLET_MODE` aceita `development` (padrão) ou `portable`. Para cada chave, propriedade de sistema `-DCHAVE=valor` prevalece sobre variável de ambiente `CHAVE`, que prevalece sobre o padrão do modo. As chaves são `DB_URL`, `DB_USER`, `DB_PASSWORD`, `ANVIL_URL` e `TATUWALLET_DATA_DIR`. Um modo inválido é rejeitado. Arquivo `application.properties.example` é apenas referência e não é carregado automaticamente.
+`TATUWALLET_MODE` aceita `development` (padrão) ou `portable`. O modo de desenvolvimento mantém por padrão a URL local e o usuário `postgres`, mas não define senha: `DB_PASSWORD` deve vir do ambiente ou de `-DDB_PASSWORD`. Para cada chave, propriedade de sistema `-DCHAVE=valor` prevalece sobre variável de ambiente `CHAVE`, que prevalece sobre o padrão do modo. As chaves são `DB_URL`, `DB_USER`, `DB_PASSWORD`, `ANVIL_URL` e `TATUWALLET_DATA_DIR`. Um modo inválido é rejeitado. Arquivo `application.properties.example` é apenas referência e não é carregado automaticamente.
+
+Para executar testes Maven, configure separadamente `TATUWALLET_TEST_DB_PASSWORD`; o Surefire mantém a URL fixa em `localhost:5433/tatuwallet_test` e repassa essa variável apenas como credencial de teste. Em PowerShell:
+
+```powershell
+$secureTestPassword = Read-Host 'Senha do banco de testes' -AsSecureString
+$env:TATUWALLET_TEST_DB_PASSWORD = [Net.NetworkCredential]::new('', $secureTestPassword).Password
+mvn test
+```
+
+No Bash: `read -rsp 'Senha do banco de testes: ' TATUWALLET_TEST_DB_PASSWORD; export TATUWALLET_TEST_DB_PASSWORD; echo; mvn test`. Em configurações de execução da IDE, defina a variável de ambiente apropriada (`DB_PASSWORD` para a aplicação ou `TATUWALLET_TEST_DB_PASSWORD` para testes). Não use credenciais de desenvolvimento nos testes.
 
 | Configuração | development | portable |
 |---|---|---|

@@ -29,12 +29,12 @@ class ConfiguracaoAplicacaoTest {
                 "TATUWALLET_DATA_DIR", "C:/dados portáteis", "DB_USER", "app", "DB_PASSWORD", "descartavel")).getModo());
     }
 
-    @Test void developmentEhPadraoEPreservaValoresAtuais() {
+    @Test void desenvolvimentoMantemEndpointsSemSenhaEmbutida() {
         ConfiguracaoAplicacao c = carregar(Map.of(), Map.of());
         assertEquals(ModoExecucao.DEVELOPMENT, c.getModo());
         assertEquals("jdbc:postgresql://localhost:5433/tatuwallet_aps", c.getJdbcUrl());
         assertEquals("postgres", c.getUsuarioPostgres());
-        assertEquals("tatu123", c.getSenhaPostgres());
+        assertNull(c.getSenhaPostgres());
         assertEquals("http://127.0.0.1:8545", c.getAnvilUrl());
         assertEquals(Path.of("C:/workspace com espaço"), c.getDiretorioBase());
     }
@@ -48,6 +48,11 @@ class ConfiguracaoAplicacaoTest {
         assertEquals("prop", c.getUsuarioPostgres());
         assertEquals("segredo-prop", c.getSenhaPostgres());
         assertEquals("http://prop:1", c.getAnvilUrl());
+    }
+
+    @Test void desenvolvimentoAceitaSenhaFornecidaSomentePeloAmbiente() {
+        ConfiguracaoAplicacao c = carregar(Map.of(), Map.of("DB_PASSWORD", "senha-de-teste"));
+        assertEquals("senha-de-teste", c.getSenhaPostgres());
     }
 
     @Test void portableUsaPadroesLocaisEPathsSemCriarDiretorios() {

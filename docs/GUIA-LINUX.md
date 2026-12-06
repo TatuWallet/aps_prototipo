@@ -33,9 +33,12 @@ Docker é opcional. Também é possível instalar PostgreSQL e Foundry/Anvil loc
 Antes de iniciar, confirme que as portas 5433, 8545 e 8546 estão livres. Não remova nem substitua containers existentes. Se o nome `tatu-pg` já estiver em uso, escolha outro nome e ajuste os comandos `docker exec`.
 
 ```bash
+read -rsp 'Defina a senha local do PostgreSQL: ' POSTGRES_PASSWORD
+echo
 docker run -d --name tatu-pg \
-  -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=tatu123 \
+  -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD="$POSTGRES_PASSWORD" \
   -p 127.0.0.1:5433:5432 postgres:18
+unset POSTGRES_PASSWORD
 
 docker exec tatu-pg psql -U postgres -c 'CREATE DATABASE tatuwallet_aps;'
 docker exec tatu-pg psql -U postgres -c 'CREATE DATABASE tatuwallet_test;'
@@ -46,7 +49,7 @@ docker run -d --name tatu-anvil-test -p 127.0.0.1:8546:8545 \
   --entrypoint anvil ghcr.io/foundry-rs/foundry --host 0.0.0.0
 ```
 
-O usuário e a senha acima são credenciais locais de demonstração; em instalações próprias, escolha credenciais e exporte `DB_USER` e `DB_PASSWORD` coerentes. O POM configura os testes para `postgres`/`tatu123` no ambiente de teste. Não deixe essas credenciais acessíveis fora da máquina local.
+O usuário e a senha do comando Docker são credenciais locais de demonstração. Em instalações próprias, escolha credenciais locais e exporte `DB_USER` e `DB_PASSWORD`; o aplicativo não inclui senha padrão. O Maven configura os testes para `localhost:5433/tatuwallet_test` e `127.0.0.1:8546`, com credencial independente fornecida por `TATUWALLET_TEST_DB_PASSWORD`. Não use a credencial de desenvolvimento nos testes.
 
 Crie e prepare cada banco uma vez. Execute os comandos na raiz do repositório:
 
@@ -76,7 +79,9 @@ Na raiz do projeto, configure as credenciais e endpoints de desenvolvimento:
 ```bash
 export DB_URL='jdbc:postgresql://localhost:5433/tatuwallet_aps'
 export DB_USER='postgres'
-export DB_PASSWORD='tatu123'
+read -rsp 'Senha local do PostgreSQL: ' DB_PASSWORD
+export DB_PASSWORD
+echo
 export ANVIL_URL='http://127.0.0.1:8545'
 export TATUWALLET_MODE='development'
 ```
@@ -103,6 +108,8 @@ Os testes usam `tatuwallet_test` e `127.0.0.1:8546`, não o banco ou o Anvil de 
 ## Configuração e dados
 
 `TATUWALLET_MODE` aceita `development` (padrão) e `portable`. Em cada configuração, propriedade Java `-DCHAVE=valor` tem precedência sobre variável de ambiente e valor padrão. As variáveis suportadas são `DB_URL`, `DB_USER`, `DB_PASSWORD`, `ANVIL_URL` e `TATUWALLET_DATA_DIR`.
+
+Para testes Maven, solicite a credencial própria do banco `tatuwallet_test` sem exibi-la no terminal: `read -rsp 'Senha do banco de testes: ' TATUWALLET_TEST_DB_PASSWORD; export TATUWALLET_TEST_DB_PASSWORD; echo`. O Surefire usa essa variável em `DB_PASSWORD` no processo de teste, enquanto mantém a URL de teste fixa. Nas configurações de execução da IDE, defina `DB_PASSWORD` para executar a aplicação ou `TATUWALLET_TEST_DB_PASSWORD` para os testes.
 
 O modo `development` usa banco e Anvil locais padrão e não requer `LOCALAPPDATA`; o diretório-base fica no diretório de trabalho atual. `TATUWALLET_DATA_DIR` permite definir explicitamente um diretório-base. Os dados operacionais atuais ficam no PostgreSQL, não em um diretório de dados portátil.
 

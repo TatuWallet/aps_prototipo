@@ -33,7 +33,7 @@ As interfaces chamam os mesmos serviços. `MenuPrincipal` e `ContextoAplicacao` 
 
 ## Persistência relacional
 
-Os DAOs executam SQL com PostgreSQL JDBC. `ConnectionFactory` obtém as configurações do ambiente e abre conexões quando os DAOs executam operações. Entidades de domínio são convertidas em linhas e vice-versa; chaves estrangeiras e restrições do schema também protegem os vínculos. Os dados persistidos incluem usuários, carteiras, snapshots, transações, criptomoedas, histórico de preços, movimentações fiat e favoritos.
+Os DAOs executam SQL com PostgreSQL JDBC 42.7.15. `ConnectionFactory` obtém as configurações do ambiente e abre conexões quando os DAOs executam operações. A senha não tem valor padrão no modo de desenvolvimento: `DB_PASSWORD` deve ser fornecida pelo ambiente ou pela propriedade Java correspondente. O Surefire fixa a URL do banco de testes e recebe a senha separada por `TATUWALLET_TEST_DB_PASSWORD`. Entidades de domínio são convertidas em linhas e vice-versa; chaves estrangeiras e restrições do schema também protegem os vínculos. Os dados persistidos incluem usuários, carteiras, snapshots, transações, criptomoedas, histórico de preços, movimentações fiat e favoritos.
 
 ## Blockchain local
 

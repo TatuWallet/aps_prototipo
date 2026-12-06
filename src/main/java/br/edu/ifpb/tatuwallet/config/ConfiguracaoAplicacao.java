@@ -8,7 +8,6 @@ import java.util.Map;
 public final class ConfiguracaoAplicacao {
     private static final String DB_URL_DESENVOLVIMENTO = "jdbc:postgresql://localhost:5433/tatuwallet_aps";
     private static final String DB_USER_DESENVOLVIMENTO = "postgres";
-    private static final String DB_PASSWORD_DESENVOLVIMENTO = "tatu123";
     private static final String ANVIL_DESENVOLVIMENTO = "http://127.0.0.1:8545";
     private static final String DB_URL_PORTABLE = "jdbc:postgresql://127.0.0.1:15433/tatuwallet_portable";
     private static final String ANVIL_PORTABLE = "http://127.0.0.1:18545";
@@ -53,7 +52,7 @@ public final class ConfiguracaoAplicacao {
         String jdbcPadrao = modo == ModoExecucao.PORTABLE ? DB_URL_PORTABLE : DB_URL_DESENVOLVIMENTO;
         String anvilPadrao = modo == ModoExecucao.PORTABLE ? ANVIL_PORTABLE : ANVIL_DESENVOLVIMENTO;
         String usuarioPadrao = modo == ModoExecucao.PORTABLE ? null : DB_USER_DESENVOLVIMENTO;
-        String senhaPadrao = modo == ModoExecucao.PORTABLE ? null : DB_PASSWORD_DESENVOLVIMENTO;
+        String senhaPadrao = null;
 
         String jdbc = valor(propriedades, ambiente, "DB_URL", jdbcPadrao);
         String usuario = valor(propriedades, ambiente, "DB_USER", usuarioPadrao);

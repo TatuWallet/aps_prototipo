@@ -13,7 +13,7 @@
     <properties>
         <maven.compiler.release>17</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <postgresql.version>42.7.5</postgresql.version>
+        <postgresql.version>42.7.15</postgresql.version>
         <gson.version>2.12.1</gson.version>
         <junit.version>5.11.4</junit.version>
         <javafx.version>21.0.6</javafx.version>
@@ -71,11 +71,14 @@
                     <systemPropertyVariables>
                         <DB_URL>jdbc:postgresql://localhost:5433/tatuwallet_test</DB_URL>
                         <DB_USER>postgres</DB_USER>
-                        <DB_PASSWORD>tatu123</DB_PASSWORD>
+                        <DB_PASSWORD>${env.TATUWALLET_TEST_DB_PASSWORD}</DB_PASSWORD>
                         <ANVIL_URL>${anvil.test.url}</ANVIL_URL>
                         <tatuwallet.test>true</tatuwallet.test>
                         <TATUWALLET_MODE>development</TATUWALLET_MODE>
                     </systemPropertyVariables>
+                    <environmentVariables>
+                        <DB_PASSWORD>${env.TATUWALLET_TEST_DB_PASSWORD}</DB_PASSWORD>
+                    </environmentVariables>
                 </configuration>
             </plugin>
             <plugin>

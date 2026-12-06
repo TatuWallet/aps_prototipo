@@ -40,7 +40,7 @@ $anvilSource = Join-Path $windows 'services\anvil'
 $anvilArchivePath = Join-Path $target 'distribution-deps\anvil\foundry_v1.10.1_win32_amd64.zip'
 $imageMarker = 'TATUWALLET-APP-IMAGE.txt'
 $mainJar = 'app\TatuWalletAPS-1.0-SNAPSHOT.jar'
-$dependencies = @('app\lib\gson-2.12.1.jar', 'app\lib\postgresql-42.7.5.jar')
+$dependencies = @('app\lib\gson-2.12.1.jar', 'app\lib\postgresql-42.7.15.jar')
 $imageRequired = @($imageMarker, 'TatuWallet.exe', 'TatuWalletConsole.exe', $mainJar, 'app\TatuWallet.cfg',
     'app\TatuWalletConsole.cfg', 'runtime\bin\java.exe', 'runtime\bin\server\jvm.dll', 'runtime\lib\modules',
     'runtime\release', 'runtime\legal\java.base\LICENSE', 'app\THIRD-PARTY-NOTICES.txt', 'app\BUILD-INFO.txt') + $dependencies

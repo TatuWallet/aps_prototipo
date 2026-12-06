@@ -14,7 +14,7 @@ https://github.com/openjdk/jfx21u/archive/refs/tags/21.0.6%2B0.zip
 Gson 2.12.1 — Apache License 2.0, texto em gson\LICENSE.
 https://github.com/google/gson/tree/gson-parent-2.12.1
 
-PostgreSQL JDBC 42.7.5 — BSD 2-Clause e licenças de dependências no JAR do driver,
+PostgreSQL JDBC 42.7.15 — BSD 2-Clause e licenças de dependências no JAR do driver,
 em META-INF/LICENSE e META-INF/licenses.
 https://jdbc.postgresql.org/
 

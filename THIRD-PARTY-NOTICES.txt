@@ -28,10 +28,14 @@ Licença: https://www.postgresql.org/about/licence/
 Fonte oficial: https://ftp.postgresql.org/pub/source/v18.7/
 Binários Windows: https://www.enterprisedb.com/download-postgresql-binaries
 
-POSTGRESQL JDBC DRIVER 42.7.5
+POSTGRESQL JDBC DRIVER 42.7.15
 Licença BSD 2-Clause. O JAR do driver mantém META-INF/LICENSE e avisos/licenças
 de dependências incluídos no próprio artefato.
 Projeto: https://jdbc.postgresql.org/
+
+Nota de distribuição: esta versão identifica o driver declarado no código-fonte
+e usada em futuros empacotamentos. Pacotes portáteis já publicados mantêm as
+dependências que foram incorporadas quando foram gerados.
 
 GSON 2.12.1
 Licença Apache 2.0. O texto da licença acompanha os arquivos de licenças do

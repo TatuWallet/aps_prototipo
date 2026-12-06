@@ -8,6 +8,8 @@ A última suíte integralmente aprovada registrou **160 testes**, com zero falha
 
 As compilações Maven usadas para montar os pacotes Windows e Linux empregaram `-DskipTests`. Uma compilação bem-sucedida nesses builds confirma a geração dos artefatos, não a aprovação dos testes atuais.
 
+As suítes Maven precisam de uma senha externa para `tatuwallet_test`: configure `TATUWALLET_TEST_DB_PASSWORD` antes de executá-las. O Surefire mantém `DB_URL` fixo em `jdbc:postgresql://localhost:5433/tatuwallet_test`, `tatuwallet.test=true` e Anvil em `127.0.0.1:8546`; não sobrescreva esses destinos com os serviços de desenvolvimento ou do pacote portátil. A senha de desenvolvimento `DB_PASSWORD` não é usada como fallback. O driver JDBC 42.7.15 é o declarado atualmente no `pom.xml`; pacotes já publicados conservam o driver incorporado originalmente.
+
 ## Auditorias de empacotamento
 
 Os pacotes portáteis Windows e Linux foram gerados e seus arquivos de checksum foram verificados. Isso confirma consistência do arquivo frente ao SHA-256 publicado junto ao pacote; os binários e scripts ainda não têm assinatura digital pública confiável. Na construção Linux, o builder Ubuntu 24.04 x86_64 auditou binários ELF com `file`/`ldd` e caminhos de biblioteca próprios para os binários PostgreSQL e runtime Java.
