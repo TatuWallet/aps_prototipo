@@ -78,7 +78,7 @@ O Anvil controla e assina transações das contas locais que disponibiliza. Cart
 
 | Categoria | Tecnologia | Responsabilidade |
 | --- | --- | --- |
-| Aplicação | Java, target 17 | Linguagem e versão-alvo do bytecode. |
+| Aplicação | Java, target 21 | Linguagem e versão-alvo do bytecode. |
 | Aplicação | JavaFX 21.0.6 (Controls e FXML) | Interface gráfica desktop. |
 | Aplicação | PostgreSQL JDBC 42.7.5 | Persistência relacional via JDBC. |
 | Aplicação | Gson 2.12.1 e `HttpClient` do Java | JSON e chamadas HTTP para o cliente JSON-RPC do Anvil. |
